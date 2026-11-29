@@ -88,8 +88,9 @@
       .share-btn .share-label { display: none; }
       .share-btn svg { width: 18px; height: 18px; }
       .site-header .bar { gap: 8px; }
-      .switch button { padding: 7px 11px; white-space: nowrap; }
     }
+    @media (max-width: 389px) { .switch button { padding: 7px 11px; white-space: nowrap; } }
+    @media (max-width: 429px) { .switch:has(.count:not(.hidden)) button { padding: 7px 11px; white-space: nowrap; } }
     @media (max-width: 374px) {
       .site-header .bar > a svg { height: 38px; }
       .nav-right { gap: 4px; }
