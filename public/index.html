@@ -103,6 +103,7 @@
                   radial-gradient(80% 50% at 0% 0%, rgba(221, 161, 71, .28) 0%, rgba(221, 161, 71, 0) 70%),
                   linear-gradient(160deg, #3a5e2f 0%, var(--pine) 45%, var(--pine-night) 100%); }
     .share-screen.hidden { display: none; }
+    .award .race.hidden, .switch .count.hidden, .headcount.hidden { display: none; }
     .share-top { width: 100%; max-width: 420px; display: flex; align-items: center; justify-content: center; position: relative; min-height: 52px; }
     .share-close { position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
       color: var(--cream); background: rgba(253, 241, 228, .2); border: 1px solid rgba(253, 241, 228, .3); box-shadow: 0 8px 20px -10px rgba(0,0,0,.5); }
@@ -1204,6 +1205,8 @@
   <script>
     const STORAGE_KEY = 'edmund_potluck_rsvps_v2';
     const GOAL_GUESTS = 30;
+    // Public headcounts (meter, Tracker badge, award chips) stay hidden until this many people are coming.
+    const SHOW_COUNTS_AT = 15;
     const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     const CATEGORIES = [
@@ -1555,6 +1558,10 @@
       document.getElementById('hero-guest-count').textContent =
         `${totalGuests} ${totalGuests === 1 ? 'neighbor' : 'neighbors'}`;
       document.getElementById('hero-progress-bar').style.width = `${pct}%`;
+      const showCounts = totalGuests >= SHOW_COUNTS_AT;
+      document.querySelector('#needed-section .headcount').classList.toggle('hidden', !showCounts);
+      document.getElementById('nav-count-badge').classList.toggle('hidden', !showCounts);
+      document.querySelectorAll('.race').forEach(el => el.classList.toggle('hidden', !showCounts));
 
       const guestView = document.getElementById('guest-view');
       const hostView = document.getElementById('host-view');
