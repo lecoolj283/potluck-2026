@@ -13,21 +13,39 @@ const TAGS = ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Contains Nuts
 // Marked sample: true and using reserved example.com emails (never a real person).
 // They are seeded once; "Remove sample entries" in the Host Tracker deletes only these,
 // and they never come back. Real sign-ups can never carry the sample flag.
+// All samples are "Just for Fun" (stored id 'breads') so they never count toward
+// the Best Appetizer, Best Entree or Best Dessert awards or the table's dish needs.
 const SAMPLES = [
-  { n: 1, name: "Jordan Taylor", unit: "404", email: "jordan.taylor@example.com", partySize: 1, category: "mains", dish: "Baked Ziti", tags: [] },
-  { n: 2, name: "Maya Patel", unit: "314", email: "maya.patel@example.com", partySize: 2, category: "apps", dish: "Wegmans Charcuterie & Fig Jam Board", tags: ["Contains Nuts"] },
-  { n: 3, name: "Chris & Sam", unit: "608", email: "chris.sam@example.com", partySize: 2, category: "sides", dish: "Garlic Parmesan Mashed Potatoes", tags: ["Vegetarian", "Gluten-Free"] },
-  { n: 4, name: "Elena Morales", unit: "422", email: "elena.m@example.com", partySize: 1, category: "desserts", dish: "Peppermint Chocolate Bark & Sugar Cookies", tags: ["Vegetarian"] },
-  { n: 5, name: "Devon Brooks", unit: "205", email: "devon.brooks@example.com", partySize: 2, category: "salads", dish: "Winter Kale, Apple & Pecan Salad", tags: ["Vegan", "Gluten-Free", "Contains Nuts"] },
+  { n: 1, name: "Jordan Taylor", unit: "404", email: "jordan.taylor@example.com", partySize: 1, category: "breads", dish: "Sparkling Apple Cider", tags: ["Vegan", "Gluten-Free"] },
+  { n: 2, name: "Maya Patel", unit: "314", email: "maya.patel@example.com", partySize: 2, category: "breads", dish: "Wegmans Holiday Popcorn Tin", tags: ["Vegetarian", "Gluten-Free"] },
+  { n: 3, name: "Chris & Sam", unit: "608", email: "chris.sam@example.com", partySize: 2, category: "breads", dish: "Paper Plates, Cups & Napkins", tags: [] },
+  { n: 4, name: "Elena Morales", unit: "422", email: "elena.m@example.com", partySize: 1, category: "breads", dish: "Hot Cocoa Bar Kit", tags: ["Vegetarian"] },
+  { n: 5, name: "Devon Brooks", unit: "205", email: "devon.brooks@example.com", partySize: 2, category: "breads", dish: "Clementines & Mixed Nuts", tags: ["Vegan", "Gluten-Free", "Contains Nuts"] },
 ]
 
 async function ensureSamplesSeeded() {
   const s = store()
   const { modified } = await s.set("meta/samples-seeded", new Date().toISOString(), { onlyIfNew: true })
-  if (!modified) return
+  if (!modified) return migrateSamplesToJustForFun()
   const base = Date.UTC(2026, 10, 20)
   await Promise.all(SAMPLES.map(({ n, ...r }) =>
     s.setJSON(`rsvp/rsvp-sample-${n}`, { id: `rsvp-sample-${n}`, ...r, sample: true, createdAt: base + n * 3600000 })))
+  await s.set("meta/samples-just-for-fun", new Date().toISOString())
+}
+
+// One-time update for samples seeded before they moved to "Just for Fun".
+// Touches only the five rsvp-sample-N blobs that still exist and carry sample: true.
+// Samples already removed in the Host Tracker are not brought back; real guests are never read or written.
+async function migrateSamplesToJustForFun() {
+  const s = store()
+  if (await s.get("meta/samples-just-for-fun")) return
+  await Promise.all(SAMPLES.map(async ({ n, category, dish, tags }) => {
+    const key = `rsvp/rsvp-sample-${n}`
+    const cur: any = await s.get(key, { type: "json" })
+    if (!cur || cur.sample !== true || cur.id !== `rsvp-sample-${n}`) return
+    await s.setJSON(key, { ...cur, category, dish, tags })
+  }))
+  await s.set("meta/samples-just-for-fun", new Date().toISOString())
 }
 
 const store = () => getStore({ name: "potluck-rsvps", consistency: "strong" })
