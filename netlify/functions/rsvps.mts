@@ -9,16 +9,13 @@ import type { Config, Context } from "@netlify/functions"
 const CATEGORIES = ["mains", "sides", "apps", "salads", "breads", "desserts"]
 const TAGS = ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Contains Nuts"]
 
-// Placeholder sign-ups so the board isn't empty at launch.
+// Placeholder sign-ups so the board isn't empty at launch (Jordan, Maya and Chris & Sam were retired Dec 3).
 // Marked sample: true and using reserved example.com emails (never a real person).
 // They are seeded once; "Remove sample entries" in the Host Tracker deletes only these,
 // and they never come back. Real sign-ups can never carry the sample flag.
 // All samples are "Just for Fun" (stored id 'breads') so they never count toward
 // the Best Appetizer, Best Entree or Best Dessert awards or the table's dish needs.
 const SAMPLES = [
-  { n: 1, name: "Jordan Taylor", unit: "404", email: "jordan.taylor@example.com", partySize: 1, category: "breads", dish: "Sparkling Apple Cider", tags: ["Vegan", "Gluten-Free"] },
-  { n: 2, name: "Maya Patel", unit: "314", email: "maya.patel@example.com", partySize: 2, category: "breads", dish: "Wegmans Holiday Popcorn Tin", tags: ["Vegetarian", "Gluten-Free"] },
-  { n: 3, name: "Chris & Sam", unit: "608", email: "chris.sam@example.com", partySize: 2, category: "breads", dish: "Paper Plates, Cups & Napkins", tags: [] },
   { n: 4, name: "Elena Morales", unit: "422", email: "elena.m@example.com", partySize: 1, category: "breads", dish: "Hot Cocoa Bar Kit", tags: ["Vegetarian"] },
   { n: 5, name: "Devon Brooks", unit: "205", email: "devon.brooks@example.com", partySize: 2, category: "breads", dish: "Clementines & Mixed Nuts", tags: ["Vegan", "Gluten-Free", "Contains Nuts"] },
 ]
@@ -26,7 +23,7 @@ const SAMPLES = [
 async function ensureSamplesSeeded() {
   const s = store()
   const { modified } = await s.set("meta/samples-seeded", new Date().toISOString(), { onlyIfNew: true })
-  if (!modified) return migrateSamplesToJustForFun()
+  if (!modified) { await migrateSamplesToJustForFun(); return retireSamples() }
   const base = Date.UTC(2026, 10, 20)
   await Promise.all(SAMPLES.map(({ n, ...r }) =>
     s.setJSON(`rsvp/rsvp-sample-${n}`, { id: `rsvp-sample-${n}`, ...r, sample: true, createdAt: base + n * 3600000 })))
@@ -46,6 +43,19 @@ async function migrateSamplesToJustForFun() {
     await s.setJSON(key, { ...cur, category, dish, tags })
   }))
   await s.set("meta/samples-just-for-fun", new Date().toISOString())
+}
+
+// One-time removal of samples 1-3 (Jordan Taylor, Maya Patel, Chris & Sam), per Leland (Dec 3).
+// Deletes only those three blobs, and only if they still carry sample: true. Real guests are never read or written.
+async function retireSamples() {
+  const s = store()
+  if (await s.get("meta/samples-1-3-retired")) return
+  await Promise.all([1, 2, 3].map(async (n) => {
+    const key = `rsvp/rsvp-sample-${n}`
+    const cur: any = await s.get(key, { type: "json" })
+    if (cur && cur.sample === true && cur.id === `rsvp-sample-${n}`) await s.delete(key)
+  }))
+  await s.set("meta/samples-1-3-retired", new Date().toISOString())
 }
 
 const store = () => getStore({ name: "potluck-rsvps", consistency: "strong" })
