@@ -150,9 +150,14 @@ const json = (data: unknown, status = 200) =>
 export default async (req: Request, context: Context) => {
   try {
     await ensureSamplesSeeded()
-    // Catch-up thank-you emails for earlier sign-ups (runs after the response when possible).
-    const backfill = thankYouBackfill(allRsvps)
-    if (typeof context?.waitUntil === "function") context.waitUntil(backfill); else await backfill
+    // Guest thank-you emails go out only from the live site, never from deploy previews
+    // (previews share the real guest list).
+    const live = new URL(req.url).host === "potluck-2026.netlify.app"
+    if (live) {
+      // Catch-up thank-you emails for earlier sign-ups (runs after the response when possible).
+      const backfill = thankYouBackfill(allRsvps)
+      if (typeof context?.waitUntil === "function") context.waitUntil(backfill); else await backfill
+    }
 
     if (req.method === "GET") {
       const rows = await allRsvps()
@@ -191,7 +196,7 @@ export default async (req: Request, context: Context) => {
       const entry = { id, name, unit, residency, invitedBy, email, partySize, category, dish, tags, createdAt: Date.now() }
       await s.setJSON("rsvp/" + id, entry)
       await notifyHost(entry, new URL(req.url).origin)
-      await sendThankYou(entry)
+      if (live) await sendThankYou(entry)
       return json({ rsvp: publicView(entry) }, 201)
     }
 
