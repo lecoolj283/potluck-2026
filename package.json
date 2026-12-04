@@ -4,6 +4,8 @@
   "type": "module",
   "dependencies": {
     "@netlify/blobs": "11.1.11",
-    "@netlify/functions": "6.1.2"
+    "@netlify/functions": "6.1.2",
+    "@types/nodemailer": "8.0.2",
+    "nodemailer": "10.6.3"
   }
 }

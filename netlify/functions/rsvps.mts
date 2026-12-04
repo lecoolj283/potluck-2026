@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs"
 import type { Config, Context } from "@netlify/functions"
+import { sendThankYou, thankYouBackfill } from "../lib/thank-you.mts"
 
 // Sign-ups for the 2026 Potluck.
 // One blob per RSVP ("rsvp/<id>") plus an email index ("email/<sha256>") so concurrent
@@ -149,6 +150,9 @@ const json = (data: unknown, status = 200) =>
 export default async (req: Request, context: Context) => {
   try {
     await ensureSamplesSeeded()
+    // Catch-up thank-you emails for earlier sign-ups (runs after the response when possible).
+    const backfill = thankYouBackfill(allRsvps)
+    if (typeof context?.waitUntil === "function") context.waitUntil(backfill); else await backfill
 
     if (req.method === "GET") {
       const rows = await allRsvps()
@@ -187,6 +191,7 @@ export default async (req: Request, context: Context) => {
       const entry = { id, name, unit, residency, invitedBy, email, partySize, category, dish, tags, createdAt: Date.now() }
       await s.setJSON("rsvp/" + id, entry)
       await notifyHost(entry, new URL(req.url).origin)
+      await sendThankYou(entry)
       return json({ rsvp: publicView(entry) }, 201)
     }
 
