@@ -120,9 +120,13 @@ export async function sendThankYou(entry: any) {
     })
   } catch (err) {
     console.error("thank-you email failed", entry.id, err)
-    // Let a later request retry, but give up after 3 tries (e.g. a mistyped address).
-    const tries = (Number(await s.get("thankyou-tries/" + entry.id).catch(() => 0)) || 0) + 1
-    await s.set("thankyou-tries/" + entry.id, String(tries)).catch(() => {})
+    // Let a later request retry. Only a rejected address (e.g. a typo) counts toward
+    // giving up after 3 tries; login or network problems never use up a guest's email.
+    let tries = 0
+    if ((err as any)?.code === "EENVELOPE") {
+      tries = (Number(await s.get("thankyou-tries/" + entry.id).catch(() => 0)) || 0) + 1
+      await s.set("thankyou-tries/" + entry.id, String(tries)).catch(() => {})
+    }
     if (tries < 3) await s.delete(claimKey).catch(() => {})
   }
 }
