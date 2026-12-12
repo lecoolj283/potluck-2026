@@ -76,6 +76,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
     if (q.tiebreak) { out.tiebreak = true; out.mode = (st && st.mode) || "bonus" }
     if (q.tease) { out.tease = q.tease; out.teaseMs = teaseMs(q) }
     if (q.photos) out.photos = q.photos
+    if (q.art) out.art = q.art
     if (q.shout) out.shout = true
     return out
   }
