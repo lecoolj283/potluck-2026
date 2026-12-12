@@ -1405,7 +1405,7 @@ function mountRemote(root, opts = {}) {
     }));
     if (sc !== 'trivia') {
       show(`${scenesHtml}<div class="rm-card pop"><span class="k">${SCENE_NAME[sc]}</span><h2>${sc === 'fire' ? 'The fireplace is on the big screen' : 'The awards are on the big screen'}</h2><p class="line">${esc(where)} Tap Trivia to bring it back.</p></div>
-        ${sc === 'awards' ? '<div class="rm-btns"><a class="btn" href="/vote?host" target="_blank" rel="noopener" data-vote hidden>Open the awards controls</a></div><p class="aw-note" style="text-align:center;color:var(--muted)"></p>' : ''}`);
+        ${sc === 'awards' ? '<div class="rm-btns"><a class="btn" href="/vote?remote" data-vote hidden>Open the awards controls</a></div><p class="aw-note" style="text-align:center;color:var(--muted)"></p>' : ''}`);
       wire();
       const va = main.querySelector('[data-vote]');
       if (va) {
