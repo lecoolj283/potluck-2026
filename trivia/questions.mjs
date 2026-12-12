@@ -1,9 +1,10 @@
 // Leland's trivia questions for the Dec 12 potluck, in play order.
 // answer = index of the right choice (0 = first). points defaults to 1.
 // type "poll": everyone answers the yes/no prompt, and the room's real "yes" count picks the right range.
-// tiebreak: true is the surprise ending. After the last regular question a button pops up: "Tiebreaker?" if
-// first place is tied (no points, fastest right answer wins the tie) or "Bonus question?" if not (scores as usual).
-// The "tease" line shows for teaseMs before the real question (text) and its choices appear.
+// tiebreak: true is the surprise ending, worth no points. After the last regular question:
+// - no tie: the winner is announced, then "Bonus question?" is just for them (they type a name, any answer counts).
+// - first place tied: "Tiebreaker?" is just for the tied players, picking from tieChoices; right answers stay in.
+// The "tease" line shows first; the second line (text) and the answer box or choices appear teaseMs later.
 // type "text": phones type an answer instead of picking one, and every answer sent in counts as right.
 // photos: files in public/trivia/ shown over the big screen (and on phones) when the answer is revealed.
 // shout: the host remote (/trivia?remote) can type in a dog name someone shouts; the big screen reveals it as
@@ -16,8 +17,8 @@ export const QUESTIONS = [
   { text: "What famous food do people in Japan eat for Christmas?",
     choices: ["Sushi", "KFC fried chicken", "Ramen", "Christmas ham"], answer: 1,
     note: "Thanks to a 1974 ad campaign, families order their KFC buckets weeks ahead." },
-  { text: "What is Cody's least favorite song?", // DRAFT: Leland supplies the songs
-    choices: ["Song 1", "Song 2", "Song 3", "Song 4"], answer: 0 },
+  { text: "What is Cody's least favorite song?",
+    choices: ["Baby Shark", "Africa", "Macarena", "Friday"], answer: 1 },
   { text: "How many pull-ups can Jesse do?", // DRAFT: Leland supplies the real number
     choices: ["Fewer than 10", "10 to 19", "20 to 29", "30 or more"], answer: 1 },
   { text: "What is the most popular Christmas song of all time?", // DRAFT: Leland picks the answer
@@ -52,7 +53,8 @@ export const QUESTIONS = [
   { text: "How old is my dog?", points: 2,
     choices: ["Less than 1", "2", "6", "12", "23"], answer: 2,
     note: "Kite is 6!" },
-  { tiebreak: true, tease: "Out of everyone here, who has the cutest dog?", teaseMs: 5000,
-    text: "And what's my dog's name?", type: "text", answerText: "Kite", // everyone types a name; every answer counts
+  { tiebreak: true, tease: "Out of everyone here, who has the cutest dog?", teaseMs: 3000,
+    text: "And what's my dog's name?", type: "text", answerText: "Kite", // bonus: the winner types a name, any answer counts
+    tieChoices: ["Comet", "Kite", "Biscuit", "Mochi"], tieAnswer: 1, // tiebreaker: only the tied players answer, multiple choice
     photos: ["kite-1.jpg", "kite-2.jpg", "kite-4.jpg", "kite-3.jpg"], shout: true },
 ]

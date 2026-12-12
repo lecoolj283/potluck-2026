@@ -222,6 +222,7 @@ button{cursor:pointer;touch-action:manipulation}
 .qhead{display:flex;align-items:center;gap:1cqw;font-size:1.5cqw;color:var(--gold2);font-weight:700}
 .qhead .dbl{font-size:1.25cqw;padding:.5cqh 1cqw}
 .tv .qtext{font-size:4.1cqw;max-width:92%;color:var(--cream);text-wrap:balance}
+.qtext.q2{color:var(--gold2);margin-top:.35em}.tv .qtext.q2{margin-top:.2em}
 .tv .qtext.long{font-size:3.4cqw}
 .tv .prompt{font-size:1.7cqw;margin:-.6cqh 0 0}
 .tv-ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6cqh 1.4cqw}
@@ -379,7 +380,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const logo = () => `<div class="logo">${tpl('logo-svg')}<span class="tw">Trivia</span></div>`;
 // The last question is a tiebreaker when first place is tied, and a bonus question when it isn't.
 const tbName = (q) => (q && q.mode === 'tie' ? 'Tiebreaker' : 'Bonus question');
-const tbWhy = (q) => (q && q.mode === 'tie' ? 'No points. Answer to stay in it!' : `Worth ${q && q.points > 1 ? q.points + ' points' : '1 point'}.`);
+const joinNames = (a) => (a.length <= 1 ? a[0] || '' : a.length === 2 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]);
+const forWho = (q) => (q && q.forNames && q.forNames.length && q.forNames.length <= 4 ? joinNames(q.forNames.map(esc)) : '');
+const tbWhy = (q) => { const n = forWho(q);
+  return q && q.mode === 'tie' ? (n ? `Just for ${n}. Get it right to stay in!` : 'Tied players only. Get it right to stay in!') : (n ? `Just for ${n}!` : 'Just for fun!'); };
+// The question heading. A question with a tease line shows it first, then the second line once the wait is up.
+const qHeads = (q, tz, cls = '') => (q.tease
+  ? `<h2 class="qtext ${tz ? 'pop' : ''} ${cls}">${esc(q.tease)}</h2>${tz ? '' : `<h2 class="qtext q2 pop ${cls}">${esc(q.text)}</h2>`}`
+  : `<h2 class="qtext pop ${cls}">${esc(q.text)}</h2>`);
 // Photos that go with an answer reveal. They live next to this page (the preview carries its own copies).
 const photoUrl = (f) => (window.TRIVIA_PHOTOS && window.TRIVIA_PHOTOS[f]) || '/trivia/' + encodeURIComponent(f);
 const fanned = [['-7deg', '10px'], ['1.5deg', '-6px'], ['8deg', '12px']];
@@ -490,7 +498,7 @@ function mountPlayer(root, opts = {}) {
 
   function render() {
     const tz = teasing();
-    const s = [v.joined, v.phase, v.q, v.round, v.mine && v.mine.choice, !!v.reveal, v.reveal && v.reveal.custom, v.won, tz].join('|');
+    const s = [v.joined, v.phase, v.q, v.round, v.mine && v.mine.choice, !!v.reveal, v.reveal && v.reveal.custom, v.won, tz, v.mode, v.forMe].join('|');
     setScore(v.score || 0, v.joined);
     if (s === sig) return;
     const prevQ = sig.split('|')[2];
@@ -498,7 +506,14 @@ function mountPlayer(root, opts = {}) {
     if (prevQ !== String(v.q)) have = null;
     if (!v.joined) return renderJoin();
     if (v.phase === 'lobby') return show(`<div class="center pop"><h1>You're in, ${esc(v.name)}!</h1><p>Keep this page open. Each question will pop up here when it's on the big screen.</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`);
-    if (v.phase === 'tiebreak') return show(`<div class="center pop"><h1>Hold on…</h1><p>There's one more. Watch the big screen!</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`);
+    if (v.phase === 'tiebreak') {
+      const who = joinNames((v.forNames || []).map(esc));
+      if (v.mode === 'tie') return show(v.forMe && who
+        ? `<div class="center pop"><h1>You're tied for first!</h1><p>A tiebreaker is coming, just for ${who}. Get ready!</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`
+        : `<div class="center pop"><h1>It's a tie at the top!</h1><p>${who ? who + ' are tied. ' : ''}Watch the big screen!</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`);
+      if (v.won) { show(`<div class="res win"><div class="icon">${ICON.check}</div><h2>You won trivia night!</h2><p class="pts">${v.score} point${v.score === 1 ? '' : 's'}</p><p>Stay here: there's a bonus round just for you.</p></div>`); burst(root, 60); return; }
+      return show(`<div class="center pop"><h1>${who ? who + ' won!' : 'Hold on…'}</h1><p>There's one more for fun. Watch the big screen!</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`);
+    }
     if (v.phase === 'question') return tz ? renderTease() : renderQuestion();
     if (v.phase === 'reveal') return renderReveal();
     if (v.phase === 'scores') return show(`<div class="center pop"><p>Scores are up on the big screen.</p><div class="big-score">${v.score || 0}</div><p>Your points so far</p></div>`);
@@ -544,14 +559,20 @@ function mountPlayer(root, opts = {}) {
   function renderTease() {
     const q = v.question;
     preloadPhotos(q);
-    show(`<div class="qmeta"><span>${q.tiebreak ? tbName(q) : 'Get ready'}</span></div><h2 class="qtext pop">${esc(q.tease)}</h2>${q.tiebreak ? `<p class="sub2">${tbWhy(q)}</p>` : ''}<div class="wait-dots"><i></i><i></i><i></i></div>`);
+    show(`<div class="qmeta"><span>${q.tiebreak ? tbName(q) : `Question ${q.n} of ${q.total}`}</span></div>${qHeads(q, true)}<div class="wait-dots"><i></i><i></i><i></i></div>`);
+  }
+  // The ending question when it isn't this player's turn: they just watch.
+  function renderWatch() {
+    const q = v.question;
+    preloadPhotos(q);
+    show(`<div class="qmeta"><span>${tbName(q)}</span></div>${qHeads(q, false)}<div class="locked pop">${tbWhy(q)} Watch the big screen.</div>`);
   }
 
   // A question people answer by typing (the dog's name). Any answer counts.
   function renderTextQuestion() {
     const q = v.question, mine = v.mine;
     preloadPhotos(q);
-    const head = `<div class="qmeta"><span>${q.tiebreak ? tbName(q) : `Question ${q.n} of ${q.total}`}</span></div>${q.tease ? `<p class="kicker">${esc(q.tease)}</p>` : ''}<h2 class="qtext pop">${esc(q.text)}</h2>`;
+    const head = `<div class="qmeta"><span>${q.tiebreak ? tbName(q) : `Question ${q.n} of ${q.total}`}</span></div>${qHeads(q, false)}`;
     if (mine) return show(`${head}<div class="locked pop">${ICON.check.replace('<svg', '<svg width="18" height="18"')} Answer submitted! Watch the big screen.</div><div class="res"><div class="ans">${esc(mine.text || '')}</div></div>`);
     show(`${head}<form class="join" novalidate><div class="field"><label for="ptext">Your answer</label><input id="ptext" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="send"></div>
       <button class="btn" type="submit">Submit</button><p class="err" role="alert"></p></form>`);
@@ -574,6 +595,7 @@ function mountPlayer(root, opts = {}) {
   }
 
   function renderQuestion() {
+    if (v.question.tiebreak && v.forMe === false) return renderWatch();
     if (v.question.type === 'text') return renderTextQuestion();
     const q = v.question, mine = v.mine, poll = q.type === 'poll';
     const locked = !!mine;
@@ -583,7 +605,7 @@ function mountPlayer(root, opts = {}) {
       return `<button class="ch${on ? ' on' : ''}${locked && !on ? ' dim' : ''}" data-have="${h}" ${locked ? 'disabled' : ''}>${t}</button>`; }).join('')}</div><p class="prompt">Then guess: how many people here have?</p>` : '';
     preloadPhotos(q);
     show(`<div class="qmeta"><span>${q.tiebreak ? tbName(q) : `Question ${q.n} of ${q.total}`}</span>${q.points > 1 ? `<span class="dbl">Double points</span>` : ''}</div>
-      ${q.tease ? `<p class="kicker">${esc(q.tease)}</p>` : ''}<h2 class="qtext pop">${esc(q.text)}</h2>${locked ? `<div class="locked pop">${ICON.check.replace('<svg', '<svg width="18" height="18"')} Locked in! Watch the big screen.</div>` : ''}${yn}<div class="choices${q.choices.every((c) => c.length <= 12) ? ' two' : ''}">${optsHtml}</div>
+      ${qHeads(q, false)}${locked ? `<div class="locked pop">${ICON.check.replace('<svg', '<svg width="18" height="18"')} Locked in! Watch the big screen.</div>` : ''}${yn}<div class="choices${q.choices.every((c) => c.length <= 12) ? ' two' : ''}">${optsHtml}</div>
       ${locked ? '' : '<p class="err" role="alert"></p>'}`);
     main.classList.toggle('tight', q.choices.length > 4 || q.text.length > 70 || poll);
     if (locked) return;
@@ -628,6 +650,12 @@ function mountPlayer(root, opts = {}) {
       const real = esc(realOf(q, r));
       const line = r.custom ? `<p class="kite-line">The answer was <em>${esc(r.custom)}</em>!</p><p class="real">The real answer: <b>${real}</b></p>`
         : `<p class="kite-line"><em>${real}</em> was the answer!</p>`;
+      if (q.type === 'text' && v.mine) {
+        // Typed answers: what they typed, then the real answer with the photos.
+        show(`<div class="res pics win"><p class="kite-line" style="margin:0">You guessed</p><h2><em>${esc(v.mine.text || '')}</em></h2><div class="fan">${photoFigs(q)}</div><p class="kite-line">Correct answer: <em>${real}</em>!</p></div>`);
+        burst(root); return;
+      }
+      if (q.tiebreak && v.forMe === false) { show(`<div class="res pics pop"><div class="fan">${photoFigs(q)}</div>${line}</div>`); return; }
       if (r.right) { show(`<div class="res pics win"><div class="icon">${ICON.check}</div><h2>Congratulations!</h2><p class="pts">${gained}</p><div class="fan">${photoFigs(q)}</div>${line}</div>`); burst(root); }
       else show(`<div class="res pics pop"><div class="icon">${v.mine ? ICON.x : ICON.clock}</div><h2>${v.mine ? 'Not this time' : 'You missed this one'}</h2><div class="fan">${photoFigs(q)}</div>${line}</div>`);
       return;
@@ -940,9 +968,10 @@ function mountHost(root, opts = {}) {
   // is tied) or "Bonus question?" (it isn't) pops up. Either way the same last question follows.
   function renderAsk() {
     const tie = !local && v.mode === 'tie', t = (!local && v.tied) || null;
+    if (!tie && !local && v.winner && t) return renderWinnerFirst(t);
     const names = t && t.names.length <= 4 ? t.names.map(esc).join(t.names.length === 2 ? ' and ' : ', ').replace(/, ([^,]*)$/, ', and $1') : '';
     const why = tie ? (names ? `${names} are tied at ${t.pts} point${t.pts === 1 ? '' : 's'}!` : t ? `${t.names.length} players are tied at ${t.pts} point${t.pts === 1 ? '' : 's'}!` : "It's a tie!")
-      : t && t.names.length === 1 && t.pts > 0 ? `${esc(t.names[0])} leads with ${t.pts} point${t.pts === 1 ? '' : 's'}. One more chance to catch up!` : 'One more chance to score.';
+      : t && t.names.length === 1 && t.pts > 0 ? `${esc(t.names[0])} leads with ${t.pts} point${t.pts === 1 ? '' : 's'}. One more chance to catch up!` : 'One more, just for fun!';
     main.innerHTML = `<div class="tb"><div class="champ"><div class="lbl">And the trivia champion is…</div><div class="wait-dots"><i></i><i></i><i></i></div></div>
       <div class="tb-pop" hidden><button class="tb-btn${tie ? '' : ' long'}" type="button">${tie ? 'Tiebreaker' : 'Bonus question'}<i>?</i></button><div class="why pop">${why}</div></div></div>`;
     buttons([]);
@@ -954,26 +983,46 @@ function mountHost(root, opts = {}) {
     });
   }
 
-  // The tease line on its own. The real question takes over when the wait is up.
-  function renderTease(q, left) {
-    preloadPhotos(q);
-    main.innerHTML = `<div class="tease">${q.tiebreak ? `<span class="dbl pop">${tbName(q)}</span>` : ''}<h2 class="pop">${esc(q.tease)}</h2>${q.tiebreak ? `<div class="why pop">${tbWhy(q)}</div>` : ''}</div>`;
+  // No tie: name the winner first, then offer the bonus round just for them.
+  function renderWinnerFirst(t) {
+    const w = v.winner;
+    main.innerHTML = `<div class="tb"><div class="champ"><div class="lbl">And the trivia champion is…</div><div class="wait-dots"><i></i><i></i><i></i></div>
+      <div class="name ${w.length > 12 ? 'long' : ''}" hidden>${esc(w)}</div><div class="sc" hidden>${t.pts} point${t.pts === 1 ? '' : 's'}</div></div>
+      <div class="tb-pop" hidden><button class="tb-btn long" type="button">Bonus question<i>?</i></button><div class="why pop">Just for ${esc(w)}!</div></div></div>`;
     buttons([]);
+    later(1800, () => {
+      const c = main.querySelector('.champ'); if (!c) return;
+      c.querySelector('.wait-dots').remove();
+      c.querySelectorAll('[hidden]').forEach((el) => { el.hidden = false; el.classList.add('pop'); });
+      burst(root, 110, 1.3);
+    });
+    later(5200, () => {
+      const pop = main.querySelector('.tb-pop'); if (!pop) return;
+      main.querySelector('.tb').classList.add('asked');
+      pop.hidden = false;
+      pop.querySelector('.tb-btn').addEventListener('click', () => act('tiebreak'));
+    });
+  }
+
+  // The first line of a question with a tease, in the normal question view. The second line follows.
+  function renderTease(q, left) {
+    renderQuestion(q, null, false, true);
     // A plain timer (not later()): this wait is part of the game, so it is never skipped.
     stage.push(setTimeout(() => (local ? renderLocal() : render()), Math.max(0, left) + 40));
   }
 
   // q: public question, r: reveal data (or null), revealing: true once the question is closed
-  function renderQuestion(q, r, revealing) {
+  function renderQuestion(q, r, revealing, tz) {
     const poll = q.type === 'poll', five = q.choices.length === 5;
     const total = r ? Math.max(1, r.answered || 0) : 1;
     preloadPhotos(q);
     main.innerHTML = `${q.points > 1 || poll || q.tiebreak ? `<div class="qhead pop">${q.tiebreak ? `<span class="dbl">${tbName(q)}</span><span class="why">${tbWhy(q)}</span>` : ''}${q.points > 1 && !q.tiebreak ? '<span class="dbl">Double points</span>' : ''}${poll ? '<span class="chip">Room poll</span>' : ''}</div>` : ''}
-      ${q.tease ? `<p class="kicker">${esc(q.tease)}</p>` : ''}<h2 class="qtext pop ${q.text.length > 70 ? 'long' : ''}">${esc(q.text)}</h2>
+      ${qHeads(q, tz, q.tease || q.text.length > 70 ? 'long' : '')}
       ${poll && !revealing ? `<p class="prompt">${local ? 'Hands up if you have. Count them, then see who guessed closest!' : 'On your phone: say whether you have, then guess how many of us have.'}</p>` : ''}
-      ${q.type === 'text' ? `<p class="prompt">${local ? 'Shout it out!' : 'Type your answer on your phone.'}</p><div class="typed"></div>` : ''}
-      <div class="tv-ch ${five ? 'five' : ''} ${local ? 'nophone' : ''}" ${q.type === 'text' ? 'hidden' : ''}>${q.choices.map((c, i) => `<div class="opt" data-o="${i}"><span class="fill"></span><span class="lt">${L[i]}</span><span class="tx">${esc(c)}</span><span class="ct">0</span></div>`).join('')}</div>
+      ${q.type === 'text' && !tz ? `<p class="prompt">${local ? 'Shout it out!' : forWho(q) ? `${forWho(q)}: type your answer on your phone!` : 'Type your answer on your phone.'}</p><div class="typed"></div>` : ''}
+      <div class="tv-ch ${five ? 'five' : ''} ${local ? 'nophone' : ''}" ${q.type === 'text' || tz ? 'hidden' : ''}>${q.choices.map((c, i) => `<div class="opt" data-o="${i}"><span class="fill"></span><span class="lt">${L[i]}</span><span class="tx">${esc(c)}</span><span class="ct">0</span></div>`).join('')}</div>
       <div class="after">${r && poll && r.haveCount != null ? `<div class="pollline">${r.haveCount} of you ${r.haveCount === 1 ? 'has' : 'have'} done it!</div>` : ''}${r && r.note ? `<div class="note"><b>Fun fact</b><span>${esc(r.note)}</span></div>` : ''}</div>`;
+    if (tz) return buttons([]);
     if (!revealing) return buttons([['reveal', 'Reveal answer']]);
     const last = q.n >= q.total;
     if (!r) return buttons([]);
@@ -1177,7 +1226,7 @@ function mountRemote(root, opts = {}) {
       : v.phase === 'question' ? (tz ? 'The question shows in a few seconds…' : `${v.answered || 0} of ${v.players.length} answered`)
       : v.phase === 'reveal' ? (v.reveal ? `${v.reveal.answered} answered, ${v.reveal.rightCount} got it right` : 'Counting the answers…')
       : v.phase === 'draw' ? 'The winner is picked at random'
-      : v.phase === 'tiebreak' ? (v.mode === 'tie' && v.tied ? `${v.tied.names.length > 4 ? v.tied.names.length + ' players' : v.tied.names.join(', ')} tied at ${v.tied.pts}` : 'No tie at the top')
+      : v.phase === 'tiebreak' ? (v.mode === 'tie' && v.tied ? `${v.tied.names.length > 4 ? v.tied.names.length + ' players' : v.tied.names.join(', ')} tied at ${v.tied.pts}` : v.winner ? `${v.winner} won! The bonus round is just for them.` : 'No tie at the top')
       : '';
     if (s === sig) {
       const ln = main.querySelector('.rm-card .line'); if (ln) ln.textContent = statusLine();
