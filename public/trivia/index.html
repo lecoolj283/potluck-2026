@@ -1411,7 +1411,7 @@ function mountRemote(root, opts = {}) {
       if (va) {
         const note = main.querySelector('.aw-note'), none = () => { note.textContent = "The voting page isn't on the site yet, so the big screen shows an Awards title card."; };
         if (window.TRIVIA_API) none();
-        else fetch('/vote', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((txt) => { if (/vote/i.test(txt)) va.hidden = false; else none(); }).catch(none);
+        else fetch('/vote', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((txt) => { if (/vote/i.test(txt)) { va.hidden = false; location.replace('/vote?remote'); } else none(); }).catch(none);
       }
       return;
     }
