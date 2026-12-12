@@ -1,6 +1,12 @@
 // Leland's trivia questions for the Dec 12 potluck, in play order.
 // answer = index of the right choice (0 = first). points defaults to 1.
 // type "poll": everyone answers the yes/no prompt, and the room's real "yes" count picks the right range.
+// tiebreak: true is the surprise ending. After the last regular question a button pops up: "Tiebreaker?" if
+// first place is tied (no points, fastest right answer wins the tie) or "Bonus question?" if not (scores as usual).
+// The "tease" line shows for teaseMs before the real question (text) and its choices appear.
+// photos: files in public/trivia/ shown over the big screen (and on phones) when the answer is revealed.
+// shout: the host remote (/trivia?remote) can type in a dog name someone shouts; the big screen reveals it as
+// "the answer" with the real answer in the corner. Phones are still scored on the real answer.
 // Items marked DRAFT still need Leland's real choices or answer.
 
 export const QUESTIONS = [
@@ -45,4 +51,8 @@ export const QUESTIONS = [
   { text: "How old is my dog Kite?", points: 2,
     choices: ["Less than 1", "2", "6", "12", "23"], answer: 2,
     note: "Kite is 6!" },
+  { tiebreak: true, tease: "Out of everyone here, who has the cutest dog?", teaseMs: 5000,
+    text: "And what's my dog's name?", // DRAFT: the wrong choices are placeholders
+    choices: ["Comet", "Kite", "Blitzen", "Rudolph"], answer: 1,
+    photos: ["kite-1.jpg", "kite-2.jpg", "kite-3.jpg"], shout: true },
 ]

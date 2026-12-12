@@ -63,6 +63,42 @@ button{cursor:pointer;touch-action:manipulation}
 .dbl{padding:4px 10px;border-radius:999px;background:var(--gold);color:#1b2e16;font-size:12px;font-weight:700}
 .qtext{font-size:25px}
 .prompt{font-weight:600;color:var(--gold2)!important;font-size:15px}
+.ph .kicker{font:italic 700 16px/1.3 var(--serif);color:var(--gold2)}
+.ph .sub2{font-size:14px;font-weight:600;color:var(--gold2)!important}
+/* photo fan on the phone's reveal */
+.res.pics{gap:9px}
+.res.pics .icon{width:64px;height:64px}.res.pics .icon svg{width:32px;height:32px}
+.res.pics h2{font-size:28px}.res.pics.win h2{font-size:32px}
+.fan{position:relative;display:flex;justify-content:center;align-items:flex-start;padding:6px 0 26px;width:100%}
+.fan figure{margin:0 -7px;padding:5px 5px 8px;background:#fffaf3;border-radius:4px;box-shadow:0 12px 22px -10px #000;transform:rotate(var(--r)) translateY(var(--y))}
+.fan img{display:block;width:104px;height:130px;object-fit:cover;border-radius:2px;background:#d9cbb3}
+.fan figure:nth-child(2){z-index:1}
+@media (prefers-reduced-motion:no-preference){.fan figure{animation:drop .7s var(--ease) both}.fan figure:nth-child(2){animation-delay:.12s}.fan figure:nth-child(3){animation-delay:.24s}}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(calc(var(--r)*3)) scale(1.08)}to{opacity:1;transform:rotate(var(--r)) translateY(var(--y))}}
+.kite-line{font:700 20px/1.2 var(--serif);color:var(--cream)!important}
+
+.kite-line em,.kite-ov h2 em{font-style:normal;color:var(--gold)}
+.ph .real{font-size:14px;font-weight:600;color:var(--muted)}
+.ph .real b{color:var(--gold2)}
+/* host remote (Leland's phone) */
+.rm-tag{flex:none;white-space:nowrap;padding:7px 13px;border-radius:999px;background:var(--gold);color:#1b2e16;font-size:13px;font-weight:700}
+.rm-card{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--edge)}
+.rm-card .k{font-size:13px;font-weight:700;color:var(--gold2)}
+.ph .rm-card h2{font-size:22px}
+.rm-card .line{font-size:15px}
+.rm-btns{display:flex;flex-direction:column;gap:12px}
+.rm-btns .btn{width:100%}
+.dog{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:20px;background:linear-gradient(160deg,#3a2a14,#2a1f0f);border:1.5px solid var(--gold);box-shadow:0 0 0 6px rgba(221,161,71,.12),0 20px 40px -20px #000}
+.ph .dog h2{font-size:23px;color:var(--gold)}
+.dog p{font-size:15px}
+.dog .field input{background:rgba(253,241,228,.1)}
+.dog .or{text-align:center;font-size:13px;font-weight:700;color:var(--muted)!important;letter-spacing:.08em}
+.dog .btn{width:100%}
+.btn.kite{background:var(--gold);color:#1b2e16;box-shadow:0 5px 0 #a8772f,0 14px 24px -12px rgba(0,0,0,.8)}
+.dog .now{padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);font-size:14px;color:#e9dcc6!important}
+.dog .now b{color:var(--gold)}
+@media (prefers-reduced-motion:no-preference){.dog.slide{animation:sheet .55s var(--ease) both}}
+@keyframes sheet{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .choices{display:grid;gap:10px}
 .choices.two{grid-template-columns:1fr 1fr}.choices.two>:last-child:nth-child(odd){grid-column:1/-1}
@@ -101,6 +137,20 @@ button{cursor:pointer;touch-action:manipulation}
 .burst i{position:absolute;left:50%;top:42%;width:10px;height:14px;border-radius:3px;opacity:0;animation:fly 1.7s var(--ease) forwards}
 @keyframes fly{0%{opacity:1;transform:translate(-50%,-50%) rotate(0)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r))}}
 
+/* iPad and other big screens held in the hand: same layout, larger */
+@media (min-width:700px) and (min-height:700px){
+.ph-top .logo{height:56px;font-size:24px}
+.ph-main{width:min(640px,100%);margin:0 auto;padding-top:34px;gap:22px}
+.ph h1{font-size:44px}.ph p{font-size:19px}
+.qmeta{font-size:16px}.qtext{font-size:34px}.tight .qtext{font-size:30px}.ph .kicker{font-size:21px}.ph .sub2{font-size:17px}
+.ch,.tight .ch{min-height:72px;font-size:21px;padding:12px 18px}.choices.two .ch{min-height:68px}
+.ch .lt,.tight .ch .lt{width:40px;height:40px;font-size:18px}
+.res h2{font-size:40px}.res.win h2{font-size:48px}.res.pics h2{font-size:38px}.res.pics.win h2{font-size:44px}
+.res .icon{width:120px;height:120px}.res.pics .icon{width:84px;height:84px}
+.fan img{width:180px;height:225px}.fan figure{margin:0 -4px;padding:7px 7px 11px}
+.kite-line{font-size:28px}.pts{font-size:26px}.big-score{font-size:88px}
+.field input{min-height:62px;font-size:21px}.btn{min-height:62px;font-size:22px}
+}
 /* ---------- big screen ---------- */
 .tv{position:relative;width:100%;height:100vh;height:100dvh;container-type:size;overflow:hidden;display:flex;flex-direction:column}
 .tv-in{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:2.2cqh 3.2cqw 2.6cqh;gap:1.6cqh;min-height:0}
@@ -113,7 +163,40 @@ button{cursor:pointer;touch-action:manipulation}
 .mini-qr{display:flex;align-items:center;gap:.8cqw;padding:.45cqw;padding-right:1cqw;border-radius:1cqw;background:#fff;color:#6b5d4b;font-size:1cqw;line-height:1.25;font-weight:600}
 .mini-qr svg{width:8cqh;height:8cqh;display:block}
 .mini-qr b{display:block;color:var(--pine);font:700 1.25cqw/1.2 var(--serif)}
+.tv-body{flex:1;display:flex;gap:2.2cqw;min-height:0}
 .tv-main{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;gap:2.4cqh}
+/* running standings down the left side: rows slide to their new place as scores change, the list fades out below the top 10 */
+.rail{flex:none;width:20cqw;display:flex;flex-direction:column;gap:1cqh;min-height:0}
+.rail .rh{display:flex;align-items:baseline;justify-content:space-between;font:700 1.5cqw/1 var(--serif);color:var(--gold2);padding:0 .3cqw}
+.rail .rh small{font:600 1cqw/1 var(--sans);color:var(--muted)}
+.rail .rl{position:relative;flex:1;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 78%,transparent 99%);mask-image:linear-gradient(#000 0,#000 78%,transparent 99%)}
+.rr{position:absolute;left:0;right:0;top:0;height:5cqh;display:grid;grid-template-columns:2.2cqw 1fr auto;align-items:center;gap:.6cqw;padding:0 .6cqw 0 .9cqw;border-radius:.9cqw;background:var(--card);border:1px solid var(--edge2);font-size:1.45cqw;font-weight:600;transform:translateY(calc(var(--i) * 5.75cqh));transition:transform .9s var(--ease),opacity .6s,background .4s}
+.rr .rk{font:700 1.35cqw/1 var(--serif);color:var(--gold)}
+.rr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .pt{display:grid;place-items:center;min-width:2.9cqw;height:3.3cqh;padding:0 .5cqw;border-radius:.6cqw;background:var(--paper);color:var(--pine);font:700 1.4cqw/1 var(--serif);font-variant-numeric:tabular-nums}
+.rr.first{background:var(--top);border-color:#eabb6b}
+.rr.first .rk{color:var(--gold2)}
+.rr.out{opacity:0}
+.rr .pt.bump{animation:bump .7s var(--ease)}
+.with-rail .qtext{font-size:3.5cqw;max-width:100%}.with-rail .qtext.long{font-size:2.9cqw}
+.with-rail .kicker{font-size:2cqw}
+.with-rail .opt{font-size:1.85cqw;gap:1cqw;padding:1.2cqh 1.3cqw;min-height:11cqh}
+.with-rail .five .opt{font-size:1.7cqw;min-height:9.2cqh}
+.with-rail .opt .lt{width:3.3cqw;height:3.3cqw;font-size:1.7cqw}
+.with-rail .opt .ct{min-width:3.9cqw;height:3.9cqw;font-size:2.2cqw}
+.with-rail .note{font-size:1.5cqw;max-width:100%}
+.with-rail .kite-ov img{height:min(40cqh,20.5cqw)}
+.with-rail .kite-ov h2{font-size:4.4cqw}.with-rail .silly-card{max-width:60cqw}.with-rail .silly-card h2{font-size:4.6cqw}
+/* still tied after the last question: the names, then a rolling random pick */
+.draw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2cqh;text-align:center;flex:1;min-height:0}
+.draw .lbl{font:italic 700 3cqw/1.1 var(--serif);color:var(--gold2)}
+.draw .why{font-size:1.6cqw;color:var(--muted);font-weight:600}
+.dnames{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2cqw;max-width:86cqw}
+.dnames span{padding:1.6cqh 2.2cqw;border-radius:1.4cqw;background:var(--card);border:.2cqw solid var(--edge);font:700 3cqw/1.1 var(--serif);color:var(--cream);transition:transform .12s,background .12s,opacity .5s}
+.dnames.many span{font-size:2cqw;padding:1.1cqh 1.5cqw}
+.dnames span.hot{background:var(--top);border-color:#eabb6b;transform:scale(1.12);box-shadow:0 0 4cqw rgba(221,161,71,.5)}
+.dnames.done span:not(.hot){opacity:.3}
+.dnames.done span.hot{transform:scale(1.25)}
 .tv h1,.tv h2{margin:0;font-family:var(--serif);font-weight:700;line-height:1.08;letter-spacing:-.01em}
 .lobby{display:grid;grid-template-columns:auto 1fr;gap:5cqw;align-items:center}
 .qr-card{background:#fff;border-radius:2.4cqw;padding:2cqw 2cqw 1.6cqw;text-align:center;color:var(--pine);box-shadow:0 3cqh 6cqh -3cqh rgba(0,0,0,.75)}
@@ -195,6 +278,56 @@ button{cursor:pointer;touch-action:manipulation}
 .podium{display:flex;gap:1.6cqw;margin-top:1.6cqh}
 .podium div{padding:1.4cqh 2cqw;border-radius:1.2cqw;background:var(--card);border:1px solid var(--edge);font-size:1.9cqw;font-weight:600}
 .podium b{color:var(--gold);font-family:var(--serif);margin-right:.7cqw}
+.tv .wait-dots{justify-content:center;gap:1cqw;margin-top:1cqh}
+.tv .wait-dots i{width:1.3cqw;height:1.3cqw}
+.tv .kicker{margin:0 0 -1cqh;font:italic 700 2.3cqw/1.2 var(--serif);color:var(--gold2)}
+/* the surprise ending: "Tiebreaker?" pops up over the champion drumroll */
+.tb{position:relative;flex:1;display:grid;place-items:center;min-height:0}
+.tb .champ{transition:opacity .5s}
+.tb.asked .champ{opacity:.18}
+.tb-pop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqh}
+.tb-pop .why{font:italic 700 2.6cqw/1.25 var(--serif);color:var(--gold2);text-align:center;max-width:80cqw}
+.tb-btn.long{font-size:7cqw}
+.tb-btn{padding:3.6cqh 5.5cqw 4cqh;border-radius:3.2cqw;border:.25cqw solid #eabb6b;background:var(--top);color:#fff;font:700 8.5cqw/1 var(--serif);letter-spacing:-.01em;box-shadow:0 0 0 1cqw rgba(221,161,71,.16),0 0 10cqw rgba(221,161,71,.45),0 4cqh 8cqh -3cqh #000}
+.tb-btn i{font-style:normal;color:var(--gold2);margin-left:.08em}
+.tb-btn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:no-preference){.tb-btn{animation:tbIn .75s var(--ease) both,tbPulse 1.9s .9s ease-in-out infinite}}
+@keyframes tbIn{0%{opacity:0;transform:scale(.25) rotate(-9deg)}60%{opacity:1;transform:scale(1.09) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes tbPulse{50%{transform:scale(1.045)}}
+.tease{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.4cqh;text-align:center;min-height:0}
+.tease .dbl{font-size:1.7cqw;padding:.9cqh 1.6cqw}
+.tease h2{font-size:6.4cqw;color:var(--cream);max-width:88%;text-wrap:balance}
+.tease .why,.qhead .why{font-size:1.9cqw;color:var(--gold2);font-weight:600}
+.qhead .why{font-size:1.45cqw}
+/* the answer reveal with photos: polaroids drop in over the answers */
+.kite-ov{position:absolute;inset:-1cqh -1.4cqw;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.4cqh;border-radius:2cqw;background:radial-gradient(70% 70% at 50% 45%,#26401f,#122010);cursor:pointer;opacity:0;transition:opacity .6s}
+.kite-ov.show{opacity:1}
+.kite-ov .pics{display:flex;align-items:center;justify-content:center;gap:2.6cqw}
+.kite-ov figure{margin:0;padding:.85cqw .85cqw 1.2cqw;background:#fffaf3;border-radius:.45cqw;box-shadow:0 3.4cqh 6cqh -2.4cqh #000;transform:rotate(var(--r)) translateY(var(--y))}
+.kite-ov img{display:block;height:min(47cqh,27cqw);aspect-ratio:4/5;object-fit:cover;border-radius:.2cqw;background:#d9cbb3}
+.kite-ov h2{font-size:5.4cqw;color:var(--cream);text-align:center}
+.kite-ov .hint{font-size:1.1cqw;color:var(--muted);margin-top:-1.6cqh}
+.kite-ov .lbl{font:italic 700 3cqw/1 var(--serif);color:var(--gold2);margin-bottom:-1.6cqh}
+/* "The answer was <whatever they shouted>": a wall of Kite photos, the real answer in the corner */
+.kite-ov.silly{overflow:hidden;gap:0}
+.wall{position:absolute;inset:0;pointer-events:none}
+.wall figure{position:absolute;left:var(--x);top:var(--t);margin:0;padding:.7cqw .7cqw 1cqw;background:#fffaf3;border-radius:.4cqw;box-shadow:0 2.4cqh 4cqh -1.6cqh #000;transform:translate(-50%,-50%) rotate(var(--r))}
+.wall img{display:block;height:var(--h);aspect-ratio:4/5;object-fit:cover;border-radius:.2cqw;background:#d9cbb3}
+@media (prefers-reduced-motion:no-preference){
+.kite-ov.show .wall figure{animation:slap .55s var(--ease) both,wob 2.4s ease-in-out infinite alternate;animation-delay:var(--d),calc(var(--d) + .55s)}
+.kite-ov.show .silly-card{animation:pop .7s .9s var(--ease) both}.kite-ov.show .real{animation:slap2 .6s 1.2s var(--ease) both}}
+@keyframes slap2{from{opacity:0;transform:rotate(-16deg) scale(1.8)}to{opacity:1;transform:rotate(-4deg)}}
+@keyframes slap{from{opacity:0;transform:translate(-50%,-50%) rotate(calc(var(--r) * 4)) scale(1.6)}to{opacity:1;transform:translate(-50%,-50%) rotate(var(--r))}}
+@keyframes wob{to{transform:translate(-50%,-50%) rotate(calc(var(--r) * -1)) scale(1.04)}}
+.silly-card{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.6cqh;max-width:70cqw;padding:3.4cqh 4cqw 3cqh;border-radius:2.4cqw;background:rgba(20,35,16,.94);border:.25cqw solid #eabb6b;box-shadow:0 0 0 1cqw rgba(221,161,71,.14),0 4cqh 9cqh -2cqh #000;text-align:center}
+.silly-card .lbl{margin:0}
+.silly-card h2{font-size:5.6cqw;overflow-wrap:anywhere}
+.silly-card .hint{margin:0}
+.kite-ov .real{position:absolute;right:2.4cqw;bottom:3cqh;z-index:3;display:flex;flex-direction:column;align-items:flex-start;padding:1.4cqh 1.8cqw 1.6cqh;border-radius:1cqw;background:var(--paper);color:var(--pine);transform:rotate(-4deg);box-shadow:0 2cqh 4cqh -1.4cqh #000}
+.kite-ov .real small{font-size:1.5cqw;font-weight:700;color:#6b5d4b}
+.kite-ov .real b{font:700 4.4cqw/1 var(--serif);color:var(--rust)}
+@media (prefers-reduced-motion:no-preference){.kite-ov.show figure{animation:dropTv .8s var(--ease) both}.kite-ov.show figure:nth-child(2){animation-delay:.15s}.kite-ov.show figure:nth-child(3){animation-delay:.3s}.kite-ov.show h2{animation:pop .7s .55s var(--ease) both}}
+@keyframes dropTv{from{opacity:0;transform:translateY(-14cqh) rotate(calc(var(--r)*3)) scale(1.1)}to{opacity:1;transform:rotate(var(--r)) translateY(var(--y))}}
 .gate{margin:auto;width:min(440px,92%);padding:28px;border-radius:22px;background:var(--card);border:1px solid var(--edge);text-align:center;font-size:16px;box-shadow:0 30px 60px -30px #000}
 .gate h2{font-size:28px;margin-bottom:8px}
 .gate p{color:var(--muted);margin:0 0 16px}
@@ -238,6 +371,20 @@ const ls = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { 
 const reduce = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const logo = () => `<div class="logo">${tpl('logo-svg')}<span class="tw">Trivia</span></div>`;
+// The last question is a tiebreaker when first place is tied, and a bonus question when it isn't.
+const tbName = (q) => (q && q.mode === 'tie' ? 'Tiebreaker' : 'Bonus question');
+const tbWhy = (q) => (q && q.mode === 'tie' ? 'No points. Get it right to stay in it!' : `Worth ${q && q.points > 1 ? q.points + ' points' : '1 point'}.`);
+// Photos that go with an answer reveal. They live next to this page (the preview carries its own copies).
+const photoUrl = (f) => (window.TRIVIA_PHOTOS && window.TRIVIA_PHOTOS[f]) || '/trivia/' + encodeURIComponent(f);
+const fanned = [['-7deg', '10px'], ['1.5deg', '-6px'], ['8deg', '12px']];
+const photoFigs = (q) => (q.photos || []).slice(0, 3).map((f, i) => `<figure style="--r:${fanned[i][0]};--y:${fanned[i][1]}"><img src="${esc(photoUrl(f))}" alt="Leland's dog"></figure>`).join('');
+// Where each Kite photo lands on the "wall" (left %, top %, tilt, height).
+const WALL = [[9, 22, -14, '34cqh'], [30, 14, 10, '30cqh'], [52, 10, -6, '27cqh'], [73, 16, 13, '31cqh'], [92, 26, -9, '35cqh'],
+  [7, 72, 9, '35cqh'], [26, 86, -11, '30cqh'], [50, 92, 5, '26cqh'], [72, 85, -7, '31cqh'], [93, 74, 12, '33cqh'], [40, 50, -4, '24cqh'], [62, 52, 8, '24cqh']];
+const wallFigs = (q) => WALL.map(([x, t, r, h], i) => { const f = q.photos[i % q.photos.length];
+  return `<figure style="--x:${x}%;--t:${t}%;--r:${r}deg;--h:${h};--d:${(i * 0.07).toFixed(2)}s"><img src="${esc(photoUrl(f))}" alt=""></figure>`; }).join('');
+const preloaded = new Set();
+function preloadPhotos(q) { (q && q.photos || []).forEach((f) => { if (preloaded.has(f)) return; preloaded.add(f); const im = new Image(); im.src = photoUrl(f); }); }
 const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
@@ -313,6 +460,18 @@ function mountPlayer(root, opts = {}) {
   lights(root.querySelector('.lights'), [{ y0: 94, y1: 91, sag: 3, n: 7, size: '5px' }]);
   const main = root.querySelector('.ph-main'), scoreEl = root.querySelector('.score'), netEl = root.querySelector('.net');
   let v = null, sig = '', have = null, busy = false, lastScore = null, timer, fails = 0, inflight = false;
+  let teaseKey = '', teaseEnd = 0, teaseTimer, rollUntil = 0;
+
+  // A question can open with a "tease" line. The server says how long until the real question appears.
+  function teasing() {
+    if (!v || v.phase !== 'question' || !(v.teaseLeft > 0)) return false;
+    const k = v.round + ':' + v.q;
+    if (teaseKey !== k) {
+      teaseKey = k; teaseEnd = Date.now() + v.teaseLeft;
+      clearTimeout(teaseTimer); teaseTimer = setTimeout(() => { if (v && !busy) render(); }, v.teaseLeft + 40);
+    }
+    return Date.now() < teaseEnd;
+  }
 
   function setScore(s, joined) {
     scoreEl.hidden = !joined;
@@ -323,7 +482,8 @@ function mountPlayer(root, opts = {}) {
   const show = (html) => { main.classList.remove('tight'); main.innerHTML = html; try { root.querySelector('.ph').scrollTop = 0; window.scrollTo(0, 0); } catch (e) {} };
 
   function render() {
-    const s = [v.joined, v.phase, v.q, v.round, v.mine && v.mine.choice, !!v.reveal, v.won].join('|');
+    const tz = teasing();
+    const s = [v.joined, v.phase, v.q, v.round, v.mine && v.mine.choice, !!v.reveal, v.reveal && v.reveal.custom, v.won, tz].join('|');
     setScore(v.score || 0, v.joined);
     if (s === sig) return;
     const prevQ = sig.split('|')[2];
@@ -331,10 +491,18 @@ function mountPlayer(root, opts = {}) {
     if (prevQ !== String(v.q)) have = null;
     if (!v.joined) return renderJoin();
     if (v.phase === 'lobby') return show(`<div class="center pop"><h1>You're in, ${esc(v.name)}!</h1><p>Keep this page open. Each question will pop up here when it's on the big screen.</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`);
-    if (v.phase === 'question') return renderQuestion();
+    if (v.phase === 'tiebreak') return show(`<div class="center pop"><h1>Hold on…</h1><p>There's one more. Watch the big screen!</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`);
+    if (v.phase === 'question') return tz ? renderTease() : renderQuestion();
     if (v.phase === 'reveal') return renderReveal();
     if (v.phase === 'scores') return show(`<div class="center pop"><p>Scores are up on the big screen.</p><div class="big-score">${v.score || 0}</div><p>Your points so far</p></div>`);
+    if (v.phase === 'draw') {
+      rollUntil = -1; // the big screen is about to roll for the winner
+      return show(`<div class="center pop"><h1>${v.inDraw ? "You're still in it!" : 'Still tied at the top!'}</h1><p>The winner gets picked at random. Watch the big screen!</p><div class="wait-dots"><i></i><i></i><i></i></div></div>`);
+    }
     if (v.phase === 'final') {
+      // Let the big screen finish its roll before this phone gives the result away.
+      if (v.drawn && rollUntil === -1) { rollUntil = Date.now() + 7500; setTimeout(() => { sig = ''; if (v && !busy) render(); }, 7600); }
+      if (v.drawn && Date.now() < rollUntil) return show('<div class="center pop"><h1>Rolling…</h1><p>Watch the big screen!</p><div class="wait-dots"><i></i><i></i><i></i></div></div>');
       show(v.won
         ? `<div class="res win"><div class="icon">${ICON.check}</div><h2>You won trivia night!</h2><p class="pts">${v.score} point${v.score === 1 ? '' : 's'}</p><p>Come see Leland for your prize.</p></div>`
         : `<div class="center pop"><h1>That's a wrap!</h1><div class="big-score">${v.score || 0}</div><p>Your final score. Thanks for playing, ${esc(v.name)}!</p></div>`);
@@ -366,6 +534,12 @@ function mountPlayer(root, opts = {}) {
     });
   }
 
+  function renderTease() {
+    const q = v.question;
+    preloadPhotos(q);
+    show(`<div class="qmeta"><span>${q.tiebreak ? tbName(q) : 'Get ready'}</span></div><h2 class="qtext pop">${esc(q.tease)}</h2>${q.tiebreak ? `<p class="sub2">${tbWhy(q)}</p>` : ''}<div class="wait-dots"><i></i><i></i><i></i></div>`);
+  }
+
   function renderQuestion() {
     const q = v.question, mine = v.mine, poll = q.type === 'poll';
     const locked = !!mine;
@@ -373,8 +547,9 @@ function mountPlayer(root, opts = {}) {
     const yn = poll ? `<p class="prompt">${esc(q.prompt)}</p><div class="yn">${[[true, 'I have'], [false, "I haven't"]].map(([h, t]) => {
       const on = locked ? mine.have === h : have === h;
       return `<button class="ch${on ? ' on' : ''}${locked && !on ? ' dim' : ''}" data-have="${h}" ${locked ? 'disabled' : ''}>${t}</button>`; }).join('')}</div><p class="prompt">Then guess: how many people here have?</p>` : '';
-    show(`<div class="qmeta"><span>Question ${q.n} of ${q.total}</span>${q.points > 1 ? `<span class="dbl">Double points</span>` : ''}</div>
-      <h2 class="qtext pop">${esc(q.text)}</h2>${locked ? `<div class="locked pop">${ICON.check.replace('<svg', '<svg width="18" height="18"')} Locked in! Watch the big screen.</div>` : ''}${yn}<div class="choices${q.choices.every((c) => c.length <= 12) ? ' two' : ''}">${optsHtml}</div>
+    preloadPhotos(q);
+    show(`<div class="qmeta"><span>${q.tiebreak ? tbName(q) : `Question ${q.n} of ${q.total}`}</span>${q.points > 1 ? `<span class="dbl">Double points</span>` : ''}</div>
+      ${q.tease ? `<p class="kicker">${esc(q.tease)}</p>` : ''}<h2 class="qtext pop">${esc(q.text)}</h2>${locked ? `<div class="locked pop">${ICON.check.replace('<svg', '<svg width="18" height="18"')} Locked in! Watch the big screen.</div>` : ''}${yn}<div class="choices${q.choices.every((c) => c.length <= 12) ? ' two' : ''}">${optsHtml}</div>
       ${locked ? '' : '<p class="err" role="alert"></p>'}`);
     main.classList.toggle('tight', q.choices.length > 4 || q.text.length > 70 || poll);
     if (locked) return;
@@ -413,8 +588,18 @@ function mountPlayer(root, opts = {}) {
     if (!r) return show('<div class="center"><p>Counting the answers…</p><div class="wait-dots"><i></i><i></i><i></i></div></div>');
     const ans = r.correct >= 0 ? `${L[r.correct]}. ${esc(q.choices[r.correct])}` : 'none of these';
     const poll = q.type === 'poll' ? `<p>${r.haveCount} ${r.haveCount === 1 ? 'person' : 'people'} here said "I have."</p>` : '';
+    const gained = r.points ? `+${r.points} point${r.points > 1 ? 's' : ''}` : 'You got the tiebreaker!';
+    if (q.photos && q.photos.length && r.correct >= 0) {
+      // Photo answer: the result on top, then the photos and the answer.
+      const real = esc(q.choices[r.correct]);
+      const line = r.custom ? `<p class="kite-line">The answer was <em>${esc(r.custom)}</em>!</p><p class="real">The real answer: <b>${real}</b></p>`
+        : `<p class="kite-line"><em>${real}</em> was the answer!</p>`;
+      if (r.right) { show(`<div class="res pics win"><div class="icon">${ICON.check}</div><h2>Congratulations!</h2><p class="pts">${gained}</p><div class="fan">${photoFigs(q)}</div>${line}</div>`); burst(root); }
+      else show(`<div class="res pics pop"><div class="icon">${v.mine ? ICON.x : ICON.clock}</div><h2>${v.mine ? 'Not this time' : 'You missed this one'}</h2><div class="fan">${photoFigs(q)}</div>${line}</div>`);
+      return;
+    }
     if (r.right) {
-      show(`<div class="res win"><div class="icon">${ICON.check}</div><h2>Congratulations!</h2><p class="pts">+${r.points} point${r.points > 1 ? 's' : ''}</p>${poll}</div>`);
+      show(`<div class="res win"><div class="icon">${ICON.check}</div><h2>Congratulations!</h2><p class="pts">${gained}</p>${poll}</div>`);
       burst(root);
     } else if (v.mine) {
       show(`<div class="res pop"><div class="icon">${ICON.x}</div><h2>Not this time</h2>${poll}<p>The answer was</p><div class="ans">${ans}</div></div>`);
@@ -430,7 +615,7 @@ function mountPlayer(root, opts = {}) {
     try { v = await api.player(id); fails = 0; netEl.hidden = true; if (!busy) render(); }
     catch (_) { if (++fails >= 2) netEl.hidden = false; }
     inflight = false;
-    const active = v && (v.phase === 'question' || v.phase === 'reveal');
+    const active = v && (v.phase === 'question' || v.phase === 'reveal' || v.phase === 'tiebreak' || v.phase === 'draw');
     const base = opts.every || (active ? 2000 : 3500);
     timer = setTimeout(tick, document.hidden ? Math.max(base, 5000) : base + Math.random() * 400);
   }
@@ -500,7 +685,7 @@ function mountHost(root, opts = {}) {
   let key = opts.key !== undefined ? opts.key : ls.get(KEY_STORE);
   root.innerHTML = `<div class="tv night"><div class="lights"></div><div class="tv-in">
     <header class="tv-top">${logo()}<div class="tv-meta"></div></header>
-    <main class="tv-main"></main>
+    <div class="tv-body"><aside class="rail" hidden><div class="rh"><span>Standings</span><small></small></div><div class="rl"></div></aside><main class="tv-main"></main></div>
     <footer class="tv-foot"><div class="prog"></div><div class="ctrl"></div></footer>
   </div><div class="tv-net" hidden role="status"></div><div class="menu" hidden></div><div class="check" hidden></div><div class="burst"></div></div>`;
   const tv = root.querySelector('.tv'), main = tv.querySelector('.tv-main'), meta = tv.querySelector('.tv-meta'),
@@ -510,10 +695,22 @@ function mountHost(root, opts = {}) {
     { y0: 10.5, y1: 12.5, sag: 2.5, n: 17, size: '.5cqw' }, { y0: 30, y1: 26, sag: 4, n: 14, size: '.45cqw' },
     { y0: 63, y1: 68, sag: 4.5, n: 13, size: '.45cqw' }, { y0: 96, y1: 92, sag: 3, n: 15, size: '.5cqw' }]);
   let v = null, sig = '', timer, seen = new Set(), busy = false, fails = 0, stage = [], waitingSince = 0;
-  let local = null; // "run without phones" backup: { i, revealed }
+  const body = tv.querySelector('.tv-body'), rail = tv.querySelector('.rail'), railRows = new Map();
+  let railHold = 0, railRound = 0;
+  let teaseKey = '', teaseEnd = 0;
+  let local = null; // "run without phones" backup: { i, revealed, ask, teaseEnd }
   let pack = null; try { pack = JSON.parse(ls.get(PACK_STORE) || 'null'); } catch (e) {}
   const later = (ms, fn) => { const t = setTimeout(fn, reduce() ? 0 : ms); stage.push(t); return t; };
   const clearStage = () => { stage.forEach(clearTimeout); stage = []; };
+
+  // A question can open with a "tease" line. The server says how long until the real question appears.
+  function teasing() {
+    if (local) return !!local.teaseEnd && Date.now() < local.teaseEnd;
+    if (!v || v.phase !== 'question' || !(v.teaseLeft > 0)) return false;
+    const k = v.round + ':' + v.q;
+    if (teaseKey !== k) { teaseKey = k; teaseEnd = Date.now() + v.teaseLeft; }
+    return Date.now() < teaseEnd;
+  }
 
   function gate(msg) {
     clearTimeout(timer);
@@ -600,18 +797,49 @@ function mountHost(root, opts = {}) {
     }).finally(() => { again.disabled = false; });
   }
 
+  // ---- running standings on the left ----
+  function setRail() {
+    const on = !local && v && (v.phase === 'reveal' || (v.phase === 'question' && !teasing())) && v.standings && v.standings.length > 0;
+    rail.hidden = !on; body.classList.toggle('with-rail', !!on);
+    if (!on || Date.now() < railHold) return; // on a reveal, wait until the right answer has lit up
+    const list = rail.querySelector('.rl');
+    if (railRound !== v.round) { railRound = v.round; railRows.clear(); list.innerHTML = ''; }
+    const top = v.standings[0].pts, tieQ = v.question && v.question.tiebreak && v.question.mode === 'tie', ids = new Set();
+    v.standings.forEach((p, i) => {
+      ids.add(p.id);
+      let row = railRows.get(p.id);
+      if (!row) {
+        row = document.createElement('div'); row.className = 'rr'; row.innerHTML = '<span class="rk"></span><span class="nm"></span><span class="pt"></span>';
+        row.style.setProperty('--i', 13); row.dataset.pts = p.pts; list.appendChild(row); railRows.set(p.id, row); void row.offsetWidth; // slides up from below
+      }
+      row.querySelector('.rk').textContent = i + 1;
+      row.querySelector('.nm').textContent = p.name;
+      const pt = row.querySelector('.pt');
+      if (+row.dataset.pts !== p.pts) { pt.classList.remove('bump'); void pt.offsetWidth; pt.classList.add('bump'); }
+      row.dataset.pts = p.pts; pt.textContent = p.pts;
+      row.style.setProperty('--i', i);
+      row.classList.toggle('first', !!(p.pts > 0 && (i === 0 || (tieQ && p.pts === top))));
+    });
+    railRows.forEach((row, id) => { if (!ids.has(id)) { row.style.setProperty('--i', 13); row.classList.add('out'); railRows.delete(id); setTimeout(() => row.remove(), 950); } });
+    rail.querySelector('.rh small').textContent = v.players.length > 10 ? `Top 10 of ${v.players.length}` : '';
+  }
+
   // ---- header + footer ----
   function setMeta() {
-    if (local) { meta.innerHTML = `<span class="chip">Question <b>${local.i + 1}</b> of ${pack.questions.length}</span><span class="chip warn">Running without phones</span>`; return; }
+    if (local) {
+      const lq = pack.questions[local.i], mainN = pack.questions.filter((q) => !q.tiebreak).length;
+      meta.innerHTML = `${local.ask || local.done ? '' : lq.tiebreak ? `<span class="chip"><b>${tbName(lq)}</b></span>` : `<span class="chip">Question <b>${local.i + 1}</b> of ${mainN}</span>`}<span class="chip warn">Running without phones</span>`; return;
+    }
     const n = v.players.length;
     const qr = v.phase === 'lobby' ? '' : `<div class="mini-qr">${tpl('qr-svg')}<div><b>Join late?</b>Scan to play</div></div>`;
-    const qn = (v.phase === 'question' || v.phase === 'reveal') ? `<span class="chip">Question <b>${v.question.n}</b> of ${v.total}</span>` : '';
+    const qn = !(v.phase === 'question' || v.phase === 'reveal') ? '' : v.question.tiebreak ? `<span class="chip"><b>${tbName(v.question)}</b></span>` : `<span class="chip">Question <b>${v.question.n}</b> of ${v.total}</span>`;
     const html = `${qn}<span class="chip"><b>${n}</b> ${n === 1 ? 'player' : 'players'}</span>${qr}`;
     if (meta.dataset.h !== html) { meta.innerHTML = html; meta.dataset.h = html; }
   }
   function setProg() {
-    if (local) { prog.innerHTML = `<div class="lbl">Shout it out or raise your hands!</div>`; return; }
-    if (v.phase === 'question' || (v.phase === 'reveal' && v.reveal)) {
+    if (local) { prog.innerHTML = local.ask || local.done || teasing() ? '' : `<div class="lbl">Shout it out or raise your hands!</div>`; return; }
+    if (v.phase === 'question' && teasing()) prog.innerHTML = '';
+    else if (v.phase === 'question' || (v.phase === 'reveal' && v.reveal)) {
       const n = v.players.length, a = v.reveal ? v.reveal.answered : (v.answered || 0);
       if (!prog.querySelector('.bar')) prog.innerHTML = `<div class="lbl"><b></b> <span></span></div><div class="bar"><i></i></div>`;
       prog.querySelector('b').textContent = a;
@@ -622,16 +850,22 @@ function mountHost(root, opts = {}) {
   }
 
   function render() {
-    const s = [v.phase, v.q, v.round, !!v.reveal].join('|');
+    const tz = teasing();
+    const s = [v.phase, v.q, v.round, !!v.reveal, tz, v.phase === 'reveal' ? v.custom || '' : ''].join('|');
     const changed = s !== sig;
     sig = s;
-    setMeta(); setProg();
+    // On a reveal the standings wait until the right answer has lit up, so they don't give it away.
+    if (v.phase === 'reveal' && (changed || !v.reveal) && !reduce()) railHold = Date.now() + 2300;
+    setMeta(); setProg(); setRail();
     if (v.phase === 'lobby') return renderLobby(changed);
     // A reveal that was cut off (lost connection mid-count) finishes itself.
     if (v.phase === 'reveal' && !v.reveal) { if (!waitingSince) waitingSince = Date.now(); else if (Date.now() - waitingSince > 5000 && !busy) { waitingSince = Date.now(); api.send({ action: 'reveal' }, key).catch(() => {}); } }
     else waitingSince = 0;
     if (!changed) return;
     toggleMenu(false); clearStage();
+    if (v.phase === 'tiebreak') return renderAsk();
+    if (v.phase === 'draw') return renderDraw();
+    if (v.phase === 'question' && tz) return renderTease(v.question, teaseEnd - Date.now());
     if (v.phase === 'question' || v.phase === 'reveal') return renderQuestion(v.question, v.reveal, v.phase === 'reveal');
     if (v.phase === 'scores') return renderBoard();
     if (v.phase === 'final') return renderFinal();
@@ -664,22 +898,51 @@ function mountHost(root, opts = {}) {
     requestAnimationFrame(f);
   }
 
+  // The surprise ending. It looks like the champion is about to be named, then "Tiebreaker?" (first place
+  // is tied) or "Bonus question?" (it isn't) pops up. Either way the same last question follows.
+  function renderAsk() {
+    const tie = !local && v.mode === 'tie', t = (!local && v.tied) || null;
+    const names = t && t.names.length <= 4 ? t.names.map(esc).join(t.names.length === 2 ? ' and ' : ', ').replace(/, ([^,]*)$/, ', and $1') : '';
+    const why = tie ? (names ? `${names} are tied at ${t.pts} point${t.pts === 1 ? '' : 's'}!` : t ? `${t.names.length} players are tied at ${t.pts} point${t.pts === 1 ? '' : 's'}!` : "It's a tie!")
+      : t && t.names.length === 1 && t.pts > 0 ? `${esc(t.names[0])} leads with ${t.pts} point${t.pts === 1 ? '' : 's'}. One more chance to catch up!` : 'One more chance to score.';
+    main.innerHTML = `<div class="tb"><div class="champ"><div class="lbl">And the trivia champion is…</div><div class="wait-dots"><i></i><i></i><i></i></div></div>
+      <div class="tb-pop" hidden><button class="tb-btn${tie ? '' : ' long'}" type="button">${tie ? 'Tiebreaker' : 'Bonus question'}<i>?</i></button><div class="why pop">${why}</div></div></div>`;
+    buttons([]);
+    later(1900, () => {
+      const pop = main.querySelector('.tb-pop'); if (!pop) return;
+      main.querySelector('.tb').classList.add('asked');
+      pop.hidden = false;
+      pop.querySelector('.tb-btn').addEventListener('click', () => act('tiebreak'));
+    });
+  }
+
+  // The tease line on its own. The real question takes over when the wait is up.
+  function renderTease(q, left) {
+    preloadPhotos(q);
+    main.innerHTML = `<div class="tease">${q.tiebreak ? `<span class="dbl pop">${tbName(q)}</span>` : ''}<h2 class="pop">${esc(q.tease)}</h2>${q.tiebreak ? `<div class="why pop">${tbWhy(q)}</div>` : ''}</div>`;
+    buttons([]);
+    // A plain timer (not later()): this wait is part of the game, so it is never skipped.
+    stage.push(setTimeout(() => (local ? renderLocal() : render()), Math.max(0, left) + 40));
+  }
+
   // q: public question, r: reveal data (or null), revealing: true once the question is closed
   function renderQuestion(q, r, revealing) {
     const poll = q.type === 'poll', five = q.choices.length === 5;
     const total = r ? Math.max(1, r.answered || 0) : 1;
-    main.innerHTML = `${q.points > 1 || poll ? `<div class="qhead pop">${q.points > 1 ? '<span class="dbl">Double points</span>' : ''}${poll ? '<span class="chip">Room poll</span>' : ''}</div>` : ''}
-      <h2 class="qtext pop ${q.text.length > 70 ? 'long' : ''}">${esc(q.text)}</h2>
+    preloadPhotos(q);
+    main.innerHTML = `${q.points > 1 || poll || q.tiebreak ? `<div class="qhead pop">${q.tiebreak ? `<span class="dbl">${tbName(q)}</span><span class="why">${tbWhy(q)}</span>` : ''}${q.points > 1 && !q.tiebreak ? '<span class="dbl">Double points</span>' : ''}${poll ? '<span class="chip">Room poll</span>' : ''}</div>` : ''}
+      ${q.tease ? `<p class="kicker">${esc(q.tease)}</p>` : ''}<h2 class="qtext pop ${q.text.length > 70 ? 'long' : ''}">${esc(q.text)}</h2>
       ${poll && !revealing ? `<p class="prompt">${local ? 'Hands up if you have. Count them, then see who guessed closest!' : 'On your phone: say whether you have, then guess how many of us have.'}</p>` : ''}
       <div class="tv-ch ${five ? 'five' : ''} ${local ? 'nophone' : ''}">${q.choices.map((c, i) => `<div class="opt" data-o="${i}"><span class="fill"></span><span class="lt">${L[i]}</span><span class="tx">${esc(c)}</span><span class="ct">0</span></div>`).join('')}</div>
       <div class="after">${r && poll && r.haveCount != null ? `<div class="pollline">${r.haveCount} of you ${r.haveCount === 1 ? 'has' : 'have'} done it!</div>` : ''}${r && r.note ? `<div class="note"><b>Fun fact</b><span>${esc(r.note)}</span></div>` : ''}</div>`;
     if (!revealing) return buttons([['reveal', 'Reveal answer']]);
-    const last = q.n === q.total;
+    const last = q.n >= q.total;
     if (!r) return buttons([]);
     buttons(local ? [['next', last ? 'Finish' : 'Next question']] : [['scores', 'Show scores', 'ghost'], ['next', last ? 'Final results' : 'Next question']]);
     const grid = main.querySelector('.tv-ch'), after = main.querySelector('.after');
     // Suspense: the tallies count up first, then the right answer lights up, then the fun fact.
     const hasCounts = !local && r.counts;
+    if (!local) later(2350, setRail);
     later(60, () => {
       if (hasCounts) {
         grid.classList.add('counting');
@@ -692,6 +955,19 @@ function mountHost(root, opts = {}) {
       if (ok) { ok.classList.add('ok'); ok.querySelector('.lt').innerHTML = ICON.check; }
     });
     later(hasCounts ? 2300 : 1000, () => after.classList.add('show'));
+    // Photo answers: the photos drop in over the answers. Click to see the tally again.
+    // If the host typed in what someone shouted, that is "the answer", on a wall of Kite photos, with the real one in the corner.
+    if (q.photos && q.photos.length && r.correct >= 0) later(q.shout ? 700 : hasCounts ? 2900 : 1500, () => {
+      const ov = document.createElement('div');
+      const real = esc(q.choices[r.correct]), custom = !local && v.custom;
+      ov.className = 'kite-ov' + (custom ? ' silly' : '');
+      ov.innerHTML = custom
+        ? `<div class="wall">${wallFigs(q)}</div><div class="silly-card"><div class="lbl">Correct!</div><h2>The answer was <em>${esc(custom)}</em>!</h2><div class="hint">Click to see the answers</div></div><div class="real"><small>The real answer</small><b>${real}</b></div>`
+        : `<div class="pics">${photoFigs(q)}</div><div class="lbl">Correct!</div><h2><em>${real}</em> was the answer!</h2><div class="hint">Click to see the answers</div>`;
+      ov.addEventListener('click', () => ov.classList.toggle('show'));
+      main.appendChild(ov);
+      requestAnimationFrame(() => requestAnimationFrame(() => { ov.classList.add('show'); burst(root, 90, 1.2); }));
+    });
   }
 
   function renderBoard() {
@@ -700,31 +976,61 @@ function mountHost(root, opts = {}) {
     buttons([['next', v.q + 1 >= v.total ? 'Final results' : 'Next question']]);
   }
 
+  // Still level after the last question: show who is left and wait for the host to roll.
+  const chips = (names) => `<div class="dnames${names.length > 6 ? ' many' : ''}">${names.map((n) => `<span>${esc(n)}</span>`).join('')}</div>`;
+  function renderDraw() {
+    const d = v.draw || { names: [], pts: 0 };
+    main.innerHTML = `<div class="draw"><div class="lbl pop">Still tied at ${d.pts} point${d.pts === 1 ? '' : 's'}!</div>${chips(d.names)}
+      <button class="tb-btn long" type="button">Pick the winner<i>!</i></button><div class="why">The winner is chosen at random.</div></div>`;
+    buttons([]);
+    main.querySelector('.tb-btn').addEventListener('click', () => act('draw'));
+  }
+
   function renderFinal() {
     const lb = v.leaderboard || [], w = lb[0];
     buttons([]);
     if (!w || w.pts <= 0) { main.innerHTML = `<div class="champ"><div class="name">That's a wrap!</div><div class="sc">Thanks for playing.</div></div>`; return; }
-    const tie = lb[1] && lb[1].pts === w.pts;
-    main.innerHTML = `<div class="champ"><div class="lbl">And the trivia champion is…</div><div class="name ${w.name.length > 12 ? 'long' : ''}" style="visibility:hidden">${esc(w.name)}</div><div class="sc" style="visibility:hidden">${w.pts} point${w.pts === 1 ? '' : 's'}</div>
-      ${tie ? '<div class="tie" style="visibility:hidden">Tied on points. The fastest right answers win the tie.</div>' : ''}
-      <div class="podium" style="visibility:hidden">${lb.slice(1, 3).map((p, i) => `<div><b>${i + 2}</b>${esc(p.name)} · ${p.pts}</div>`).join('')}</div></div>`;
-    later(1800, () => {
-      main.querySelectorAll('.champ [style]').forEach((el) => { el.style.visibility = ''; el.classList.add('pop'); });
-      burst(root, 110, 1.3);
-    });
+    const tie = lb[1] && lb[1].pts === w.pts, d = v.draw && v.draw.names.length > 1 && v.draw.winner ? v.draw : null;
+    const note = d ? `Picked at random from the ${d.names.length} players tied at ${w.pts} point${w.pts === 1 ? '' : 's'}.` : tie && w.tb != null ? 'Tied on points, and won the tiebreaker.' : '';
+    const champ = () => {
+      main.innerHTML = `<div class="champ"><div class="lbl">And the trivia champion is…</div><div class="name ${w.name.length > 12 ? 'long' : ''}" style="visibility:hidden">${esc(w.name)}</div><div class="sc" style="visibility:hidden">${w.pts} point${w.pts === 1 ? '' : 's'}</div>
+        ${note ? `<div class="tie" style="visibility:hidden">${note}</div>` : ''}
+        <div class="podium" style="visibility:hidden">${lb.slice(1, 3).map((p, i) => `<div><b>${i + 2}</b>${esc(p.name)} · ${p.pts}</div>`).join('')}</div></div>`;
+      later(d ? 900 : 1800, () => {
+        main.querySelectorAll('.champ [style]').forEach((el) => { el.style.visibility = ''; el.classList.add('pop'); });
+        burst(root, 110, 1.3);
+      });
+    };
+    if (!d || reduce()) return champ();
+    // The roll: the highlight races around the tied names, slows down, and stops on the winner.
+    main.innerHTML = `<div class="draw"><div class="lbl">Picking the winner…</div>${chips(d.names)}</div>`;
+    const els = [...main.querySelectorAll('.dnames span')], n = els.length, wi = Math.max(0, d.names.indexOf(d.winner));
+    const steps = n * Math.max(4, Math.ceil(26 / n)) + wi; // ends exactly on the winner
+    let at = 0;
+    for (let k = 0; k <= steps; k++) {
+      at += 70 + 460 * Math.pow(k / steps, 2.6);
+      const i = k % n, last = k === steps;
+      stage.push(setTimeout(() => { els.forEach((e, j) => e.classList.toggle('hot', j === i)); if (last) main.querySelector('.dnames').classList.add('done'); }, at));
+    }
+    stage.push(setTimeout(champ, at + 1500));
   }
 
   // ---- backup: run without phones ----
   function startLocal() { local = { i: 0, revealed: false }; clearTimeout(timer); netEl.hidden = true; renderLocal(); }
   function localAct(action) {
+    const nx = pack.questions[local.i + 1];
+    const open = () => { local.ask = false; local.i++; local.revealed = false; local.teaseEnd = nx.tease ? Date.now() + (nx.teaseMs || 5000) : 0; };
     if (action === 'reveal') local.revealed = true;
-    if (action === 'next') { if (local.i + 1 >= pack.questions.length) { local.done = true; } else { local.i++; local.revealed = false; } }
+    if (action === 'next') { if (!nx) local.done = true; else if (nx.tiebreak) local.ask = true; else open(); }
+    if (action === 'tiebreak' && local.ask && nx) open();
     renderLocal();
   }
   function renderLocal() {
-    toggleMenu(false); clearStage(); setMeta(); setProg();
+    toggleMenu(false); clearStage(); setMeta(); setProg(); setRail();
     if (local.done) { main.innerHTML = `<div class="champ"><div class="name">That's a wrap!</div><div class="sc">Thanks for playing.</div></div>`; buttons([]); burst(root, 90, 1.3); return; }
+    if (local.ask) return renderAsk();
     const q = pack.questions[local.i];
+    if (teasing()) return renderTease(q, local.teaseEnd - Date.now());
     renderQuestion(q, local.revealed ? { correct: q.answer, note: q.type === 'poll' ? 'Count the hands in the room. The closest guess wins!' : q.note } : null, local.revealed);
   }
 
@@ -754,7 +1060,8 @@ function mountHost(root, opts = {}) {
     if (e.key === 'f' || e.key === 'F') return fullscreen();
     if (e.key === 'Escape') return toggleMenu(false);
     if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter' || e.key === 'PageDown') {
-      const b = ctrl.querySelector('.btn:not(.ghost):not(:disabled)'); if (b) { e.preventDefault(); b.click(); }
+      if (e.repeat) return e.preventDefault(); // holding the key down must not race through screens
+      const b = main.querySelector('.tb-pop:not([hidden]) .tb-btn, .draw .tb-btn') || ctrl.querySelector('.btn:not(.ghost):not(:disabled)'); if (b) { e.preventDefault(); b.click(); }
     }
   };
   document.addEventListener('keydown', onKey);
@@ -764,10 +1071,135 @@ function mountHost(root, opts = {}) {
   return { stop: () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); } };
 }
 
-window.Trivia = { mountPlayer, mountHost };
+// ================= HOST REMOTE (Leland's phone) =================
+// /trivia?remote: the big screen's buttons on a phone, plus the "who has the cutest dog?" pop-up where the host
+// types in what someone shouted (or taps the real answer). Uses the same passcode as the big screen.
+function mountRemote(root, opts = {}) {
+  let key = opts.key !== undefined ? opts.key : ls.get(KEY_STORE);
+  root.innerHTML = `<div class="ph night"><div class="lights"></div><header class="ph-top">${logo()}<span class="rm-tag">Remote</span></header><div class="net" hidden role="status">Reconnecting…</div><main class="ph-main rm"></main></div>`;
+  lights(root.querySelector('.lights'), [{ y0: 94, y1: 91, sag: 3, n: 7, size: '5px' }]);
+  const main = root.querySelector('.ph-main'), netEl = root.querySelector('.net');
+  let v = null, sig = '', timer, fails = 0, busy = false, pack = null, teaseKey = '', teaseEnd = 0, teaseTimer;
+  const show = (html) => { main.innerHTML = html; };
+
+  function teasing() {
+    if (!v || v.phase !== 'question' || !(v.teaseLeft > 0)) return false;
+    const k = v.round + ':' + v.q;
+    if (teaseKey !== k) { teaseKey = k; teaseEnd = Date.now() + v.teaseLeft; clearTimeout(teaseTimer); teaseTimer = setTimeout(() => { sig = ''; if (v) render(); }, v.teaseLeft + 60); }
+    return Date.now() < teaseEnd;
+  }
+
+  function gate(msg) {
+    clearTimeout(timer);
+    show(`<form class="join pop"><h1>Host remote</h1><p style="margin:8px 0 22px">Run the game from your phone. Enter the host passcode (the same one as the Host Tracker).</p>
+      <div class="field"><label for="rk">Passcode</label><input id="rk" type="password" autocomplete="current-password"></div>
+      <button class="btn" type="submit">Open the remote</button><p class="err" role="alert">${esc(msg || '')}</p></form>`);
+    main.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); key = main.querySelector('input').value.trim(); ls.set(KEY_STORE, key); sig = ''; tick(); });
+  }
+
+  async function send(body) {
+    for (let tries = 0; tries < 3; tries++) {
+      try { return await api.send(body, key); }
+      catch (e) { if (e.auth) { gate("That passcode didn't work."); return null; } if (tries < 2) await sleep(700); }
+    }
+    return null;
+  }
+  async function act(action) {
+    if (busy) return; busy = true;
+    main.querySelectorAll('[data-a]').forEach((b) => (b.disabled = true));
+    await send({ action });
+    busy = false; sig = ''; await tick();
+  }
+
+  const realAnswer = () => { const pq = pack && pack.questions[v.q]; return pq && pq.answer >= 0 ? pq.choices[pq.answer] : 'the real answer'; };
+  function nowLine() {
+    return v.custom ? `The big screen will say the answer was <b>${esc(v.custom)}</b>, with the real answer (${esc(realAnswer())}) in the corner.`
+      : `The big screen will say <b>${esc(realAnswer())}</b> was the answer.`;
+  }
+
+  function render() {
+    const tz = teasing();
+    const s = [v.phase, v.q, v.round, !!v.reveal, tz].join('|');
+    const q = v.question;
+    const statusLine = () => v.phase === 'lobby' ? `${v.players.length} ${v.players.length === 1 ? 'player has' : 'players have'} joined`
+      : v.phase === 'question' ? (tz ? 'The question shows in a few seconds…' : `${v.answered || 0} of ${v.players.length} answered`)
+      : v.phase === 'reveal' ? (v.reveal ? `${v.reveal.answered} answered, ${v.reveal.rightCount} got it right` : 'Counting the answers…')
+      : v.phase === 'draw' ? 'The winner is picked at random'
+      : v.phase === 'tiebreak' ? (v.mode === 'tie' && v.tied ? `${v.tied.names.length > 4 ? v.tied.names.length + ' players' : v.tied.names.join(', ')} tied at ${v.tied.pts}` : 'No tie at the top')
+      : '';
+    if (s === sig) {
+      const ln = main.querySelector('.rm-card .line'); if (ln) ln.textContent = statusLine();
+      const nw = main.querySelector('.dog .now'); if (nw) nw.innerHTML = nowLine();
+      return;
+    }
+    sig = s;
+    const k = v.phase === 'lobby' ? 'Lobby' : v.phase === 'scores' ? 'Scores' : v.phase === 'final' ? 'Final results' : v.phase === 'tiebreak' ? 'The ending' : v.phase === 'draw' ? 'Still tied'
+      : q.tiebreak ? tbName(q) : `Question ${q.n} of ${q.total}`;
+    const title = v.phase === 'lobby' ? 'Waiting to start' : v.phase === 'scores' ? 'The leaderboard is up' : v.phase === 'final' ? "That's a wrap!"
+      : v.phase === 'tiebreak' ? `"${v.mode === 'tie' ? 'Tiebreaker?' : 'Bonus question?'}" is on the big screen`
+      : v.phase === 'draw' ? esc((v.draw ? v.draw.names : []).join(', ')) : esc(tz ? q.tease : q.text);
+    const last = q && q.n >= q.total;
+    const btns = v.phase === 'lobby' ? [['start', 'Start the game']]
+      : v.phase === 'question' ? [['reveal', tz ? 'Wait for the question…' : 'Reveal answer']]
+      : v.phase === 'reveal' ? (v.reveal ? [['next', last ? 'Final results' : 'Next question'], ['scores', 'Show scores', 'ghost']] : [])
+      : v.phase === 'scores' ? [['next', v.q + 1 >= v.total ? 'Final results' : 'Next question']]
+      : v.phase === 'tiebreak' ? [['tiebreak', v.mode === 'tie' ? 'Tiebreaker?' : 'Bonus question?']]
+      : v.phase === 'draw' ? [['draw', 'Pick the winner']] : [];
+    const dog = q && q.shout && (v.phase === 'question' || v.phase === 'reveal');
+    // During the dog question the pop-up comes first and the big button sits right under it.
+    const card = `<div class="rm-card pop"><span class="k">${k}</span><h2>${title}</h2><p class="line">${esc(statusLine())}</p></div>`;
+    const btnsHtml = `<div class="rm-btns">${btns.map(([a, t, c]) => `<button class="btn ${c || ''}" data-a="${a}" ${a === 'reveal' && tz ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+    show(`${dog ? `<form class="dog slide" novalidate><h2>Who has the cutest dog?</h2><p>Type the name someone shouts, or tap ${esc(realAnswer())}.</p>
+        <div class="field"><label for="shout">What they said</label><input id="shout" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(v.custom || '')}"></div>
+        <button class="btn" type="submit">Use this answer</button><p class="or">OR</p><button class="btn kite" type="button" data-kite>It's ${esc(realAnswer())}!</button>
+        <p class="now" role="status">${nowLine()}</p><p class="err" role="alert"></p></form>` : ''}
+      ${dog ? '' : card}${btnsHtml}${dog ? card : ''}
+      ${v.phase === 'final' ? '<p style="text-align:center">Reset the game from the big screen menu when you are done.</p>' : ''}`);
+    main.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => act(b.dataset.a)));
+    const f = main.querySelector('.dog');
+    if (f) {
+      const setCustom = async (text) => {
+        const err = f.querySelector('.err'); err.textContent = '';
+        f.querySelectorAll('button').forEach((b) => (b.disabled = true));
+        const r = await send({ action: 'custom', text });
+        f.querySelectorAll('button').forEach((b) => (b.disabled = false));
+        if (!r || r.error) { err.textContent = (r && r.error) || "Couldn't send that. Try again."; return; }
+        v.custom = text.trim(); f.querySelector('.now').innerHTML = nowLine();
+        if (!text) f.querySelector('input').value = '';
+        tick();
+      };
+      f.addEventListener('submit', (e) => { e.preventDefault(); const t = f.querySelector('input').value.trim(); if (!t) { f.querySelector('.err').textContent = 'Type a name first, or tap the other button.'; return; } f.querySelector('input').blur(); setCustom(t); });
+      f.querySelector('[data-kite]').addEventListener('click', () => setCustom(''));
+    }
+  }
+
+  async function tick() {
+    clearTimeout(timer);
+    if (!key && opts.key === undefined) return gate();
+    try {
+      v = await api.host(key, { pack: !pack });
+      if (v.pack) pack = v.pack;
+      fails = 0; netEl.hidden = true;
+      // don't redraw under the host's thumb while they type
+      const typing = document.activeElement && document.activeElement.id === 'shout';
+      if (!busy && !typing) render();
+    } catch (e) {
+      if (e.auth) return gate(key ? "That passcode didn't work." : '');
+      if (++fails >= 2) netEl.hidden = false;
+    }
+    timer = setTimeout(tick, opts.every || 1500);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  tick();
+  return { stop: () => clearTimeout(timer) };
+}
+
+window.Trivia = { mountPlayer, mountHost, mountRemote };
 if (!window.TRIVIA_PREVIEW) {
   const app = document.getElementById('app');
-  if (new URLSearchParams(location.search).has('host')) { document.title = 'Potluck Trivia · Big screen'; mountHost(app); }
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('host')) { document.title = 'Potluck Trivia · Big screen'; mountHost(app); }
+  else if (qs.has('remote')) { document.title = 'Potluck Trivia · Host remote'; mountRemote(app); }
   else mountPlayer(app);
 }
 }
