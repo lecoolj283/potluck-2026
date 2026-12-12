@@ -73,6 +73,20 @@
     .switch button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; min-height: 36px; border-radius: 999px;
       font: 600 13px/1 var(--sans); color: #e9dcc6; transition: background-color .2s, color .2s, transform .12s; }
     .switch button:active { transform: scale(.96); }
+    .switch .vote-tab { display: inline-flex; align-items: center; padding: 7px 14px; min-height: 36px; border-radius: 999px; text-decoration: none;
+      font: 700 13px/1 var(--sans); color: #1b2e16; background: var(--gold, #dda147); transition: transform .12s; }
+    .switch .vote-tab:active { transform: scale(.96); }
+    @media (max-width: 449px) {
+      #nav-guest-btn, #nav-host-btn, .switch .vote-tab { padding: 7px 9px; white-space: nowrap; }
+      .nav-right { gap: 4px; }
+      #nav-count-badge { display: none !important; } /* room for the Vote tab; the count is still inside the Tracker */
+    }
+    @media (max-width: 389px) { #nav-guest-btn, #nav-host-btn, .switch .vote-tab { padding: 7px 8px; } }
+    @media (max-width: 374px) {
+      #nav-guest-btn, #nav-host-btn, .switch .vote-tab { padding: 6px 7px; font-size: 12px; }
+      header.site-header .bar > a svg { height: 32px; }
+      header.site-header .bar { gap: 4px; }
+    }
     .switch button.is-active { background: var(--cream); color: var(--pine); }
     .switch .count { min-width: 20px; padding: 3px 6px; border-radius: 999px; font-size: 11px; background: rgba(221, 161, 71, .28); color: #fff; text-align: center; }
     .switch button.is-active .count { background: var(--pine); color: var(--cream); }
@@ -761,6 +775,7 @@
           <span>Tracker</span>
           <span id="nav-count-badge" class="count">0</span>
         </button>
+        <a id="nav-vote-btn" href="/vote" class="vote-tab">Vote</a>
       </nav>
       </div>
     </div>
@@ -1050,6 +1065,27 @@
       </div>
 
       <!-- Trivia shortcuts (host only) -->
+      <div id="vote-links" class="bg-white rounded-xl border border-[#ecdcc4] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6b5d4b]">Award Voting</p>
+          <p class="text-sm text-[#2e281f] mt-0.5">The party screen shows it under Awards. Run it from the remote on your phone.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/vote?host" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#dda147] hover:bg-[#c98f3a] text-[#1b2e16] text-xs font-semibold transition-colors shadow-sm">
+            <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+            Big screen
+          </a>
+          <a href="/vote?remote" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/95 hover:bg-white text-[#26401f] border border-[#dda147] text-xs font-semibold transition-colors">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            My phone remote
+          </a>
+          <a href="/vote" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/95 hover:bg-white text-[#26401f] border border-[#dda147] text-xs font-semibold transition-colors">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+            Guest page
+          </a>
+        </div>
+      </div>
+
       <div id="trivia-links" class="bg-white rounded-xl border border-[#ecdcc4] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6b5d4b]">Trivia Game</p>
