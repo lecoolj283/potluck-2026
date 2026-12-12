@@ -858,22 +858,26 @@ const FIRE_VIDEO = 'WvrO9ShJWA0';
 function fireVideo(el) {
   if (window.TRIVIA_API || !FIRE_VIDEO || !navigator.onLine) return () => {};
   const f = document.createElement('iframe');
-  f.src = `https://www.youtube-nocookie.com/embed/${FIRE_VIDEO}?autoplay=1&mute=1&loop=1&playlist=${FIRE_VIDEO}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  f.src = `https://www.youtube-nocookie.com/embed/${FIRE_VIDEO}?autoplay=1&mute=1&loop=1&playlist=${FIRE_VIDEO}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&vq=hd1440&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   f.allow = 'autoplay; encrypted-media'; f.title = 'Fireplace video'; f.tabIndex = -1;
-  f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;opacity:0;pointer-events:none;transition:opacity 1.2s;background:transparent';
+  // YouTube picks the picture quality from the size of the player, so the player is drawn oversized
+  // (at least 2560 wide) and scaled back down to fit. That gets a sharp stream on a small laptop screen too.
+  const k = Math.min(3, Math.max(1, 2560 / Math.max(1, el.clientWidth || innerWidth)));
+  f.style.cssText = `position:absolute;left:0;top:0;width:${k * 100}%;height:${k * 100}%;transform:scale(${1 / k});transform-origin:0 0;border:0;z-index:2;opacity:0;pointer-events:none;transition:opacity 1.2s;background:transparent`;
   el.appendChild(f);
   let lastPlay = 0, hello = 0, watch = 0;
   const say = (o) => { try { f.contentWindow.postMessage(JSON.stringify(o), '*'); } catch {} };
   const show = (on) => { f.style.opacity = on ? '1' : '0'; };
+  const sharp = () => { say({ event: 'command', func: 'setPlaybackQualityRange', args: ['hd1440', 'highres'] }); say({ event: 'command', func: 'setPlaybackQuality', args: ['hd1440'] }); };
   function onMsg(e) {
     if (e.source !== f.contentWindow) return;
     let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
     if (!d) return;
     if (d.event === 'onError') { show(false); return; }
     const st = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info ? d.info.playerState : undefined;
-    if (d.event === 'onReady' || d.event === 'initialDelivery') { say({ event: 'command', func: 'mute', args: [] }); say({ event: 'command', func: 'playVideo', args: [] }); }
+    if (d.event === 'onReady' || d.event === 'initialDelivery') { say({ event: 'command', func: 'mute', args: [] }); sharp(); say({ event: 'command', func: 'playVideo', args: [] }); }
     if (d.event === 'infoDelivery' && d.info && d.info.muted === false) say({ event: 'command', func: 'mute', args: [] });
-    if (st === 1) { lastPlay = Date.now(); show(true); }
+    if (st === 1) { lastPlay = Date.now(); sharp(); show(true); }
     else if (st === 0) { say({ event: 'command', func: 'seekTo', args: [0, true] }); say({ event: 'command', func: 'playVideo', args: [] }); }
     else if (st === -1 || st === 5) show(false);
   }
