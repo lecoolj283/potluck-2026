@@ -5,8 +5,9 @@ import { createVoting } from "../../votes/engine.mjs"
 // Award voting API at /api/votes.
 // Votes live in their own blob store ("potluck-votes"). The sign-up list ("potluck-rsvps")
 // is only ever READ here, to build the ballot from real (non-sample) dishes.
-// Phones: GET ?voter=<phone id>, POST {action:"vote", voter, picks}.
-// Host (needs the host passcode in x-host-key): GET ?host=1, POST {action:"status"|"reset"|"category"|"add"|"remove"}.
+// Phones: GET ?voter=<phone id>, POST {action:"checkin", voter, name, dish, award} or {action:"vote", voter, picks}.
+// Host (needs the host passcode in x-host-key): GET ?host=1,
+// POST {action:"goto"|"reset"|"add"|"checkinSignup"|"category"|"remove"}.
 
 const votesStore = () => getStore({ name: "potluck-votes", consistency: "strong" })
 const signupStore = () => getStore({ name: "potluck-rsvps", consistency: "strong" })
@@ -48,6 +49,7 @@ export default async (req: Request) => {
     const body: any = await req.json().catch(() => ({}))
     let out: any
     if (body.action === "vote") out = await voting.vote(body.voter, body.picks)
+    else if (body.action === "checkin") out = await voting.checkin(body.voter, body)
     else {
       if (!isHost(req)) return json({ error: "Wrong passcode." }, 401)
       out = await voting.host(body)
