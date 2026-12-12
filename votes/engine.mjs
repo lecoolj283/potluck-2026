@@ -8,7 +8,7 @@
 //   reveal  -> the host steps through the results (step 0..LAST_STEP)
 //
 // Keys in the "potluck-votes" store:
-//   state                -> { phase, step, round, updatedAt }
+//   state                -> { phase, step, round, missing, updatedAt }
 //   in/<round>/<phone>   -> { eid, name, dish, award, rsvpId, host, at }   one check-in per phone
 //   vote/<round>/<phone> -> { picks: { apps, mains, desserts }, at }       one ballot per phone
 //
@@ -53,7 +53,7 @@ export function createVoting(kv, readSignups) {
     const s = (await kv.get("state")) || {}
     const phase = PHASES.includes(s.phase) ? s.phase : "checkin"
     const step = phase === "reveal" ? Math.max(0, Math.min(LAST_STEP, parseInt(s.step, 10) || 0)) : 0
-    return { phase, step, round: s.round || "r1" }
+    return { phase, step, round: s.round || "r1", missing: phase === "voting" && s.missing === true }
   }
 
   const loadAll = (prefix) => cached(prefix, 1500, async () => {
@@ -192,6 +192,11 @@ export function createVoting(kv, readSignups) {
           if (!PHASES.includes(body.phase)) return { error: "Unknown step." }
           const step = body.phase === "reveal" ? Math.max(0, Math.min(LAST_STEP, parseInt(body.step, 10) || 0)) : 0
           await kv.set("state", { phase: body.phase, step, round: st.round, updatedAt: Date.now() })
+          return done()
+        }
+        case "missing": { // show (or hide) the names of people who haven't voted on the big screen
+          if (st.phase !== "voting") return done()
+          await kv.set("state", { phase: st.phase, step: 0, round: st.round, missing: body.on === true, updatedAt: Date.now() })
           return done()
         }
         case "reset": {

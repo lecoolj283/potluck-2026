@@ -311,6 +311,31 @@ main{max-width:560px;margin:0 auto;padding:24px 18px calc(120px + env(safe-area-
 .stage-ctl .mid{font-size:11px}
 .tv-bar{gap:8px}
 }
+/* display-only (inside the party screen): no buttons on the TV */
+.display .tv-bar,.display .stage-ctl{display:none}
+.display .stage{padding-bottom:clamp(20px,calc(var(--u)*4),70px)}
+.display .tv{padding-bottom:clamp(14px,calc(var(--u)*3),50px)}
+/* phone remote */
+.remote main{max-width:560px;padding-top:16px}
+.steps{display:flex;gap:6px;margin-bottom:6px}
+.steps span{flex:1;text-align:center;padding:9px 4px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted);background:rgba(253,241,228,.06);border:1px solid rgba(253,241,228,.1)}
+.steps span.on{background:var(--gold);color:#1b2e16;border-color:var(--gold)}
+.steps span.past{color:var(--gold2);border-color:var(--edge)}
+.panel.now{border-color:var(--gold);background:rgba(221,161,71,.09)}
+.panel.now h2{font-size:24px;line-height:1.2}
+.lbl{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.nextup{font:italic 400 19px/1.3 var(--serif);color:var(--cream)}
+.bignum{font:700 50px/1 var(--serif);color:var(--gold);margin-top:10px}
+.bignum small{font:600 15px/1.2 var(--sans);color:var(--muted);margin-left:8px}
+.prog{height:22px;border-radius:999px;background:rgba(253,241,228,.1);overflow:hidden;margin-top:10px;border:1px solid rgba(253,241,228,.14)}
+.prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--leaf),var(--gold));transition:width .6s var(--ease)}
+.remote .names{display:flex;flex-wrap:wrap;gap:8px}
+.remote .names span{padding:7px 12px;border-radius:999px;background:#5a1f12;border:1px solid var(--ember);font-weight:700;font-size:15px}
+.btn.big{min-height:68px;font-size:20px;margin-top:14px}
+.order{margin:8px 0 0;padding-left:1.4em;color:var(--muted);font-size:15px;line-height:1.5}
+.order li.on{color:var(--cream);font-weight:700}
+.order li.on::marker{color:var(--gold)}
+.order li.past{text-decoration:line-through;opacity:.6}
 /* host: manage drawer */
 .drawer{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.55);display:flex;justify-content:flex-end}
 .drawer-in{width:min(520px,100%);height:100%;overflow-y:auto;background:#14230f;border-left:2px solid var(--gold);padding:18px 16px calc(30px + env(safe-area-inset-bottom))}
@@ -364,7 +389,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
 <script>
 (() => {
   const API = '/api/votes'
-  const HOST = new URLSearchParams(location.search).has('host')
+  const Q = new URLSearchParams(location.search)
+  const REMOTE = Q.has('remote')
+  const HOST = Q.has('host')
+  // Inside the party screen (an iframe on the laptop) the host view is display-only: the phone remote drives it.
+  const DISPLAY = HOST && (Q.has('display') || window.self !== window.top)
   const HOST_KEY_STORE = 'potluck_host_key'
   const app = document.getElementById('app')
   const stageRoot = document.getElementById('stage-root')
@@ -380,7 +409,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
   async function api(method, body, query = '') {
     const headers = { 'content-type': 'application/json' }
     const key = localStorage.getItem(HOST_KEY_STORE)
-    if (HOST && key) headers['x-host-key'] = key
+    if ((HOST || REMOTE) && key) headers['x-host-key'] = key
     try {
       const res = await fetch(API + query, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
       const data = await res.json().catch(() => ({ error: 'Something went wrong. Please try again.' }))
@@ -647,7 +676,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
   /* ====================== HOST (made for a TV or laptop screen) ====================== */
   function host() {
     document.body.classList.add('host')
-    let h = null, armed = false, busy = false, drawer = false, showMissing = false, lastKey = ''
+    if (DISPLAY) document.body.classList.add('display')
+    let h = null, armed = false, busy = false, drawer = false, lastKey = ''
     const seen = new Set()
     const OPTS = [['apps', 'Appetizer'], ['mains', 'Entree'], ['desserts', 'Dessert'], ['other', 'Side / other']]
     const QR = () => document.getElementById('qr-svg').innerHTML
@@ -712,10 +742,10 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
           <div class="pct" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">${pct}%</div>
           <p class="lede">${h.votedCount} of ${h.checkedIn} have voted. One light for every voter.</p>
           <div class="bulbs" aria-hidden="true">${bulbs}</div>
-          ${showMissing ? (h.notVoted.length ? `<p class="lede">Still waiting on</p><div class="names">${h.notVoted.map((n) => `<span>${esc(n)}</span>`).join('')}</div>` : '<div class="allin">Nobody is missing</div>') : ''}
+          ${h.missing ? (h.notVoted.length ? `<p class="lede">Still waiting on</p><div class="names">${h.notVoted.map((n) => `<span>${esc(n)}</span>`).join('')}</div>` : '<div class="allin">Nobody is missing</div>') : ''}
           <div class="mini-qr"><div>${QR()}</div><span>Just arrived?<br>Scan to join in.</span></div>
         </div>
-        <div class="tv-bar"><button class="btn small ghost" data-drawer type="button">Host controls</button><button class="btn small ghost" data-missing type="button">${showMissing ? 'Hide the names' : 'Who hasn’t voted?'}</button><span class="sp-x"></span>
+        <div class="tv-bar"><button class="btn small ghost" data-drawer type="button">Host controls</button><button class="btn small ghost" data-missing type="button">${h.missing ? 'Hide the names' : 'Who hasn’t voted?'}</button><span class="sp-x"></span>
           <button class="btn next" data-goto="reveal" type="button">Next: the results ›</button></div></div>`
     }
 
@@ -733,7 +763,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
     function render(force) {
       if (!h) return
       if (h.phase === 'reveal') showStage({ ...h, reveal: { ...h.reveal, step: h.step } }, stageCtl()); else hideStage()
-      const key = JSON.stringify([h, armed, drawer, showMissing])
+      const key = JSON.stringify([h, armed, drawer])
       if (!force && key === lastKey) return
       const ae = document.activeElement
       if (!force && ae && app.contains(ae) && (ae.tagName === 'SELECT' || ae.tagName === 'INPUT')) return
@@ -767,13 +797,14 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
     document.addEventListener('click', async (e) => {
       if (!h) return
       const t = e.target
+      if (DISPLAY) return
       if (t.closest('[data-drawer]')) { drawer = true; return render(true) }
       if (t.closest('.drawer') && (!t.closest('.drawer-in') || t.closest('button[data-drawer-close]'))) { drawer = false; return render(true) }
       const st = t.closest('[data-step]')
       if (st) { if (busy) return; const n = +st.dataset.step; h.step = n; render(); return act({ action: 'goto', phase: 'reveal', step: n }) }
       const go = t.closest('[data-goto]')
-      if (go) { showMissing = false; drawer = false; return act({ action: 'goto', phase: go.dataset.goto, step: 0 }) }
-      if (t.closest('[data-missing]')) { showMissing = !showMissing; return render(true) }
+      if (go) { drawer = false; return act({ action: 'goto', phase: go.dataset.goto, step: 0 }) }
+      if (t.closest('[data-missing]')) return act({ action: 'missing', on: !h.missing })
       const rm = t.closest('[data-rm]'); if (rm) return act({ action: 'remove', eid: rm.dataset.rm }, 'Removed')
       const inn = t.closest('[data-in]'); if (inn) return act({ action: 'checkinSignup', rsvpId: inn.dataset.in }, 'Added')
       if (t.closest('[data-reset]')) {
@@ -790,7 +821,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
       act({ action: 'add', name: f.get('name'), dish: f.get('dish'), award: f.get('award') }, 'Added')
     })
     document.addEventListener('keydown', (e) => {
-      if (!h || h.phase !== 'reveal' || drawer || e.target.closest('input,select')) return
+      if (DISPLAY || !h || h.phase !== 'reveal' || drawer || e.target.closest('input,select')) return
       if (e.key === 'Escape') return
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter' || e.key === 'PageDown') {
         if (e.target.closest('button') && e.key !== 'ArrowRight' && e.key !== 'PageDown') return
@@ -803,7 +834,130 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
     setInterval(() => { if (!document.hidden && h && !busy) load() }, 2500)
   }
 
-  HOST ? host() : guest()
+  /* ====================== HOST REMOTE (Leland's phone; the laptop shows /vote?host) ====================== */
+  function remote() {
+    document.body.classList.add('remote')
+    document.getElementById('brand-tag').textContent = 'Awards remote'
+    const home = document.querySelector('.top .home'); home.textContent = '‹ Party remote'; home.href = '/trivia?remote'
+    let h = null, armed = false, busy = false, lastKey = ''
+    const OPTS = [['apps', 'Appetizer'], ['mains', 'Entree'], ['desserts', 'Dessert'], ['other', 'Side / other']]
+    const PH = ['checkin', 'voting', 'reveal']
+
+    function gate(msg) {
+      app.innerHTML = `<form class="gate" id="gate"><h1>Host passcode</h1><p style="color:var(--muted)">Same passcode as the Tracker on the main page.</p>
+        <input id="pass" type="password" autocomplete="current-password" placeholder="Passcode" required>
+        <p class="err">${esc(msg || '')}</p><button class="btn" type="submit">Open the remote</button></form>`
+      document.getElementById('gate').addEventListener('submit', (e) => { e.preventDefault(); localStorage.setItem(HOST_KEY_STORE, document.getElementById('pass').value.trim()); load() })
+    }
+    const names = (l) => (l && l.length ? l.map((w) => w.name || w.dish).join(' and ') : 'no votes')
+    function screens() {
+      const w = h.reveal.winners, A = Object.fromEntries(h.awards.map((a) => [a.key, a.title]))
+      return ['“The results are in” (the curtains open)', `${A.apps}: “And the winner is…”`, `The joke: ${h.reveal.joke || 'your name'} wins`, `Just kidding. Real winner: ${names(w.apps)}`,
+        `${A.mains}: “And the winner is…”`, `Winner: ${names(w.mains)}`, `${A.desserts}: “And the winner is…”`, `Winner: ${names(w.desserts)}`, 'Thank you to every cook']
+    }
+    function entriesHTML() {
+      const order = { apps: 0, mains: 1, desserts: 2, other: 3, none: 4 }
+      const rows = [...h.entries].sort((a, b) => order[a.award] - order[b.award])
+      return rows.length ? rows.map((e) => `<div class="dish"><span class="nm">${esc(e.name || '(no name)')}<small>${e.dish ? esc(e.dish) : 'No dish, just voting'}${e.host ? ' · added by you' : ''}</small></span>
+        ${h.phase === 'voting' && !e.host && e.voted ? '<span class="ok">VOTED</span>' : ''}
+        ${e.dish ? `<select data-cat="${esc(e.eid)}" aria-label="Category for ${esc(e.dish)}">${OPTS.map(([v, l]) => `<option value="${v}" ${v === e.award ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
+        <button class="x" data-rm="${esc(e.eid)}" aria-label="Remove ${esc(e.name)}">×</button></div>`).join('') : '<p class="hint">Nobody yet. The QR code is on the big screen.</p>'
+    }
+    const ballotPanel = (open) => `<section class="panel"><details ${open ? 'open' : ''}><summary>Who’s in (${h.entries.length}). Fix or add a dish</summary>${entriesHTML()}
+      ${h.notHere.length ? `<div class="grp">Signed up but hasn’t scanned (${h.notHere.length})</div>${h.notHere.map((x) => `<div class="dish"><span class="nm">${esc(x.name)}<small>${esc(x.dish)} · ${CAT[x.award]}</small></span><button class="btn small ghost" data-in="${esc(x.id)}" type="button">Add</button></div>`).join('')}` : ''}
+      <div class="grp">Add a dish by hand</div>
+      <form class="add" id="add"><input name="name" placeholder="Who made it" maxlength="40"><input name="dish" placeholder="Dish name" maxlength="80" required><select name="award"><option value="apps">Appetizer</option><option value="mains" selected>Entree</option><option value="desserts">Dessert</option><option value="other">Side / other</option></select><button class="btn small" type="submit">Add</button></form></details></section>`
+    const resetPanel = () => `<section class="panel danger"><h3>Reset</h3><p class="hint">Clears every name and vote and goes back to step 1. Sign-ups on the main page are never touched.</p>
+      <button class="btn ${armed ? 'armed' : ''}" data-reset type="button">${armed ? 'Tap again to reset everything' : 'Reset everything'}</button></section>`
+
+    function view() {
+      const steps = `<div class="steps">${[['checkin', '1 · Names'], ['voting', '2 · Voting'], ['reveal', '3 · Results']].map(([k, l], i) => `<span class="${h.phase === k ? 'on' : PH.indexOf(h.phase) > i ? 'past' : ''}">${l}</span>`).join('')}</div>`
+      if (h.phase === 'checkin') {
+        return `${steps}<section class="panel now"><p class="lbl">On the big screen now</p><h2>“Who’s in?” with the QR code</h2>
+          <div class="bignum">${h.checkedIn}<small>${h.checkedIn === 1 ? 'person has' : 'people have'} entered their name</small></div>
+          <button class="btn wide big" data-goto="voting" type="button" ${h.entries.length ? '' : 'disabled'}>Everybody’s in. Start voting ›</button></section>
+          ${ballotPanel(true)}${resetPanel()}`
+      }
+      if (h.phase === 'voting') {
+        const pct = h.checkedIn ? Math.round((h.votedCount / h.checkedIn) * 100) : 0
+        const res = h.awards.map((a) => { const r = h.results[a.key]; const max = Math.max(1, ...r.rows.map((x) => x.votes)); const lead = new Set(r.winners.map((w) => w.eid))
+          return `<div class="res"><h3>${esc(a.title)} <span class="n">${r.total} votes</span>${r.tie ? '<span class="tie">Tie</span>' : ''}</h3>${r.rows.map((x) => `<div class="vrow ${lead.has(x.eid) ? 'lead' : ''}"><span class="fill" style="width:${(x.votes / max) * 100}%"></span><span class="nm">${esc(x.dish)}${x.name ? ' · ' + esc(x.name) : ''}</span><span class="v">${x.votes}</span></div>`).join('') || '<p class="hint">No dishes.</p>'}</div>` }).join('')
+        return `${steps}<section class="panel now"><p class="lbl">On the big screen now</p><h2>“Voting is open” with the lights</h2>
+          <div class="bignum">${pct}%<small>${h.votedCount} of ${h.checkedIn} have voted</small></div>
+          <div class="prog ${pct >= 100 ? 'full' : ''}"><i style="width:${pct}%"></i></div>
+          <p class="lbl" style="margin-top:14px">${h.notVoted.length ? 'Still waiting on' : 'Everyone has voted'}</p>
+          ${h.notVoted.length ? `<div class="names">${h.notVoted.map((n) => `<span>${esc(n)}</span>`).join('')}</div>` : ''}
+          <button class="btn ghost small wide" style="margin-top:12px" data-missing="${h.missing ? 0 : 1}" type="button">${h.missing ? 'Take the names off the big screen' : 'Show these names on the big screen'}</button>
+          <button class="btn wide big" data-goto="reveal" type="button">Close voting. Start the results ›</button>
+          <button class="linkbtn" data-goto="checkin" type="button">‹ Back to names</button></section>
+          <section class="panel"><details><summary>Peek at the live count (only on your phone)</summary>${res}</details></section>
+          ${ballotPanel(false)}${resetPanel()}`
+      }
+      const sc = screens(), s = h.step
+      return `${steps}<section class="panel now"><p class="lbl">On the big screen now · ${s + 1} of ${sc.length}</p><h2>${esc(sc[s])}</h2>
+          ${s < h.last ? `<p class="lbl" style="margin-top:12px">Next tap shows</p><p class="nextup">${esc(sc[s + 1])}</p><button class="btn wide big" data-step="${s + 1}" type="button">Next ›</button>` : '<p class="hint" style="margin-top:10px">That’s the last screen. Reset below to run it again.</p>'}
+          ${s > 0 ? `<button class="linkbtn" data-step="${s - 1}" type="button">‹ Back one screen</button>` : '<button class="linkbtn" data-goto="voting" type="button">‹ Back to voting</button>'}</section>
+        <section class="panel"><h3>The running order</h3><ol class="order">${sc.map((t, i) => `<li class="${i === s ? 'on' : i < s ? 'past' : ''}">${esc(t)}</li>`).join('')}</ol></section>
+        ${resetPanel()}`
+    }
+    function render(force) {
+      if (!h) return
+      const key = JSON.stringify([h, armed])
+      if (!force && key === lastKey) return
+      const ae = document.activeElement
+      if (!force && ae && app.contains(ae) && (ae.tagName === 'SELECT' || ae.tagName === 'INPUT')) return
+      lastKey = key
+      const open = [...app.querySelectorAll('details')].map((d) => d.open), had = open.length > 0
+      const y = scrollY
+      app.innerHTML = view()
+      if (had) app.querySelectorAll('details').forEach((d, i) => { if (i < open.length) d.open = open[i] })
+      scrollTo(0, y)
+    }
+    let phaseSeen = null
+    async function load() {
+      if (!localStorage.getItem(HOST_KEY_STORE)) return gate()
+      const r = await api('GET', null, '?host=1')
+      if (r.status === 401) { localStorage.removeItem(HOST_KEY_STORE); h = null; return gate('That passcode didn’t work.') }
+      if (!r.ok) { if (!h) app.innerHTML = `<div class="card"><p>${esc(r.data.error)}</p></div>`; return }
+      if (busy) return
+      h = r.data
+      if (phaseSeen !== h.phase) { phaseSeen = h.phase; app.innerHTML = ''; lastKey = ''; render(true); scrollTo(0, 0) } else render()
+    }
+    async function act(body, ok) {
+      if (busy) return false; busy = true
+      const r = await api('POST', body)
+      busy = false
+      if (!r.ok) toast(r.data.error || 'That didn’t work.'); else if (ok) toast(ok)
+      await load(); render(true)
+      return r.ok
+    }
+    app.addEventListener('click', (e) => {
+      if (!h) return
+      const t = e.target
+      const st = t.closest('[data-step]'); if (st) { if (busy) return; h.step = +st.dataset.step; render(true); return act({ action: 'goto', phase: 'reveal', step: h.step }) }
+      const go = t.closest('[data-goto]'); if (go) return act({ action: 'goto', phase: go.dataset.goto, step: 0 })
+      const ms = t.closest('[data-missing]'); if (ms) return act({ action: 'missing', on: ms.dataset.missing === '1' }, ms.dataset.missing === '1' ? 'Names are on the big screen' : 'Names are off the big screen')
+      const rm = t.closest('[data-rm]'); if (rm) return act({ action: 'remove', eid: rm.dataset.rm }, 'Removed')
+      const inn = t.closest('[data-in]'); if (inn) return act({ action: 'checkinSignup', rsvpId: inn.dataset.in }, 'Added')
+      if (t.closest('[data-reset]')) {
+        if (!armed) { armed = true; render(true); setTimeout(() => { if (armed) { armed = false; render(true) } }, 5000); return }
+        armed = false; return act({ action: 'reset' }, 'Everything is reset')
+      }
+    })
+    app.addEventListener('change', (e) => { const sel = e.target.closest('[data-cat]'); if (sel) { sel.blur(); act({ action: 'category', eid: sel.dataset.cat, award: sel.value }, 'Updated') } })
+    app.addEventListener('submit', (e) => {
+      if (e.target.id !== 'add') return
+      e.preventDefault()
+      const f = new FormData(e.target)
+      document.activeElement?.blur?.()
+      act({ action: 'add', name: f.get('name'), dish: f.get('dish'), award: f.get('award') }, 'Added')
+    })
+    load()
+    setInterval(() => { if (!document.hidden && h && !busy) load() }, 2500)
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) load() })
+  }
+
+  REMOTE ? remote() : HOST ? host() : guest()
 })()
 </script>
 </body>

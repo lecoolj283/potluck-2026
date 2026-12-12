@@ -7,7 +7,7 @@ import { createVoting } from "../../votes/engine.mjs"
 // is only ever READ here, to build the ballot from real (non-sample) dishes.
 // Phones: GET ?voter=<phone id>, POST {action:"checkin", voter, name, dish, award} or {action:"vote", voter, picks}.
 // Host (needs the host passcode in x-host-key): GET ?host=1,
-// POST {action:"goto"|"reset"|"add"|"checkinSignup"|"category"|"remove"}.
+// POST {action:"goto"|"missing"|"reset"|"add"|"checkinSignup"|"category"|"remove"}.
 
 const votesStore = () => getStore({ name: "potluck-votes", consistency: "strong" })
 const signupStore = () => getStore({ name: "potluck-rsvps", consistency: "strong" })
