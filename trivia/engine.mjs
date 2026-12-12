@@ -10,12 +10,13 @@
 // - A question's result is written once (first writer wins) and scores are always rebuilt from the
 //   stored results, so a double tap, two host screens or a retried reveal can never double-count.
 //
-// A question marked tiebreak: true is the surprise ending. After the last regular question the game
-// stops in a "tiebreak" phase and the big screen pops up a button. Pressing it opens the question with
-// its "tease" line showing first; the real question and the answer clock start teaseMs later.
-// The same question plays either way, but what it does depends on the scores at that moment:
-// - first place is tied: "Tiebreaker?" It is worth no points; tied players who get it right stay in, the rest drop out.
-// - no tie: "Bonus question?" It scores like any other question.
+// A question marked tiebreak: true is the surprise ending, worth no points. After the last regular question
+// the game stops in a "tiebreak" phase. Pressing the button opens the question with its "tease" line first;
+// the second line and the answer clock start teaseMs later. What it does depends on the scores then:
+// - no tie: the winner is announced first, then "Bonus question?" is just for them (typed, any answer counts).
+//   After it, "next" goes straight to the final screen.
+// - first place is tied: "Tiebreaker?" is just for the tied players, as multiple choice (tieChoices);
+//   tied players who get it right stay in, the rest drop out.
 // If more than one player is still level after the last question, the game stops in a "draw" phase and the
 // host's "draw" action picks the winner at random (the big screen plays a rolling animation).
 // A question marked shout: true lets the host type in what someone in the room shouted (host action "custom").
@@ -38,9 +39,23 @@ export function createGame(kv, QUESTIONS, opts = {}) {
   const nameCache = new Map()
 
   // mode is "tie" or "bonus" for the tiebreak question, set when the game reaches it.
-  const pointsFor = (i, st) => (QUESTIONS[i].tiebreak && st && st.mode === "tie" ? 0 : QUESTIONS[i].points || 1)
-  function publicQuestion(i, st) {
+  // The ending question is worth no points: with no tie the winner is already decided, and a
+  // tiebreaker only decides who stays in.
+  const pointsFor = (i, st) => (QUESTIONS[i].tiebreak ? 0 : QUESTIONS[i].points || 1)
+  // A tiebreaker plays the ending question as multiple choice (tieChoices) instead of typed.
+  const eff = (i, st) => {
     const q = QUESTIONS[i]
+    if (q && q.tiebreak && st && st.mode === "tie" && q.tieChoices) return { ...q, type: "choice", choices: q.tieChoices, answer: q.tieAnswer }
+    return q
+  }
+  // Only these players may answer the ending question (the winner, or the tied players).
+  const allowed = (st, i, id) => !(QUESTIONS[i] && QUESTIONS[i].tiebreak && st.only && st.only.length) || st.only.includes(id)
+  async function namesOf(st, ids) {
+    const ps = await Promise.all((ids || []).map((id) => kv.get(P(st) + "p/" + id)))
+    return ps.filter(Boolean).map((p) => p.name)
+  }
+  function publicQuestion(i, st) {
+    const q = eff(i, st)
     if (!q) return null
     const out = { n: i + 1, total: MAIN, text: q.text, choices: q.choices || [], type: q.type || "choice",
       prompt: q.prompt || "", points: pointsFor(i, st) }
@@ -84,11 +99,11 @@ export function createGame(kv, QUESTIONS, opts = {}) {
     const key = P(st) + "res/" + i
     let res = await kv.get(key)
     if (!res) {
-      const q = QUESTIONS[i]
+      const q = eff(i, st)
       const live = new Set((await players(st)).map((p) => p.id))
       const keys = await kv.list(P(st) + "a/" + i + "/")
       const answers = (await Promise.all(keys.map(async (k) => ({ ...(await kv.get(k)), id: k.slice(k.lastIndexOf("/") + 1) }))))
-        .filter((a) => Number.isInteger(a.choice) && live.has(a.id))
+        .filter((a) => Number.isInteger(a.choice) && live.has(a.id) && allowed(st, i, a.id))
       const counts = (q.choices || [0]).map(() => 0)
       for (const a of answers) if (a.choice >= 0 && a.choice < counts.length) counts[a.choice]++
       let correct = q.answer
@@ -173,8 +188,14 @@ export function createGame(kv, QUESTIONS, opts = {}) {
           points: pointsFor(st.q, st), haveCount: res.haveCount }
         if (res && res.answer) out.reveal.answer = res.answer
         if (res && custom) out.reveal.custom = custom
+        if (QUESTIONS[st.q].tiebreak) { out.forMe = allowed(st, st.q, id); out.forNames = out.question.forNames = await namesOf(st, st.only) }
       }
-      if (st.phase === "tiebreak") out.mode = st.mode || "bonus"
+      if (st.phase === "tiebreak") {
+        out.mode = st.mode || "bonus"
+        out.forMe = !(st.only && st.only.length) || st.only.includes(id)
+        out.forNames = await namesOf(st, st.only)
+        if (out.mode === "bonus" && st.winner) out.won = st.winner === id
+      }
       if (st.phase === "draw") out.inDraw = (st.finalists || []).includes(id)
       if (st.phase === "final") {
         out.drawn = !!st.drawn
@@ -197,6 +218,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         players: ps.map((p) => ({ id: p.id, name: p.name })) }
       if (inQ) {
         out.question = publicQuestion(st.q, st)
+        if (QUESTIONS[st.q].tiebreak) out.question.forNames = await namesOf(st, st.only)
         if (teaseLeft(st)) out.teaseLeft = teaseLeft(st)
         const live = new Set(ps.map((p) => p.id))
         out.answered = answered.filter((k) => live.has(k.slice(k.lastIndexOf("/") + 1))).length
@@ -211,11 +233,12 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       if (st.phase === "tiebreak") {
         out.mode = st.mode || "bonus"
         if (lb.length) out.tied = { pts: lb[0].pts, names: lb.filter((p) => p.pts === lb[0].pts).map((p) => p.name) }
+        out.forNames = await namesOf(st, st.only)
       }
       const nameOf = (id) => (lb.find((p) => p.id === id) || {}).name
       if (st.phase === "draw") out.draw = { pts: lb.length ? lb[0].pts : 0, names: (st.finalists || []).map(nameOf).filter(Boolean) }
       if (st.phase === "final" && st.drawn) out.draw = { names: (st.finalists || []).map(nameOf).filter(Boolean), winner: nameOf(st.winner) }
-      if (st.phase === "final") out.winner = st.winner ? nameOf(st.winner) || null : null
+      if (st.phase === "final" || (st.phase === "tiebreak" && st.mode === "bonus")) out.winner = st.winner ? nameOf(st.winner) || null : null
       return out
     },
 
@@ -242,7 +265,8 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       if (!ID_RE.test(id || "")) return { error: "Join the game first" }
       const me = await kv.get(P(st) + "p/" + id)
       if (!me || me.removed) return { error: "Join the game first" }
-      const q = QUESTIONS[qi]
+      if (!allowed(st, qi, id)) return { error: "This one is just for " + (await namesOf(st, st.only)).join(" and ") + "." }
+      const q = eff(qi, st)
       if (q.type === "text") {
         text = clean(text, 30)
         if (!text) return { error: "Type an answer first" }
@@ -276,7 +300,10 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         case "next":
           if (st.phase === "reveal" || st.phase === "scores") {
             await tally(st, st.q)
-            if (!nextQ) {
+            if (!nextQ && QUESTIONS[st.q].tiebreak && st.mode === "bonus") {
+              await kv.set("state", { ...st, phase: "final" }) // the winner was decided before the bonus round
+            }
+            else if (!nextQ) {
               // One player clear at the top wins. More than one still level: stop for the random draw.
               const f = finalists(st, await leaderboard(st)).map((p) => p.id)
               if (f.length > 1) await kv.set("state", { ...st, phase: "draw", finalists: f })
@@ -286,7 +313,10 @@ export function createGame(kv, QUESTIONS, opts = {}) {
               // Decide once, from the final regular scores: a tie at the top makes it a tiebreaker.
               const lb = await leaderboard(st)
               const mode = lb.length >= 2 && lb[0].pts > 0 && lb[0].pts === lb[1].pts ? "tie" : "bonus"
-              await kv.set("state", { ...st, phase: "tiebreak", mode })
+              const top = lb.length && lb[0].pts > 0 ? lb.filter((p) => p.pts === lb[0].pts).map((p) => p.id) : []
+              // No tie: the winner is announced now and the bonus round is just for them.
+              const extra = mode === "bonus" ? { winner: top[0] || null } : {}
+              await kv.set("state", { ...st, phase: "tiebreak", mode, only: top, ...extra })
             }
             else await open(st.q + 1)
           }
