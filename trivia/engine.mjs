@@ -9,6 +9,18 @@
 // - A reveal closes the question first, waits a beat for answers still in the air, then counts.
 // - A question's result is written once (first writer wins) and scores are always rebuilt from the
 //   stored results, so a double tap, two host screens or a retried reveal can never double-count.
+//
+// A question marked tiebreak: true is the surprise ending. After the last regular question the game
+// stops in a "tiebreak" phase and the big screen pops up a button. Pressing it opens the question with
+// its "tease" line showing first; the real question and the answer clock start teaseMs later.
+// The same question plays either way, but what it does depends on the scores at that moment:
+// - first place is tied: "Tiebreaker?" It is worth no points; tied players who get it right stay in, the rest drop out.
+// - no tie: "Bonus question?" It scores like any other question.
+// If more than one player is still level after the last question, the game stops in a "draw" phase and the
+// host's "draw" action picks the winner at random (the big screen plays a rolling animation).
+// A question marked shout: true lets the host type in what someone in the room shouted (host action "custom").
+// The big screen then reveals that as "the answer" for laughs, with the real answer in the corner.
+// Scoring never changes: phones are always scored on the real answer.
 
 const ID_RE = /^[a-z0-9-]{6,40}$/
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max)
@@ -17,17 +29,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 export function createGame(kv, QUESTIONS, opts = {}) {
   const now = opts.now || (() => Date.now())
   const settleMs = opts.settleMs ?? 400
+  const random = opts.random || Math.random
+  const MAIN = QUESTIONS.filter((q) => !q.tiebreak).length // "Question 3 of 15" never counts the tiebreaker
+  const teaseMs = (q) => (q && q.tease ? opts.teaseMs ?? q.teaseMs ?? 5000 : 0)
   const fresh = (round = 1) => ({ phase: "lobby", q: 0, openedAt: 0, round })
   const getState = async () => (await kv.get("state")) || fresh()
   const P = (st) => `r${st.round}/`
   const nameCache = new Map()
 
-  function publicQuestion(i) {
+  // mode is "tie" or "bonus" for the tiebreak question, set when the game reaches it.
+  const pointsFor = (i, st) => (QUESTIONS[i].tiebreak && st && st.mode === "tie" ? 0 : QUESTIONS[i].points || 1)
+  function publicQuestion(i, st) {
     const q = QUESTIONS[i]
     if (!q) return null
-    return { n: i + 1, total: QUESTIONS.length, text: q.text, choices: q.choices, type: q.type || "choice",
-      prompt: q.prompt || "", points: q.points || 1 }
+    const out = { n: i + 1, total: MAIN, text: q.text, choices: q.choices || [], type: q.type || "choice",
+      prompt: q.prompt || "", points: pointsFor(i, st) }
+    if (q.tiebreak) { out.tiebreak = true; out.mode = (st && st.mode) || "bonus" }
+    if (q.tease) { out.tease = q.tease; out.teaseMs = teaseMs(q) }
+    if (q.photos) out.photos = q.photos
+    if (q.shout) out.shout = true
+    return out
   }
+  const customKey = (st) => P(st) + "custom/" + st.q
+  const getCustom = async (st) => ((await kv.get(customKey(st))) || {}).text || ""
+  // While a tease line is showing, how long until the real question appears (0 once it has).
+  const teaseLeft = (st) => (st.phase === "question" ? Math.max(0, st.openedAt - now()) : 0)
 
   async function players(st) {
     const keys = await kv.list(P(st) + "p/")
@@ -63,7 +89,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       const keys = await kv.list(P(st) + "a/" + i + "/")
       const answers = (await Promise.all(keys.map(async (k) => ({ ...(await kv.get(k)), id: k.slice(k.lastIndexOf("/") + 1) }))))
         .filter((a) => Number.isInteger(a.choice) && live.has(a.id))
-      const counts = q.choices.map(() => 0)
+      const counts = (q.choices || [0]).map(() => 0)
       for (const a of answers) if (a.choice >= 0 && a.choice < counts.length) counts[a.choice]++
       let correct = q.answer
       let haveCount = null
@@ -71,8 +97,11 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         haveCount = answers.filter((a) => a.have === true).length
         correct = q.ranges.findIndex(([lo, hi]) => haveCount >= lo && haveCount <= hi)
       }
+      // type "text": everyone types an answer, and every answer sent in counts as right.
+      if (q.type === "text") correct = 0
       const right = answers.filter((a) => a.choice === correct).map((a) => ({ id: a.id, ms: a.ms || 0 }))
       res = { q: i, counts, correct, haveCount, answered: answers.length, right }
+      if (q.type === "text") { res.texts = answers.map((a) => a.text || "").filter(Boolean).slice(0, 60); res.answer = q.answerText || "" }
       if (!(await kv.setNew(key, res))) res = (await kv.get(key)) || res
     }
     await rebuildScores(st, i)
@@ -85,20 +114,34 @@ export function createGame(kv, QUESTIONS, opts = {}) {
     const scores = {}
     all.forEach((r, q) => {
       if (!r) return
-      const pts = QUESTIONS[q].points || 1
+      const tie = QUESTIONS[q].tiebreak && st.mode === "tie"
+      const pts = pointsFor(q, st)
       for (const x of r.right) {
         const s = scores[x.id] || (scores[x.id] = { pts: 0, ms: 0, right: 0 })
+        if (tie) { s.tb = x.ms; continue } // a tiebreaker adds no points, it only records how fast they got it right
         s.pts += pts; s.ms += x.ms; s.right += 1
       }
     })
     await kv.set(P(st) + "scores", scores)
   }
 
-  async function leaderboard(st) {
-    const [scores, ps] = await Promise.all([kv.get(P(st) + "scores"), players(st)])
+  async function leaderboard(st, known) {
+    const [scores, ps] = await Promise.all([kv.get(P(st) + "scores"), known || players(st)])
     const list = ps.map((p) => ({ id: p.id, name: p.name, ...((scores || {})[p.id] || { pts: 0, ms: 0, right: 0 }) }))
-    list.sort((a, b) => b.pts - a.pts || a.ms - b.ms)
+    // Most points first. Players level on points are listed by who got the tiebreaker right, then by speed,
+    // but that order never picks the winner: see finalists().
+    const tb = (p) => (p.tb == null ? Number.MAX_SAFE_INTEGER : p.tb)
+    list.sort((a, b) => b.pts - a.pts || tb(a) - tb(b) || a.ms - b.ms)
+    if (st.winner) { const i = list.findIndex((p) => p.id === st.winner); if (i > 0) list.unshift(list.splice(i, 1)[0]) }
     return list
+  }
+  // Who is still level for first place. After a tiebreaker, tied players who got it right stay in
+  // (if none of them did, they all stay in). Nobody wins with zero points.
+  function finalists(st, lb) {
+    if (!lb.length || lb[0].pts <= 0) return []
+    let f = lb.filter((p) => p.pts === lb[0].pts)
+    if (st.mode === "tie" && f.some((p) => p.tb != null)) f = f.filter((p) => p.tb != null)
+    return f
   }
 
   return {
@@ -106,14 +149,16 @@ export function createGame(kv, QUESTIONS, opts = {}) {
 
     async playerView(id) {
       const st = await getState()
-      const out = { phase: st.phase, round: st.round, total: QUESTIONS.length, joined: false }
+      const out = { phase: st.phase, round: st.round, total: MAIN, joined: false }
       if (!ID_RE.test(id || "")) return out
       const inQ = st.phase === "question" || st.phase === "reveal"
-      const [me, scores, mine, res] = await Promise.all([
+      const shoutReveal = st.phase === "reveal" && QUESTIONS[st.q] && QUESTIONS[st.q].shout
+      const [me, scores, mine, res, custom] = await Promise.all([
         kv.get(P(st) + "p/" + id),
         kv.get(P(st) + "scores"),
         inQ ? kv.get(P(st) + "a/" + st.q + "/" + id) : null,
         st.phase === "reveal" ? kv.get(P(st) + "res/" + st.q) : null,
+        shoutReveal ? getCustom(st) : "",
       ])
       if (!me || me.removed) return out
       out.joined = true
@@ -121,14 +166,20 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       out.score = scores && scores[id] ? scores[id].pts : 0
       if (inQ) {
         out.q = st.q
-        out.question = publicQuestion(st.q)
-        out.mine = mine ? { choice: mine.choice, have: mine.have } : null
+        out.question = publicQuestion(st.q, st)
+        if (teaseLeft(st)) out.teaseLeft = teaseLeft(st)
+        out.mine = mine ? { choice: mine.choice, have: mine.have, text: mine.text } : null
         if (res) out.reveal = { correct: res.correct, right: res.right.some((r) => r.id === id),
-          points: QUESTIONS[st.q].points || 1, haveCount: res.haveCount }
+          points: pointsFor(st.q, st), haveCount: res.haveCount }
+        if (res && res.answer) out.reveal.answer = res.answer
+        if (res && custom) out.reveal.custom = custom
       }
+      if (st.phase === "tiebreak") out.mode = st.mode || "bonus"
+      if (st.phase === "draw") out.inDraw = (st.finalists || []).includes(id)
       if (st.phase === "final") {
-        const lb = await leaderboard(st)
-        out.won = lb.length > 0 && lb[0].id === id && lb[0].pts > 0
+        out.drawn = !!st.drawn
+        if (st.winner !== undefined) out.won = st.winner === id
+        else { const lb = await leaderboard(st); out.won = lb.length > 0 && lb[0].id === id && lb[0].pts > 0 }
       }
       return out
     },
@@ -136,27 +187,41 @@ export function createGame(kv, QUESTIONS, opts = {}) {
     async hostView() {
       const st = await getState()
       const inQ = st.phase === "question" || st.phase === "reveal"
-      const [ps, answered, res] = await Promise.all([
+      const [ps, answered, res, custom] = await Promise.all([
         players(st),
         inQ ? kv.list(P(st) + "a/" + st.q + "/") : [],
         st.phase === "reveal" ? kv.get(P(st) + "res/" + st.q) : null,
+        inQ && QUESTIONS[st.q].shout ? getCustom(st) : "",
       ])
-      const out = { phase: st.phase, q: st.q, round: st.round, total: QUESTIONS.length,
+      const out = { phase: st.phase, q: st.q, round: st.round, total: MAIN,
         players: ps.map((p) => ({ id: p.id, name: p.name })) }
       if (inQ) {
-        out.question = publicQuestion(st.q)
+        out.question = publicQuestion(st.q, st)
+        if (teaseLeft(st)) out.teaseLeft = teaseLeft(st)
         const live = new Set(ps.map((p) => p.id))
         out.answered = answered.filter((k) => live.has(k.slice(k.lastIndexOf("/") + 1))).length
+        if (QUESTIONS[st.q].shout) out.custom = custom
       }
       if (res) out.reveal = { counts: res.counts, correct: res.correct, haveCount: res.haveCount,
-        answered: res.answered, rightCount: res.right.length, note: QUESTIONS[st.q].note || "" }
-      if (st.phase === "scores" || st.phase === "final") out.leaderboard = (await leaderboard(st)).slice(0, 10)
+        answered: res.answered, rightCount: res.right.length, note: QUESTIONS[st.q].note || "", texts: res.texts, answer: res.answer }
+      const lb = st.phase === "lobby" ? [] : await leaderboard(st, ps)
+      if (st.phase === "scores" || st.phase === "final") out.leaderboard = lb.slice(0, 10)
+      // The running standings for the side of the big screen: the top 12 (the last two fade out) and how many play.
+      if (inQ) out.standings = lb.slice(0, 12).map((p) => ({ id: p.id, name: p.name, pts: p.pts }))
+      if (st.phase === "tiebreak") {
+        out.mode = st.mode || "bonus"
+        if (lb.length) out.tied = { pts: lb[0].pts, names: lb.filter((p) => p.pts === lb[0].pts).map((p) => p.name) }
+      }
+      const nameOf = (id) => (lb.find((p) => p.id === id) || {}).name
+      if (st.phase === "draw") out.draw = { pts: lb.length ? lb[0].pts : 0, names: (st.finalists || []).map(nameOf).filter(Boolean) }
+      if (st.phase === "final" && st.drawn) out.draw = { names: (st.finalists || []).map(nameOf).filter(Boolean), winner: nameOf(st.winner) }
+      if (st.phase === "final") out.winner = st.winner ? nameOf(st.winner) || null : null
       return out
     },
 
     // Every question with its answer, for the big screen's "run without phones" backup. Host only.
     pack() {
-      return { questions: QUESTIONS.map((q, i) => ({ ...publicQuestion(i), answer: q.type === "poll" ? -1 : q.answer, note: q.note || "" })) }
+      return { questions: QUESTIONS.map((q, i) => ({ ...publicQuestion(i), answer: q.type === "poll" ? -1 : q.type === "text" ? 0 : q.answer, answerText: q.answerText || "", note: q.note || "" })) }
     },
 
     async join(id, name) {
@@ -171,13 +236,19 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       return { ok: true }
     },
 
-    async answer(id, qi, choice, have) {
+    async answer(id, qi, choice, have, text) {
       const st = await getState()
       if (st.phase !== "question" || st.q !== qi) return { error: "This question is closed" }
       if (!ID_RE.test(id || "")) return { error: "Join the game first" }
       const me = await kv.get(P(st) + "p/" + id)
       if (!me || me.removed) return { error: "Join the game first" }
       const q = QUESTIONS[qi]
+      if (q.type === "text") {
+        text = clean(text, 30)
+        if (!text) return { error: "Type an answer first" }
+        const ok = await kv.setNew(P(st) + "a/" + qi + "/" + id, { choice: 0, text, ms: Math.max(0, now() - st.openedAt) })
+        return ok ? { ok: true } : { ok: true, locked: true }
+      }
       if (!Number.isInteger(choice) || choice < 0 || choice >= q.choices.length) return { error: "Pick an answer" }
       if (q.type === "poll" && typeof have !== "boolean") return { error: "Answer the first part too" }
       const rec = { choice, ms: Math.max(0, now() - st.openedAt) }
@@ -188,11 +259,13 @@ export function createGame(kv, QUESTIONS, opts = {}) {
 
     async host(action, arg) {
       const st = await getState()
-      const last = QUESTIONS.length - 1
-      const open = (i) => kv.set("state", { ...st, phase: "question", q: i, openedAt: now() })
+      const nextQ = QUESTIONS[st.q + 1]
+      // The answer clock starts when the real question shows, after any tease line.
+      const open = (i) => kv.set("state", { ...st, phase: "question", q: i, openedAt: now() + teaseMs(QUESTIONS[i]) })
       switch (action) {
         case "start": if (st.phase === "lobby") await open(0); break
         case "reveal":
+          if (st.phase === "question" && now() < st.openedAt) return { error: "Wait for the question to show" } // still on the tease line
           if (st.phase === "question") {
             await kv.set("state", { ...st, phase: "reveal" }) // close the question first
             if (settleMs) await sleep(settleMs)               // let answers already in the air land
@@ -203,10 +276,36 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         case "next":
           if (st.phase === "reveal" || st.phase === "scores") {
             await tally(st, st.q)
-            if (st.q < last) await open(st.q + 1)
-            else await kv.set("state", { ...st, phase: "final" })
+            if (!nextQ) {
+              // One player clear at the top wins. More than one still level: stop for the random draw.
+              const f = finalists(st, await leaderboard(st)).map((p) => p.id)
+              if (f.length > 1) await kv.set("state", { ...st, phase: "draw", finalists: f })
+              else await kv.set("state", { ...st, phase: "final", winner: f[0] || null })
+            }
+            else if (nextQ.tiebreak) {
+              // Decide once, from the final regular scores: a tie at the top makes it a tiebreaker.
+              const lb = await leaderboard(st)
+              const mode = lb.length >= 2 && lb[0].pts > 0 && lb[0].pts === lb[1].pts ? "tie" : "bonus"
+              await kv.set("state", { ...st, phase: "tiebreak", mode })
+            }
+            else await open(st.q + 1)
           }
           break
+        case "draw":
+          if (st.phase === "draw" && st.finalists && st.finalists.length) {
+            const winner = st.finalists[Math.min(st.finalists.length - 1, Math.floor(random() * st.finalists.length))]
+            await kv.set("state", { ...st, phase: "final", winner, drawn: true })
+          }
+          break
+        // Its own action, so a repeated or retried "next" can never skip past the pop-up.
+        case "tiebreak": if (st.phase === "tiebreak" && nextQ) await open(st.q + 1); break
+        // What someone in the room shouted, typed in by the host. Empty text goes back to the real answer.
+        case "custom": {
+          const inQ = st.phase === "question" || st.phase === "reveal"
+          if (!inQ || !QUESTIONS[st.q].shout) return { error: "Not now" }
+          await kv.set(customKey(st), { text: clean(arg, 30) })
+          break
+        }
         case "remove": {
           if (!ID_RE.test(arg || "")) return { error: "Bad player id" }
           const p = await kv.get(P(st) + "p/" + arg)

@@ -7,7 +7,8 @@ import { QUESTIONS } from "../../trivia/questions.mjs"
 // Its own blob store ("potluck-trivia"): it never reads or writes the sign-up list.
 // Phones: GET ?id=<player id>, POST {action:"join"|"answer"}.
 // Big screen (needs the host passcode in x-host-key): GET ?host=1 (add &pack=1 for the backup question pack),
-// POST {action:"start"|"reveal"|"scores"|"next"|"remove"|"reset"}.
+// POST {action:"start"|"reveal"|"scores"|"next"|"tiebreak"|"remove"|"reset"}, or {action:"custom", text} for the
+// dog name someone shouted (the host remote at /trivia?remote sends it).
 // ?room=check is a separate practice room used by the big screen's "System check"; it never mixes with the real game.
 
 const store = () => getStore({ name: "potluck-trivia", consistency: "strong" })
@@ -48,10 +49,10 @@ export default async (req: Request) => {
     let out: any
     switch (body.action) {
       case "join": out = await game.join(body.id, body.name); break
-      case "answer": out = await game.answer(body.id, body.q, body.choice, body.have); break
+      case "answer": out = await game.answer(body.id, body.q, body.choice, body.have, body.text); break
       default:
         if (!isHost(req)) return json({ error: "Wrong passcode" }, 401)
-        out = await game.host(body.action, body.id)
+        out = await game.host(body.action, body.action === "custom" ? body.text : body.id)
     }
     return json(out, out.error ? 400 : 200)
   } catch (e) {
