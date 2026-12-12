@@ -1455,12 +1455,12 @@ function mountRemote(root, opts = {}) {
     let pickHtml = '';
     if (v.pick && v.phase === 'lobby') {
       const pool = v.pick.pool; if (!pickN || pickN > pool) pickN = v.pick.def;
-      const opts = [10, 15, 20, 25, 30].filter((n) => n < pool).concat(pool);
-      pickHtml = `<div class="rm-pick"><p class="scenes-k">How many questions?</p><div class="pick-row">${opts.map((n) => `<button type="button" data-pick="${n}" class="${n === pickN ? 'on' : ''}">${n === pool ? 'All ' + n : n}</button>`).join('')}</div><p class="pick-note">Drawn at random from your ${pool}. You can keep going with the rest at the end.</p></div>`;
+      const opts = [15, 30].filter((n) => n < pool).concat(pool);
+      pickHtml = `<div class="rm-pick"><p class="scenes-k">How many questions?</p><div class="pick-row">${opts.map((n) => `<button type="button" data-pick="${n}" class="${n === pickN ? 'on' : ''}">${n}</button>`).join('')}</div><p class="pick-note">Drawn at random from your ${pool}. You can keep going with the rest at the end.</p></div>`;
     }
     if (v.pick && v.phase === 'final' && v.pick.left > 0) {
-      const left = v.pick.left, opts = [5, 10, 15].filter((n) => n < left).concat(left);
-      pickHtml = `<div class="rm-pick"><p class="scenes-k">Keep going? ${left} ${left === 1 ? 'question' : 'questions'} left</p><div class="pick-row">${opts.map((n) => `<button type="button" data-more="${n}">${n === left ? (opts.length > 1 ? 'All ' + n : 'Play ' + n + ' more') : '+' + n}</button>`).join('')}</div><p class="pick-note">Scores carry on from where they are.</p></div>`;
+      const left = v.pick.left, done = v.pick.pool - left, opts = [15, 30].filter((n) => n > done && n < v.pick.pool).map((n) => n - done).concat(left);
+      pickHtml = `<div class="rm-pick"><p class="scenes-k">Keep going? ${left} ${left === 1 ? 'question' : 'questions'} left</p><div class="pick-row">${opts.map((n) => `<button type="button" data-more="${n}">${n === left ? (opts.length > 1 ? 'All ' + n + ' left' : 'Play the last ' + n) : n + ' more'}</button>`).join('')}</div><p class="pick-note">Scores carry on from where they are.</p></div>`;
     }
     const tn = v.game === 2 ? 'Trivia 2' : 'Trivia';
     const where = v.phase === 'lobby' ? `${tn} is waiting to start.` : v.phase === 'final' ? `${tn} is finished.` : v.phase === 'question' || v.phase === 'reveal' ? `${tn} is holding at ${q.tiebreak ? 'the ' + tbName(q).toLowerCase() : 'question ' + q.n + ' of ' + q.total}.` : `${tn} is holding its place.`;
