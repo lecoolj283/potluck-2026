@@ -23,6 +23,7 @@
 // The big screen then reveals that as "the answer" for laughs, with the real answer in the corner.
 // Scoring never changes: phones are always scored on the real answer.
 
+const SCENES = ["fire", "trivia", "awards"]
 const ID_RE = /^[a-z0-9-]{6,40}$/
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -216,6 +217,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       ])
       const out = { phase: st.phase, q: st.q, round: st.round, total: MAIN,
         players: ps.map((p) => ({ id: p.id, name: p.name })) }
+      out.scene = ((await kv.get("scene")) || {}).scene || "trivia"
       if (inQ) {
         out.question = publicQuestion(st.q, st)
         if (QUESTIONS[st.q].tiebreak) out.question.forNames = await namesOf(st, st.only)
@@ -343,6 +345,11 @@ export function createGame(kv, QUESTIONS, opts = {}) {
           break
         }
         case "reset": await kv.set("state", fresh(st.round + 1)); break
+        // What the big screen shows: the fireplace, the trivia game or the awards. It never changes the game itself.
+        case "scene":
+          if (!SCENES.includes(arg)) return { error: "Unknown screen" }
+          await kv.set("scene", { scene: arg })
+          break
         default: return { error: "Unknown action" }
       }
       return { ok: true }
