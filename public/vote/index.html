@@ -320,8 +320,8 @@ main{max-width:560px;margin:0 auto;padding:24px 18px calc(120px + env(safe-area-
 .scn-wrap{max-width:560px;margin:0 auto;padding:16px 18px 0}
 .scn-wrap+main{padding-top:0}
 .scn-k{margin:0 0 6px 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
-.scn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px;margin-bottom:14px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--edge)}
-.scn button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:66px;padding:9px 4px;border-radius:13px;border:0;background:transparent;color:var(--muted);font:700 14px/1.1 inherit;font-family:inherit;cursor:pointer}
+.scn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px;margin-bottom:14px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--edge)}
+.scn button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:66px;padding:9px 4px;border-radius:13px;border:0;background:transparent;color:var(--muted);white-space:nowrap;font:700 13px/1.1 inherit;font-family:inherit;cursor:pointer}
 .scn button svg{width:22px;height:22px}
 .scn button.on{background:var(--gold);color:#1b2e16;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 .steps{display:flex;gap:6px;margin-bottom:6px}
@@ -853,7 +853,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:10px 0
       awards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8.5 20h7"/></svg>',
     };
     const scn = document.createElement('div'); scn.hidden = true
-    scn.innerHTML = `<p class="scn-k">On the big screen</p><div class="scn">${[['fire', 'Fireplace'], ['trivia', 'Trivia'], ['awards', 'Awards']].map(([k, l]) => `<button type="button" data-scene="${k}" class="${k === 'awards' ? 'on' : ''}">${SCENE_ICON[k]}${l}</button>`).join('')}</div>`
+    scn.innerHTML = `<p class="scn-k">On the big screen</p><div class="scn">${[['fire', 'Fireplace'], ['trivia', 'Trivia'], ['trivia2', 'Trivia 2'], ['awards', 'Awards']].map(([k, l]) => `<button type="button" data-scene="${k}" class="${k === 'awards' ? 'on' : ''}">${SCENE_ICON[k] || SCENE_ICON.trivia}${l}</button>`).join('')}</div>`
     app.before(scn)
     scn.className = 'scn-wrap'
     async function setScene(scene) {

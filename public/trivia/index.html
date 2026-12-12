@@ -188,11 +188,12 @@ button{cursor:pointer;touch-action:manipulation}
 .awards-card ul{list-style:none;margin:2cqh 0 0;padding:0;display:flex;gap:2cqw;flex-wrap:wrap;justify-content:center}
 .awards-card li{padding:1.4cqh 2cqw;border-radius:999px;border:.15cqw solid var(--edge);font:700 2.1cqw/1.2 var(--serif);color:var(--cream);background:rgba(0,0,0,.25)}
 /* host remote: what's on the big screen */
-.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--edge2)}
-.scenes button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:66px;padding:9px 4px;border-radius:13px;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
+.scenes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--edge2)}
+.scenes button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:66px;padding:9px 4px;border-radius:13px;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;white-space:nowrap}
 .scenes button svg{width:22px;height:22px}
 .scenes button.on{background:var(--gold);color:#1b2e16;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 .scenes-k{margin:0 0 -8px 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
+.rm-pick{margin:0 0 14px}.pick-row{display:flex;flex-wrap:wrap;gap:8px}.pick-row button{flex:1 1 0;min-width:58px;min-height:48px;padding:0 10px;border-radius:13px;border:1px solid var(--edge);background:rgba(0,0,0,.28);color:var(--cream);font:700 16px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}.pick-row button.on{background:var(--gold);border-color:var(--gold);color:#1b2e16}.pick-note{margin:8px 4px 0;font-size:13px;color:var(--muted)}
 /* ---------- big screen ---------- */
 .tv{position:relative;width:100%;height:100vh;height:100dvh;container-type:size;overflow:hidden;display:flex;flex-direction:column}
 .tv-in{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:2.2cqh calc(3.2cqw + env(safe-area-inset-right)) calc(2.6cqh + env(safe-area-inset-bottom)) calc(3.2cqw + env(safe-area-inset-left));gap:1.6cqh;min-height:0}
@@ -513,7 +514,7 @@ function mountPlayer(root, opts = {}) {
   lights(root.querySelector('.lights'), [{ y0: 94, y1: 91, sag: 3, n: 7, size: '5px' }]);
   const main = root.querySelector('.ph-main'), scoreEl = root.querySelector('.score'), netEl = root.querySelector('.net');
   let v = null, sig = '', have = null, busy = false, lastScore = null, timer, fails = 0, inflight = false;
-  let teaseKey = '', teaseEnd = 0, teaseTimer, rollUntil = 0;
+  let teaseKey = '', teaseEnd = 0, teaseTimer, rollUntil = 0, joinedGame = 0, carried = '';
 
   // A question can open with a "tease" line. The server says how long until the real question appears.
   function teasing() {
@@ -536,7 +537,7 @@ function mountPlayer(root, opts = {}) {
 
   function render() {
     const tz = teasing();
-    const s = [v.joined, v.phase, v.q, v.round, v.mine && v.mine.choice, !!v.reveal, v.reveal && v.reveal.custom, v.won, tz, v.mode, v.forMe].join('|');
+    const s = [v.joined, v.phase, v.q, v.round, v.mine && v.mine.choice, !!v.reveal, v.reveal && v.reveal.custom, v.won, tz, v.mode, v.forMe, v.game].join('|');
     setScore(v.score || 0, v.joined);
     if (s === sig) return;
     const prevQ = sig.split('|')[2];
@@ -714,6 +715,12 @@ function mountPlayer(root, opts = {}) {
     inflight = true;
     try {
       v = await api.player(id); fails = 0; netEl.hidden = true;
+      // The host switched to the other trivia game: carry this player over under the same name, once.
+      if (v.joined) joinedGame = v.game;
+      else if (joinedGame && v.game && v.game !== joinedGame && carried !== v.game + ':' + v.round && ls.get('trivia_name')) {
+        carried = v.game + ':' + v.round;
+        try { const r = await api.send({ action: 'join', id, name: ls.get('trivia_name') }); if (r && r.ok) { v = await api.player(id); if (v.joined) joinedGame = v.game; } } catch (_) {}
+      }
       const typing = document.activeElement && document.activeElement.id === 'ptext' && v.phase === 'question' && !v.mine;
       if (!busy && !typing) render();
     }
@@ -790,7 +797,8 @@ const SCENE_ICON = {
   trivia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.300a2.6 2.6 0 1 1 3.6 2.400c-.7.4-1.1.9-1.1 1.8"/><path d="M12 17h.01"/></svg>',
   awards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8.5 20h7"/></svg>',
 };
-const SCENE_NAME = { fire: 'Fireplace', trivia: 'Trivia', awards: 'Awards' };
+const SCENE_NAME = { fire: 'Fireplace', trivia: 'Trivia', trivia2: 'Trivia 2', awards: 'Awards' };
+SCENE_ICON.trivia2 = SCENE_ICON.trivia;
 const LOGS_SVG = `<svg class="logs" viewBox="0 0 460 130" aria-hidden="true">
   <defs><linearGradient id="bark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a24"/><stop offset=".5" stop-color="#3a2416"/><stop offset="1" stop-color="#1c110a"/></linearGradient>
   <radialGradient id="coal" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a"/><stop offset=".45" stop-color="#ff7a1e" stop-opacity=".85"/><stop offset="1" stop-color="#b02a08" stop-opacity="0"/></radialGradient>
@@ -928,9 +936,9 @@ function mountHost(root, opts = {}) {
   let teaseKey = '', teaseEnd = 0;
   // Which scene is up: the fireplace and the awards sit on top of the game, which keeps its place underneath.
   const sceneEl = tv.querySelector('.scene');
-  let scene = 'trivia', sceneStop = null, sceneWake;
+  let scene = 'trivia', sceneStop = null, sceneWake, curGame = 1;
   function setScene(sc) {
-    if (sc !== 'fire' && sc !== 'awards') sc = 'trivia';
+    if (sc !== 'fire' && sc !== 'awards') sc = 'trivia'; // Trivia and Trivia 2 are both the game view
     if (sc === scene) return;
     scene = sc;
     if (sceneStop) { sceneStop(); sceneStop = null; }
@@ -942,7 +950,7 @@ function mountHost(root, opts = {}) {
     const fs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
     const bar = document.createElement('div'); bar.className = 'scene-bar';
     bar.innerHTML = `<button class="btn ghost" data-s="trivia">Back to trivia</button>${fs ? '<button class="btn ghost" data-s="fs">Full screen</button>' : ''}`;
-    bar.querySelector('[data-s=trivia]').addEventListener('click', () => { setScene('trivia'); api.send({ action: 'scene', scene: 'trivia' }, key).catch(() => {}); });
+    bar.querySelector('[data-s=trivia]').addEventListener('click', () => { setScene('trivia'); api.send({ action: 'scene', scene: curGame === 2 ? 'trivia2' : 'trivia' }, key).catch(() => {}); });
     if (fs) bar.querySelector('[data-s=fs]').addEventListener('click', fullscreen);
     sceneEl.appendChild(bar);
   }
@@ -1102,9 +1110,10 @@ function mountHost(root, opts = {}) {
   }
 
   function render() {
+    curGame = v.game === 2 ? 2 : 1;
     setScene(v.scene);
     const tz = teasing();
-    const s = [v.phase, v.q, v.round, !!v.reveal, tz, v.phase === 'reveal' ? v.custom || '' : ''].join('|');
+    const s = [v.phase, v.q, v.round, !!v.reveal, tz, v.phase === 'reveal' ? v.custom || '' : '', v.game].join('|');
     const changed = s !== sig;
     sig = s;
     // On a reveal the standings wait until the right answer has lit up, so they don't give it away.
@@ -1128,7 +1137,8 @@ function mountHost(root, opts = {}) {
     if (changed) {
       clearStage(); seen = new Set();
       main.innerHTML = `<div class="lobby"><div class="qr-card pop">${tpl('qr-svg')}<div class="scan">Scan to play</div><div class="url">${JOIN_URL}</div></div>
-        <div><h1>Trivia <em>time!</em></h1><p class="sub">${v.total} questions about Christmas, Thanksgiving and your neighbors. Point your phone camera at the code to join.</p>
+        <div>${v.game === 2 ? `<h1>Trivia <em>round two!</em></h1><p class="sub">A fresh set of holiday questions, drawn at random. Already playing? Your phone joins by itself. New here? Point your phone camera at the code.</p>`
+          : `<h1>Trivia <em>time!</em></h1><p class="sub">${v.total} questions about Christmas, Thanksgiving and your neighbors. Point your phone camera at the code to join.</p>`}
         <div class="who"></div><div class="names"></div></div></div>`;
       buttons([['start', 'Start the game']]);
     }
@@ -1250,7 +1260,7 @@ function mountHost(root, opts = {}) {
   function renderBoard() {
     const lb = v.leaderboard.slice(0, 5);
     main.innerHTML = `<div class="board"><h2>Leaderboard</h2>${lb.length ? lb.map((p, i) => `<div class="row-s ${i === 0 && p.pts > 0 ? 'first' : ''}" style="animation-delay:${i * .09}s"><span class="rk">${i + 1}</span><span>${esc(p.name)}</span><span class="pt">${p.pts}</span></div>`).join('') : '<p style="text-align:center;color:var(--muted)">No players yet.</p>'}</div>`;
-    buttons([['next', v.q + 1 >= v.total ? 'Final results' : 'Next question']]);
+    buttons([['next', (v.n || v.q + 1) >= v.total ? 'Final results' : 'Next question']]);
   }
 
   // Still level after the last question: show who is left and wait for the host to roll.
@@ -1327,9 +1337,9 @@ function mountHost(root, opts = {}) {
     if (local) return;
     if (!key && opts.key === undefined) return gate();
     try {
-      const wantPack = !pack || !pack.at || Date.now() - pack.at > 600000;
+      const wantPack = !pack || !pack.at || Date.now() - pack.at > 600000 || (v && v.game && pack.game !== v.game);
       v = await api.host(key, { pack: wantPack });
-      if (v.pack) { pack = { ...v.pack, at: Date.now() }; ls.set(PACK_STORE, JSON.stringify(pack)); }
+      if (v.pack) { pack = { ...v.pack, at: Date.now(), game: v.game }; ls.set(PACK_STORE, JSON.stringify(pack)); }
       fails = 0; netEl.hidden = true;
       render();
     } catch (e) {
@@ -1393,10 +1403,11 @@ function mountRemote(root, opts = {}) {
     }
     return null;
   }
-  async function act(action) {
+  let pickN = 0; // Trivia 2: how many questions the host chose for this game
+  async function act(action, extra) {
     if (busy) return; busy = true;
     main.querySelectorAll('[data-a]').forEach((b) => (b.disabled = true));
-    await send({ action });
+    await send({ action, ...(extra || {}) });
     busy = false; sig = ''; await tick();
   }
 
@@ -1409,7 +1420,8 @@ function mountRemote(root, opts = {}) {
   function render() {
     const tz = teasing();
     const sc = v.scene === 'fire' || v.scene === 'awards' ? v.scene : 'trivia';
-    const s = [v.phase, v.q, v.round, !!v.reveal, tz, sc].join('|');
+    const s = [v.phase, v.q, v.round, !!v.reveal, tz, sc, v.game].join('|');
+    const scOn = sc === 'trivia' ? (v.game === 2 ? 'trivia2' : 'trivia') : sc;
     const q = v.question;
     const statusLine = () => v.phase === 'lobby' ? `${v.players.length} ${v.players.length === 1 ? 'player has' : 'players have'} joined`
       : v.phase === 'question' ? (tz ? 'The question shows in a few seconds…' : `${v.answered || 0} of ${v.players.length} answered`)
@@ -1432,15 +1444,27 @@ function mountRemote(root, opts = {}) {
     const btns = v.phase === 'lobby' ? [['start', 'Start the game']]
       : v.phase === 'question' ? [['reveal', tz ? 'Wait for the question…' : 'Reveal answer']]
       : v.phase === 'reveal' ? (v.reveal ? [['next', last ? 'Final results' : 'Next question'], ['scores', 'Show scores', 'ghost']] : [])
-      : v.phase === 'scores' ? [['next', v.q + 1 >= v.total ? 'Final results' : 'Next question']]
+      : v.phase === 'scores' ? [['next', (v.n || v.q + 1) >= v.total ? 'Final results' : 'Next question']]
       : v.phase === 'tiebreak' ? [['tiebreak', v.mode === 'tie' ? 'Tiebreaker?' : 'Bonus question?']]
       : v.phase === 'draw' ? [['draw', 'Pick the winner']] : [];
     const dog = q && q.shout && (v.phase === 'question' || v.phase === 'reveal');
     // During the dog question the pop-up comes first and the big button sits right under it.
     const card = `<div class="rm-card pop"><span class="k">${k}</span><h2>${title}</h2><p class="line">${esc(statusLine())}</p></div>`;
     const btnsHtml = `<div class="rm-btns">${btns.map(([a, t, c]) => `<button class="btn ${c || ''}" data-a="${a}" ${a === 'reveal' && tz ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
-    const where = v.phase === 'lobby' ? 'Trivia is waiting to start.' : v.phase === 'final' ? 'Trivia is finished.' : v.phase === 'question' || v.phase === 'reveal' ? `Trivia is holding at ${q.tiebreak ? 'the ' + tbName(q).toLowerCase() : 'question ' + q.n + ' of ' + q.total}.` : 'Trivia is holding its place.';
-    const scenesHtml = `<p class="scenes-k">On the big screen</p><div class="scenes">${['fire', 'trivia', 'awards'].map((x) => `<button type="button" data-scene="${x}" class="${x === sc ? 'on' : ''}">${SCENE_ICON[x]}${SCENE_NAME[x]}</button>`).join('')}</div>`;
+    // Trivia 2: choose how many questions before starting, and keep going with the leftovers at the end.
+    let pickHtml = '';
+    if (v.pick && v.phase === 'lobby') {
+      const pool = v.pick.pool; if (!pickN || pickN > pool) pickN = v.pick.def;
+      const opts = [15, 30].filter((n) => n < pool).concat(pool);
+      pickHtml = `<div class="rm-pick"><p class="scenes-k">How many questions?</p><div class="pick-row">${opts.map((n) => `<button type="button" data-pick="${n}" class="${n === pickN ? 'on' : ''}">${n}</button>`).join('')}</div><p class="pick-note">Drawn at random from your ${pool}. You can keep going with the rest at the end.</p></div>`;
+    }
+    if (v.pick && v.phase === 'final' && v.pick.left > 0) {
+      const left = v.pick.left, done = v.pick.pool - left, opts = [15, 30].filter((n) => n > done && n < v.pick.pool).map((n) => n - done).concat(left);
+      pickHtml = `<div class="rm-pick"><p class="scenes-k">Keep going? ${left} ${left === 1 ? 'question' : 'questions'} left</p><div class="pick-row">${opts.map((n) => `<button type="button" data-more="${n}">${n === left ? (opts.length > 1 ? 'All ' + n + ' left' : 'Play the last ' + n) : n + ' more'}</button>`).join('')}</div><p class="pick-note">Scores carry on from where they are.</p></div>`;
+    }
+    const tn = v.game === 2 ? 'Trivia 2' : 'Trivia';
+    const where = v.phase === 'lobby' ? `${tn} is waiting to start.` : v.phase === 'final' ? `${tn} is finished.` : v.phase === 'question' || v.phase === 'reveal' ? `${tn} is holding at ${q.tiebreak ? 'the ' + tbName(q).toLowerCase() : 'question ' + q.n + ' of ' + q.total}.` : `${tn} is holding its place.`;
+    const scenesHtml = `<p class="scenes-k">On the big screen</p><div class="scenes">${['fire', 'trivia', 'trivia2', 'awards'].map((x) => `<button type="button" data-scene="${x}" class="${x === scOn ? 'on' : ''}">${SCENE_ICON[x]}${SCENE_NAME[x]}</button>`).join('')}</div>`;
     const wire = () => main.querySelectorAll('[data-scene]').forEach((b) => b.addEventListener('click', async () => {
       if (busy || b.classList.contains('on')) return; busy = true;
       main.querySelectorAll('[data-scene]').forEach((x) => x.classList.toggle('on', x === b));
@@ -1448,7 +1472,7 @@ function mountRemote(root, opts = {}) {
       busy = false; sig = ''; await tick();
     }));
     if (sc !== 'trivia') {
-      show(`${scenesHtml}<div class="rm-card pop"><span class="k">${SCENE_NAME[sc]}</span><h2>${sc === 'fire' ? 'The fireplace is on the big screen' : 'The awards are on the big screen'}</h2><p class="line">${esc(where)} Tap Trivia to bring it back.</p></div>
+      show(`${scenesHtml}<div class="rm-card pop"><span class="k">${SCENE_NAME[sc]}</span><h2>${sc === 'fire' ? 'The fireplace is on the big screen' : 'The awards are on the big screen'}</h2><p class="line">${esc(where)} Tap ${tn} to bring it back.</p></div>
         ${sc === 'awards' ? '<div class="rm-btns"><a class="btn" href="/vote?remote" data-vote hidden>Open the awards controls</a></div><p class="aw-note" style="text-align:center;color:var(--muted)"></p>' : ''}`);
       wire();
       const va = main.querySelector('[data-vote]');
@@ -1463,12 +1487,14 @@ function mountRemote(root, opts = {}) {
         <div class="field"><label for="shout">What they said</label><input id="shout" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(v.custom || '')}"></div>
         <button class="btn" type="submit">Use this answer</button><p class="or">OR</p><button class="btn kite" type="button" data-kite>It's ${esc(realAnswer())}!</button>
         <p class="now" role="status">${nowLine()}</p><p class="err" role="alert"></p></form>` : ''}
-      ${dog ? '' : card}${btnsHtml}${dog ? card : ''}
+      ${dog ? '' : card}${v.phase === 'lobby' ? pickHtml : ''}${btnsHtml}${dog ? card : ''}${v.phase === 'final' ? pickHtml : ''}
       ${v.phase === 'final' ? '<div class="rm-btns"><button class="btn ghost" data-reset>Reset game</button></div><p class="rs-note" style="text-align:center" hidden>This clears the players and scores so everyone scans again. Tap once more to reset.</p>' : ''}`);
     wire();
     const rs = main.querySelector('[data-reset]');
     if (rs) rs.addEventListener('click', () => { const n = main.querySelector('.rs-note'); if (n.hidden) { n.hidden = false; rs.textContent = 'Yes, reset the game'; rs.classList.remove('ghost'); } else act('reset'); });
-    main.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => act(b.dataset.a)));
+    main.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => act(b.dataset.a, b.dataset.a === 'start' && v.pick ? { count: pickN } : null)));
+    main.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { pickN = +b.dataset.pick; main.querySelectorAll('[data-pick]').forEach((x) => x.classList.toggle('on', x === b)); }));
+    main.querySelectorAll('[data-more]').forEach((b) => b.addEventListener('click', () => act('more', { count: +b.dataset.more })));
     const f = main.querySelector('.dog');
     if (f) {
       const setCustom = async (text) => {
