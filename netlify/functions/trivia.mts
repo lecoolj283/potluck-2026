@@ -24,7 +24,7 @@ const kvFor = (prefix: string) => ({
 const mainKv = kvFor("main/")
 const games = {
   main: createGame(mainKv, QUESTIONS, { game: 1 }),
-  main2: createGame(kvFor("main/t2/"), QUESTIONS2, { shared: mainKv, game: 2 }),
+  main2: createGame(kvFor("main/t2/"), QUESTIONS2, { shared: mainKv, game: 2, pick: true }),
   check: createGame(kvFor("check/"), QUESTIONS, { settleMs: 250 }),
 }
 
@@ -57,7 +57,7 @@ export default async (req: Request) => {
       case "answer": out = await game.answer(body.id, body.q, body.choice, body.have, body.text); break
       default:
         if (!isHost(req)) return json({ error: "Wrong passcode" }, 401)
-        out = await game.host(body.action, body.action === "custom" ? body.text : body.action === "scene" ? body.scene : body.id)
+        out = await game.host(body.action, body.action === "custom" ? body.text : body.action === "scene" ? body.scene : body.action === "start" || body.action === "more" ? body.count : body.id)
     }
     return json(out, out.error ? 400 : 200)
   } catch (e) {

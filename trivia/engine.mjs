@@ -37,6 +37,14 @@ export function createGame(kv, QUESTIONS, opts = {}) {
   // Two games (Trivia and Trivia 2) share one "scene" record, kept in the first game's storage.
   const shared = opts.shared || kv
   const GAME = opts.game || 1
+  // opts.pick (Trivia 2): the host chooses how many questions to play and they are drawn at random.
+  // The state then carries order (every question, shuffled), pos (where we are in it) and limit (how many
+  // this game plays). "more" at the end raises the limit and carries on with the same scores.
+  const PICK = !!opts.pick
+  const DEFAULT_COUNT = Math.min(opts.defaultCount || 15, QUESTIONS.length)
+  const howMany = (n, max) => Math.max(1, Math.min(max, Math.floor(Number(n)) || Math.min(DEFAULT_COUNT, max)))
+  const shuffled = () => { const a = QUESTIONS.map((_, i) => i); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+  const totalOf = (st) => (PICK ? (st && st.limit) || DEFAULT_COUNT : MAIN)
   const MAIN = QUESTIONS.filter((q) => !q.tiebreak).length // "Question 3 of 15" never counts the tiebreaker
   const teaseMs = (q) => (q && q.tease ? opts.teaseMs ?? q.teaseMs ?? 5000 : 0)
   const fresh = (round = 1) => ({ phase: "lobby", q: 0, openedAt: 0, round })
@@ -63,7 +71,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
   function publicQuestion(i, st) {
     const q = eff(i, st)
     if (!q) return null
-    const out = { n: i + 1, total: MAIN, text: q.text, choices: q.choices || [], type: q.type || "choice",
+    const out = { n: PICK && st && st.order ? st.pos + 1 : i + 1, total: totalOf(st), text: q.text, choices: q.choices || [], type: q.type || "choice",
       prompt: q.prompt || "", points: pointsFor(i, st) }
     if (q.tiebreak) { out.tiebreak = true; out.mode = (st && st.mode) || "bonus" }
     if (q.tease) { out.tease = q.tease; out.teaseMs = teaseMs(q) }
@@ -131,9 +139,12 @@ export function createGame(kv, QUESTIONS, opts = {}) {
 
   // Scores are always recomputed from the stored results, never added to in place.
   async function rebuildScores(st, upTo) {
-    const all = await Promise.all(QUESTIONS.slice(0, upTo + 1).map((_, q) => kv.get(P(st) + "res/" + q)))
+    // The questions played so far: in order for the first game, the drawn ones for Trivia 2.
+    const played = PICK && st.order ? st.order.slice(0, st.pos + 1) : QUESTIONS.slice(0, upTo + 1).map((_, q) => q)
+    const all = await Promise.all(played.map((q) => kv.get(P(st) + "res/" + q)))
     const scores = {}
-    all.forEach((r, q) => {
+    all.forEach((r, k) => {
+      const q = played[k]
       if (!r) return
       const tie = QUESTIONS[q].tiebreak && st.mode === "tie"
       const pts = pointsFor(q, st)
@@ -170,7 +181,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
 
     async playerView(id) {
       const st = await getState()
-      const out = { phase: st.phase, round: st.round, total: MAIN, joined: false, game: GAME }
+      const out = { phase: st.phase, round: st.round, total: totalOf(st), joined: false, game: GAME }
       if (!ID_RE.test(id || "")) return out
       const inQ = st.phase === "question" || st.phase === "reveal"
       const shoutReveal = st.phase === "reveal" && QUESTIONS[st.q] && QUESTIONS[st.q].shout
@@ -220,8 +231,10 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         st.phase === "reveal" ? kv.get(P(st) + "res/" + st.q) : null,
         inQ && QUESTIONS[st.q].shout ? getCustom(st) : "",
       ])
-      const out = { phase: st.phase, q: st.q, round: st.round, total: MAIN,
+      const out = { phase: st.phase, q: st.q, round: st.round, total: totalOf(st),
         players: ps.map((p) => ({ id: p.id, name: p.name })) }
+      // Trivia 2: how many questions there are to draw from, where we are, and how many are left to keep going.
+      if (PICK) { out.pick = { pool: QUESTIONS.length, def: DEFAULT_COUNT, left: QUESTIONS.length - (st.limit || 0) }; out.n = (st.pos || 0) + 1 }
       out.scene = ((await shared.get("scene")) || {}).scene || "trivia"
       out.game = GAME
       if (inQ) {
@@ -295,7 +308,21 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       // The answer clock starts when the real question shows, after any tease line.
       const open = (i) => kv.set("state", { ...st, phase: "question", q: i, openedAt: now() + teaseMs(QUESTIONS[i]) })
       switch (action) {
-        case "start": if (st.phase === "lobby") await open(0); break
+        case "start":
+          if (st.phase === "lobby" && PICK) {
+            const order = shuffled()
+            await kv.set("state", { ...st, phase: "question", order, pos: 0, limit: howMany(arg, order.length), q: order[0], openedAt: now() })
+          }
+          else if (st.phase === "lobby") await open(0)
+          break
+        // Trivia 2 only: after the final results, play some more of the questions that were not drawn yet.
+        case "more":
+          if (PICK && st.phase === "final" && st.order && st.limit < st.order.length) {
+            const { winner, drawn, finalists: _f, ...rest } = st
+            const pos = st.pos + 1
+            await kv.set("state", { ...rest, phase: "question", pos, q: st.order[pos], limit: st.limit + howMany(arg, st.order.length - st.limit), openedAt: now() })
+          }
+          break
         case "reveal":
           if (st.phase === "question" && now() < st.openedAt) return { error: "Wait for the question to show" } // still on the tease line
           if (st.phase === "question") {
@@ -308,7 +335,15 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         case "next":
           if (st.phase === "reveal" || st.phase === "scores") {
             await tally(st, st.q)
-            if (!nextQ && QUESTIONS[st.q].tiebreak && st.mode === "bonus") {
+            if (PICK && st.order) {
+              if (st.pos + 1 < st.limit) await kv.set("state", { ...st, phase: "question", pos: st.pos + 1, q: st.order[st.pos + 1], openedAt: now() })
+              else {
+                const f = finalists(st, await leaderboard(st)).map((p) => p.id)
+                if (f.length > 1) await kv.set("state", { ...st, phase: "draw", finalists: f })
+                else await kv.set("state", { ...st, phase: "final", winner: f[0] || null })
+              }
+            }
+            else if (!nextQ && QUESTIONS[st.q].tiebreak && st.mode === "bonus") {
               await kv.set("state", { ...st, phase: "final" }) // the winner was decided before the bonus round
             }
             else if (!nextQ) {

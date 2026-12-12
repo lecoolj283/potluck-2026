@@ -193,6 +193,7 @@ button{cursor:pointer;touch-action:manipulation}
 .scenes button svg{width:22px;height:22px}
 .scenes button.on{background:var(--gold);color:#1b2e16;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 .scenes-k{margin:0 0 -8px 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
+.rm-pick{margin:0 0 14px}.pick-row{display:flex;flex-wrap:wrap;gap:8px}.pick-row button{flex:1 1 0;min-width:58px;min-height:48px;padding:0 10px;border-radius:13px;border:1px solid var(--edge);background:rgba(0,0,0,.28);color:var(--cream);font:700 16px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}.pick-row button.on{background:var(--gold);border-color:var(--gold);color:#1b2e16}.pick-note{margin:8px 4px 0;font-size:13px;color:var(--muted)}
 /* ---------- big screen ---------- */
 .tv{position:relative;width:100%;height:100vh;height:100dvh;container-type:size;overflow:hidden;display:flex;flex-direction:column}
 .tv-in{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:2.2cqh calc(3.2cqw + env(safe-area-inset-right)) calc(2.6cqh + env(safe-area-inset-bottom)) calc(3.2cqw + env(safe-area-inset-left));gap:1.6cqh;min-height:0}
@@ -1136,7 +1137,7 @@ function mountHost(root, opts = {}) {
     if (changed) {
       clearStage(); seen = new Set();
       main.innerHTML = `<div class="lobby"><div class="qr-card pop">${tpl('qr-svg')}<div class="scan">Scan to play</div><div class="url">${JOIN_URL}</div></div>
-        <div>${v.game === 2 ? `<h1>Trivia <em>round two!</em></h1><p class="sub">${v.total} more holiday questions. Already playing? Your phone joins by itself. New here? Point your phone camera at the code.</p>`
+        <div>${v.game === 2 ? `<h1>Trivia <em>round two!</em></h1><p class="sub">A fresh set of holiday questions, drawn at random. Already playing? Your phone joins by itself. New here? Point your phone camera at the code.</p>`
           : `<h1>Trivia <em>time!</em></h1><p class="sub">${v.total} questions about Christmas, Thanksgiving and your neighbors. Point your phone camera at the code to join.</p>`}
         <div class="who"></div><div class="names"></div></div></div>`;
       buttons([['start', 'Start the game']]);
@@ -1259,7 +1260,7 @@ function mountHost(root, opts = {}) {
   function renderBoard() {
     const lb = v.leaderboard.slice(0, 5);
     main.innerHTML = `<div class="board"><h2>Leaderboard</h2>${lb.length ? lb.map((p, i) => `<div class="row-s ${i === 0 && p.pts > 0 ? 'first' : ''}" style="animation-delay:${i * .09}s"><span class="rk">${i + 1}</span><span>${esc(p.name)}</span><span class="pt">${p.pts}</span></div>`).join('') : '<p style="text-align:center;color:var(--muted)">No players yet.</p>'}</div>`;
-    buttons([['next', v.q + 1 >= v.total ? 'Final results' : 'Next question']]);
+    buttons([['next', (v.n || v.q + 1) >= v.total ? 'Final results' : 'Next question']]);
   }
 
   // Still level after the last question: show who is left and wait for the host to roll.
@@ -1402,10 +1403,11 @@ function mountRemote(root, opts = {}) {
     }
     return null;
   }
-  async function act(action) {
+  let pickN = 0; // Trivia 2: how many questions the host chose for this game
+  async function act(action, extra) {
     if (busy) return; busy = true;
     main.querySelectorAll('[data-a]').forEach((b) => (b.disabled = true));
-    await send({ action });
+    await send({ action, ...(extra || {}) });
     busy = false; sig = ''; await tick();
   }
 
@@ -1442,13 +1444,24 @@ function mountRemote(root, opts = {}) {
     const btns = v.phase === 'lobby' ? [['start', 'Start the game']]
       : v.phase === 'question' ? [['reveal', tz ? 'Wait for the question…' : 'Reveal answer']]
       : v.phase === 'reveal' ? (v.reveal ? [['next', last ? 'Final results' : 'Next question'], ['scores', 'Show scores', 'ghost']] : [])
-      : v.phase === 'scores' ? [['next', v.q + 1 >= v.total ? 'Final results' : 'Next question']]
+      : v.phase === 'scores' ? [['next', (v.n || v.q + 1) >= v.total ? 'Final results' : 'Next question']]
       : v.phase === 'tiebreak' ? [['tiebreak', v.mode === 'tie' ? 'Tiebreaker?' : 'Bonus question?']]
       : v.phase === 'draw' ? [['draw', 'Pick the winner']] : [];
     const dog = q && q.shout && (v.phase === 'question' || v.phase === 'reveal');
     // During the dog question the pop-up comes first and the big button sits right under it.
     const card = `<div class="rm-card pop"><span class="k">${k}</span><h2>${title}</h2><p class="line">${esc(statusLine())}</p></div>`;
     const btnsHtml = `<div class="rm-btns">${btns.map(([a, t, c]) => `<button class="btn ${c || ''}" data-a="${a}" ${a === 'reveal' && tz ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+    // Trivia 2: choose how many questions before starting, and keep going with the leftovers at the end.
+    let pickHtml = '';
+    if (v.pick && v.phase === 'lobby') {
+      const pool = v.pick.pool; if (!pickN || pickN > pool) pickN = v.pick.def;
+      const opts = [10, 15, 20, 25, 30].filter((n) => n < pool).concat(pool);
+      pickHtml = `<div class="rm-pick"><p class="scenes-k">How many questions?</p><div class="pick-row">${opts.map((n) => `<button type="button" data-pick="${n}" class="${n === pickN ? 'on' : ''}">${n === pool ? 'All ' + n : n}</button>`).join('')}</div><p class="pick-note">Drawn at random from your ${pool}. You can keep going with the rest at the end.</p></div>`;
+    }
+    if (v.pick && v.phase === 'final' && v.pick.left > 0) {
+      const left = v.pick.left, opts = [5, 10, 15].filter((n) => n < left).concat(left);
+      pickHtml = `<div class="rm-pick"><p class="scenes-k">Keep going? ${left} ${left === 1 ? 'question' : 'questions'} left</p><div class="pick-row">${opts.map((n) => `<button type="button" data-more="${n}">${n === left ? (opts.length > 1 ? 'All ' + n : 'Play ' + n + ' more') : '+' + n}</button>`).join('')}</div><p class="pick-note">Scores carry on from where they are.</p></div>`;
+    }
     const tn = v.game === 2 ? 'Trivia 2' : 'Trivia';
     const where = v.phase === 'lobby' ? `${tn} is waiting to start.` : v.phase === 'final' ? `${tn} is finished.` : v.phase === 'question' || v.phase === 'reveal' ? `${tn} is holding at ${q.tiebreak ? 'the ' + tbName(q).toLowerCase() : 'question ' + q.n + ' of ' + q.total}.` : `${tn} is holding its place.`;
     const scenesHtml = `<p class="scenes-k">On the big screen</p><div class="scenes">${['fire', 'trivia', 'trivia2', 'awards'].map((x) => `<button type="button" data-scene="${x}" class="${x === scOn ? 'on' : ''}">${SCENE_ICON[x]}${SCENE_NAME[x]}</button>`).join('')}</div>`;
@@ -1474,12 +1487,14 @@ function mountRemote(root, opts = {}) {
         <div class="field"><label for="shout">What they said</label><input id="shout" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(v.custom || '')}"></div>
         <button class="btn" type="submit">Use this answer</button><p class="or">OR</p><button class="btn kite" type="button" data-kite>It's ${esc(realAnswer())}!</button>
         <p class="now" role="status">${nowLine()}</p><p class="err" role="alert"></p></form>` : ''}
-      ${dog ? '' : card}${btnsHtml}${dog ? card : ''}
+      ${dog ? '' : card}${v.phase === 'lobby' ? pickHtml : ''}${btnsHtml}${dog ? card : ''}${v.phase === 'final' ? pickHtml : ''}
       ${v.phase === 'final' ? '<div class="rm-btns"><button class="btn ghost" data-reset>Reset game</button></div><p class="rs-note" style="text-align:center" hidden>This clears the players and scores so everyone scans again. Tap once more to reset.</p>' : ''}`);
     wire();
     const rs = main.querySelector('[data-reset]');
     if (rs) rs.addEventListener('click', () => { const n = main.querySelector('.rs-note'); if (n.hidden) { n.hidden = false; rs.textContent = 'Yes, reset the game'; rs.classList.remove('ghost'); } else act('reset'); });
-    main.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => act(b.dataset.a)));
+    main.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => act(b.dataset.a, b.dataset.a === 'start' && v.pick ? { count: pickN } : null)));
+    main.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => { pickN = +b.dataset.pick; main.querySelectorAll('[data-pick]').forEach((x) => x.classList.toggle('on', x === b)); }));
+    main.querySelectorAll('[data-more]').forEach((b) => b.addEventListener('click', () => act('more', { count: +b.dataset.more })));
     const f = main.querySelector('.dog');
     if (f) {
       const setCustom = async (text) => {
