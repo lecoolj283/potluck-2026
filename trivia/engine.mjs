@@ -42,7 +42,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
   function publicQuestion(i, st) {
     const q = QUESTIONS[i]
     if (!q) return null
-    const out = { n: i + 1, total: MAIN, text: q.text, choices: q.choices, type: q.type || "choice",
+    const out = { n: i + 1, total: MAIN, text: q.text, choices: q.choices || [], type: q.type || "choice",
       prompt: q.prompt || "", points: pointsFor(i, st) }
     if (q.tiebreak) { out.tiebreak = true; out.mode = (st && st.mode) || "bonus" }
     if (q.tease) { out.tease = q.tease; out.teaseMs = teaseMs(q) }
@@ -89,7 +89,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       const keys = await kv.list(P(st) + "a/" + i + "/")
       const answers = (await Promise.all(keys.map(async (k) => ({ ...(await kv.get(k)), id: k.slice(k.lastIndexOf("/") + 1) }))))
         .filter((a) => Number.isInteger(a.choice) && live.has(a.id))
-      const counts = q.choices.map(() => 0)
+      const counts = (q.choices || [0]).map(() => 0)
       for (const a of answers) if (a.choice >= 0 && a.choice < counts.length) counts[a.choice]++
       let correct = q.answer
       let haveCount = null
@@ -97,8 +97,11 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         haveCount = answers.filter((a) => a.have === true).length
         correct = q.ranges.findIndex(([lo, hi]) => haveCount >= lo && haveCount <= hi)
       }
+      // type "text": everyone types an answer, and every answer sent in counts as right.
+      if (q.type === "text") correct = 0
       const right = answers.filter((a) => a.choice === correct).map((a) => ({ id: a.id, ms: a.ms || 0 }))
       res = { q: i, counts, correct, haveCount, answered: answers.length, right }
+      if (q.type === "text") { res.texts = answers.map((a) => a.text || "").filter(Boolean).slice(0, 60); res.answer = q.answerText || "" }
       if (!(await kv.setNew(key, res))) res = (await kv.get(key)) || res
     }
     await rebuildScores(st, i)
@@ -165,9 +168,10 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         out.q = st.q
         out.question = publicQuestion(st.q, st)
         if (teaseLeft(st)) out.teaseLeft = teaseLeft(st)
-        out.mine = mine ? { choice: mine.choice, have: mine.have } : null
+        out.mine = mine ? { choice: mine.choice, have: mine.have, text: mine.text } : null
         if (res) out.reveal = { correct: res.correct, right: res.right.some((r) => r.id === id),
           points: pointsFor(st.q, st), haveCount: res.haveCount }
+        if (res && res.answer) out.reveal.answer = res.answer
         if (res && custom) out.reveal.custom = custom
       }
       if (st.phase === "tiebreak") out.mode = st.mode || "bonus"
@@ -199,7 +203,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         if (QUESTIONS[st.q].shout) out.custom = custom
       }
       if (res) out.reveal = { counts: res.counts, correct: res.correct, haveCount: res.haveCount,
-        answered: res.answered, rightCount: res.right.length, note: QUESTIONS[st.q].note || "" }
+        answered: res.answered, rightCount: res.right.length, note: QUESTIONS[st.q].note || "", texts: res.texts, answer: res.answer }
       const lb = st.phase === "lobby" ? [] : await leaderboard(st, ps)
       if (st.phase === "scores" || st.phase === "final") out.leaderboard = lb.slice(0, 10)
       // The running standings for the side of the big screen: the top 12 (the last two fade out) and how many play.
@@ -217,7 +221,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
 
     // Every question with its answer, for the big screen's "run without phones" backup. Host only.
     pack() {
-      return { questions: QUESTIONS.map((q, i) => ({ ...publicQuestion(i), answer: q.type === "poll" ? -1 : q.answer, note: q.note || "" })) }
+      return { questions: QUESTIONS.map((q, i) => ({ ...publicQuestion(i), answer: q.type === "poll" ? -1 : q.type === "text" ? 0 : q.answer, answerText: q.answerText || "", note: q.note || "" })) }
     },
 
     async join(id, name) {
@@ -232,13 +236,19 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       return { ok: true }
     },
 
-    async answer(id, qi, choice, have) {
+    async answer(id, qi, choice, have, text) {
       const st = await getState()
       if (st.phase !== "question" || st.q !== qi) return { error: "This question is closed" }
       if (!ID_RE.test(id || "")) return { error: "Join the game first" }
       const me = await kv.get(P(st) + "p/" + id)
       if (!me || me.removed) return { error: "Join the game first" }
       const q = QUESTIONS[qi]
+      if (q.type === "text") {
+        text = clean(text, 30)
+        if (!text) return { error: "Type an answer first" }
+        const ok = await kv.setNew(P(st) + "a/" + qi + "/" + id, { choice: 0, text, ms: Math.max(0, now() - st.openedAt) })
+        return ok ? { ok: true } : { ok: true, locked: true }
+      }
       if (!Number.isInteger(choice) || choice < 0 || choice >= q.choices.length) return { error: "Pick an answer" }
       if (q.type === "poll" && typeof have !== "boolean") return { error: "Answer the first part too" }
       const rec = { choice, ms: Math.max(0, now() - st.openedAt) }

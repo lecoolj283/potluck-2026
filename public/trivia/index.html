@@ -188,6 +188,8 @@ button{cursor:pointer;touch-action:manipulation}
 .with-rail .kite-ov img{height:min(40cqh,20.5cqw)}
 .with-rail .kite-ov h2{font-size:4.4cqw}.with-rail .silly-card{max-width:60cqw}.with-rail .silly-card h2{font-size:4.6cqw}
 /* still tied after the last question: the names, then a rolling random pick */
+.typed{display:flex;flex-wrap:wrap;gap:1cqw;align-content:flex-start;max-height:34cqh;overflow:hidden}
+.typed span{padding:1.1cqh 1.5cqw;border-radius:999px;background:var(--card);border:1px solid var(--edge);font:600 2cqw/1.2 var(--sans)}
 .draw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2cqh;text-align:center;flex:1;min-height:0}
 .draw .lbl{font:italic 700 3cqw/1.1 var(--serif);color:var(--gold2)}
 .draw .why{font-size:1.6cqw;color:var(--muted);font-weight:600}
@@ -373,7 +375,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const logo = () => `<div class="logo">${tpl('logo-svg')}<span class="tw">Trivia</span></div>`;
 // The last question is a tiebreaker when first place is tied, and a bonus question when it isn't.
 const tbName = (q) => (q && q.mode === 'tie' ? 'Tiebreaker' : 'Bonus question');
-const tbWhy = (q) => (q && q.mode === 'tie' ? 'No points. Get it right to stay in it!' : `Worth ${q && q.points > 1 ? q.points + ' points' : '1 point'}.`);
+const tbWhy = (q) => (q && q.mode === 'tie' ? 'No points. Answer to stay in it!' : `Worth ${q && q.points > 1 ? q.points + ' points' : '1 point'}.`);
 // Photos that go with an answer reveal. They live next to this page (the preview carries its own copies).
 const photoUrl = (f) => (window.TRIVIA_PHOTOS && window.TRIVIA_PHOTOS[f]) || '/trivia/' + encodeURIComponent(f);
 const fanned = [['-7deg', '10px'], ['1.5deg', '-6px'], ['8deg', '12px']];
@@ -383,6 +385,7 @@ const WALL = [[9, 22, -14, '34cqh'], [30, 14, 10, '30cqh'], [52, 10, -6, '27cqh'
   [7, 72, 9, '35cqh'], [26, 86, -11, '30cqh'], [50, 92, 5, '26cqh'], [72, 85, -7, '31cqh'], [93, 74, 12, '33cqh'], [40, 50, -4, '24cqh'], [62, 52, 8, '24cqh']];
 const wallFigs = (q) => WALL.map(([x, t, r, h], i) => { const f = q.photos[i % q.photos.length];
   return `<figure style="--x:${x}%;--t:${t}%;--r:${r}deg;--h:${h};--d:${(i * 0.07).toFixed(2)}s"><img src="${esc(photoUrl(f))}" alt=""></figure>`; }).join('');
+const realOf = (q, r) => (r && r.answer) || (r && r.correct >= 0 && q.choices[r.correct]) || '';
 const preloaded = new Set();
 function preloadPhotos(q) { (q && q.photos || []).forEach((f) => { if (preloaded.has(f)) return; preloaded.add(f); const im = new Image(); im.src = photoUrl(f); }); }
 const ICON = {
@@ -540,7 +543,34 @@ function mountPlayer(root, opts = {}) {
     show(`<div class="qmeta"><span>${q.tiebreak ? tbName(q) : 'Get ready'}</span></div><h2 class="qtext pop">${esc(q.tease)}</h2>${q.tiebreak ? `<p class="sub2">${tbWhy(q)}</p>` : ''}<div class="wait-dots"><i></i><i></i><i></i></div>`);
   }
 
+  // A question people answer by typing (the dog's name). Any answer counts.
+  function renderTextQuestion() {
+    const q = v.question, mine = v.mine;
+    preloadPhotos(q);
+    const head = `<div class="qmeta"><span>${q.tiebreak ? tbName(q) : `Question ${q.n} of ${q.total}`}</span></div>${q.tease ? `<p class="kicker">${esc(q.tease)}</p>` : ''}<h2 class="qtext pop">${esc(q.text)}</h2>`;
+    if (mine) return show(`${head}<div class="locked pop">${ICON.check.replace('<svg', '<svg width="18" height="18"')} Answer submitted! Watch the big screen.</div><div class="res"><div class="ans">${esc(mine.text || '')}</div></div>`);
+    show(`${head}<form class="join" novalidate><div class="field"><label for="ptext">Your answer</label><input id="ptext" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="send"></div>
+      <button class="btn" type="submit">Submit</button><p class="err" role="alert"></p></form>`);
+    const f = main.querySelector('form');
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const text = f.querySelector('input').value.trim(), err = f.querySelector('.err'), b = f.querySelector('button');
+      if (!text) { err.textContent = 'Type an answer first.'; return; }
+      busy = true; b.disabled = true; b.textContent = 'Sending…'; err.textContent = '';
+      const qi = v.q; let done = false;
+      for (let tries = 0; tries < 4 && !done; tries++) {
+        try { const r = await api.send({ action: 'answer', id, q: qi, text }); if (r.error) err.textContent = r.error; done = true; }
+        catch (_) { if (tries < 3) await sleep(600 + tries * 500); }
+      }
+      if (!done) err.textContent = "Couldn't send that. Tap Submit again.";
+      b.disabled = false; b.textContent = 'Submit';
+      busy = false; if (done && !err.textContent) { sig = ''; tick(); }
+    });
+  }
+
   function renderQuestion() {
+    if (v.question.type === 'text') return renderTextQuestion();
     const q = v.question, mine = v.mine, poll = q.type === 'poll';
     const locked = !!mine;
     const optsHtml = q.choices.map((c, i) => `<button class="ch${locked && mine.choice === i ? ' on' : ''}${locked && mine.choice !== i ? ' dim' : ''}" data-i="${i}" ${locked ? 'disabled' : ''}><span class="lt">${L[i]}</span><span>${esc(c)}</span></button>`).join('');
@@ -589,9 +619,9 @@ function mountPlayer(root, opts = {}) {
     const ans = r.correct >= 0 ? `${L[r.correct]}. ${esc(q.choices[r.correct])}` : 'none of these';
     const poll = q.type === 'poll' ? `<p>${r.haveCount} ${r.haveCount === 1 ? 'person' : 'people'} here said "I have."</p>` : '';
     const gained = r.points ? `+${r.points} point${r.points > 1 ? 's' : ''}` : 'You got the tiebreaker!';
-    if (q.photos && q.photos.length && r.correct >= 0) {
+    if (q.photos && q.photos.length && realOf(q, r)) {
       // Photo answer: the result on top, then the photos and the answer.
-      const real = esc(q.choices[r.correct]);
+      const real = esc(realOf(q, r));
       const line = r.custom ? `<p class="kite-line">The answer was <em>${esc(r.custom)}</em>!</p><p class="real">The real answer: <b>${real}</b></p>`
         : `<p class="kite-line"><em>${real}</em> was the answer!</p>`;
       if (r.right) { show(`<div class="res pics win"><div class="icon">${ICON.check}</div><h2>Congratulations!</h2><p class="pts">${gained}</p><div class="fan">${photoFigs(q)}</div>${line}</div>`); burst(root); }
@@ -612,7 +642,11 @@ function mountPlayer(root, opts = {}) {
     clearTimeout(timer);
     if (inflight) return;
     inflight = true;
-    try { v = await api.player(id); fails = 0; netEl.hidden = true; if (!busy) render(); }
+    try {
+      v = await api.player(id); fails = 0; netEl.hidden = true;
+      const typing = document.activeElement && document.activeElement.id === 'ptext' && v.phase === 'question' && !v.mine;
+      if (!busy && !typing) render();
+    }
     catch (_) { if (++fails >= 2) netEl.hidden = false; }
     inflight = false;
     const active = v && (v.phase === 'question' || v.phase === 'reveal' || v.phase === 'tiebreak' || v.phase === 'draw');
@@ -766,7 +800,7 @@ function mountHost(root, opts = {}) {
       if (m === 'fs') { toggleMenu(false); fullscreen(); }
       if (m === 'local') { toggleMenu(false); startLocal(); }
       if (m === 'live') { toggleMenu(false); local = null; sig = ''; tick(); }
-      if (m === 'reset') ask('<b>Start over?</b><br>This clears the players and scores and goes back to the join screen. The potluck sign-ups are never touched.', 'Reset game', () => act('reset'));
+      if (m === 'reset') ask(RESET_ASK, 'Reset game', () => act('reset'));
     }));
   }
 
@@ -933,7 +967,8 @@ function mountHost(root, opts = {}) {
     main.innerHTML = `${q.points > 1 || poll || q.tiebreak ? `<div class="qhead pop">${q.tiebreak ? `<span class="dbl">${tbName(q)}</span><span class="why">${tbWhy(q)}</span>` : ''}${q.points > 1 && !q.tiebreak ? '<span class="dbl">Double points</span>' : ''}${poll ? '<span class="chip">Room poll</span>' : ''}</div>` : ''}
       ${q.tease ? `<p class="kicker">${esc(q.tease)}</p>` : ''}<h2 class="qtext pop ${q.text.length > 70 ? 'long' : ''}">${esc(q.text)}</h2>
       ${poll && !revealing ? `<p class="prompt">${local ? 'Hands up if you have. Count them, then see who guessed closest!' : 'On your phone: say whether you have, then guess how many of us have.'}</p>` : ''}
-      <div class="tv-ch ${five ? 'five' : ''} ${local ? 'nophone' : ''}">${q.choices.map((c, i) => `<div class="opt" data-o="${i}"><span class="fill"></span><span class="lt">${L[i]}</span><span class="tx">${esc(c)}</span><span class="ct">0</span></div>`).join('')}</div>
+      ${q.type === 'text' ? `<p class="prompt">${local ? 'Shout it out!' : 'Type your answer on your phone.'}</p><div class="typed"></div>` : ''}
+      <div class="tv-ch ${five ? 'five' : ''} ${local ? 'nophone' : ''}" ${q.type === 'text' ? 'hidden' : ''}>${q.choices.map((c, i) => `<div class="opt" data-o="${i}"><span class="fill"></span><span class="lt">${L[i]}</span><span class="tx">${esc(c)}</span><span class="ct">0</span></div>`).join('')}</div>
       <div class="after">${r && poll && r.haveCount != null ? `<div class="pollline">${r.haveCount} of you ${r.haveCount === 1 ? 'has' : 'have'} done it!</div>` : ''}${r && r.note ? `<div class="note"><b>Fun fact</b><span>${esc(r.note)}</span></div>` : ''}</div>`;
     if (!revealing) return buttons([['reveal', 'Reveal answer']]);
     const last = q.n >= q.total;
@@ -941,7 +976,9 @@ function mountHost(root, opts = {}) {
     buttons(local ? [['next', last ? 'Finish' : 'Next question']] : [['scores', 'Show scores', 'ghost'], ['next', last ? 'Final results' : 'Next question']]);
     const grid = main.querySelector('.tv-ch'), after = main.querySelector('.after');
     // Suspense: the tallies count up first, then the right answer lights up, then the fun fact.
-    const hasCounts = !local && r.counts;
+    const hasCounts = !local && r.counts && q.type !== 'text';
+    const typed = main.querySelector('.typed');
+    if (typed && r.texts) typed.innerHTML = r.texts.map((t, i) => `<span class="pop" style="animation-delay:${Math.min(i * .05, 1.5)}s">${esc(t)}</span>`).join('');
     if (!local) later(2350, setRail);
     later(60, () => {
       if (hasCounts) {
@@ -957,9 +994,9 @@ function mountHost(root, opts = {}) {
     later(hasCounts ? 2300 : 1000, () => after.classList.add('show'));
     // Photo answers: the photos drop in over the answers. Click to see the tally again.
     // If the host typed in what someone shouted, that is "the answer", on a wall of Kite photos, with the real one in the corner.
-    if (q.photos && q.photos.length && r.correct >= 0) later(q.shout ? 700 : hasCounts ? 2900 : 1500, () => {
+    if (q.photos && q.photos.length && realOf(q, r)) later(q.shout ? (r.texts && r.texts.length ? 2600 : 700) : hasCounts ? 2900 : 1500, () => {
       const ov = document.createElement('div');
-      const real = esc(q.choices[r.correct]), custom = !local && v.custom;
+      const real = esc(realOf(q, r)), custom = !local && v.custom;
       ov.className = 'kite-ov' + (custom ? ' silly' : '');
       ov.innerHTML = custom
         ? `<div class="wall">${wallFigs(q)}</div><div class="silly-card"><div class="lbl">Correct!</div><h2>The answer was <em>${esc(custom)}</em>!</h2><div class="hint">Click to see the answers</div></div><div class="real"><small>The real answer</small><b>${real}</b></div>`
@@ -986,10 +1023,20 @@ function mountHost(root, opts = {}) {
     main.querySelector('.tb-btn').addEventListener('click', () => act('draw'));
   }
 
+  // Once the winner is up: a button to clear everything and go back to the join screen.
+  const RESET_ASK = '<b>Reset the game?</b><br>This clears the players and scores and goes back to the join screen, so everyone scans again. The questions stay, and the potluck sign-ups are never touched.';
+  function resetButton() {
+    if (local) return;
+    buttons([]);
+    const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = 'Reset game';
+    b.addEventListener('click', () => ask(RESET_ASK, 'Reset game', () => act('reset')));
+    ctrl.insertBefore(b, ctrl.firstChild);
+  }
+
   function renderFinal() {
     const lb = v.leaderboard || [], w = lb[0];
     buttons([]);
-    if (!w || w.pts <= 0) { main.innerHTML = `<div class="champ"><div class="name">That's a wrap!</div><div class="sc">Thanks for playing.</div></div>`; return; }
+    if (!w || w.pts <= 0) { main.innerHTML = `<div class="champ"><div class="name">That's a wrap!</div><div class="sc">Thanks for playing.</div></div>`; resetButton(); return; }
     const tie = lb[1] && lb[1].pts === w.pts, d = v.draw && v.draw.names.length > 1 && v.draw.winner ? v.draw : null;
     const note = d ? `Picked at random from the ${d.names.length} players tied at ${w.pts} point${w.pts === 1 ? '' : 's'}.` : tie && w.tb != null ? 'Tied on points, and won the tiebreaker.' : '';
     const champ = () => {
@@ -999,6 +1046,7 @@ function mountHost(root, opts = {}) {
       later(d ? 900 : 1800, () => {
         main.querySelectorAll('.champ [style]').forEach((el) => { el.style.visibility = ''; el.classList.add('pop'); });
         burst(root, 110, 1.3);
+        resetButton();
       });
     };
     if (!d || reduce()) return champ();
@@ -1031,7 +1079,7 @@ function mountHost(root, opts = {}) {
     if (local.ask) return renderAsk();
     const q = pack.questions[local.i];
     if (teasing()) return renderTease(q, local.teaseEnd - Date.now());
-    renderQuestion(q, local.revealed ? { correct: q.answer, note: q.type === 'poll' ? 'Count the hands in the room. The closest guess wins!' : q.note } : null, local.revealed);
+    renderQuestion(q, local.revealed ? { correct: q.answer, answer: q.answerText, note: q.type === 'poll' ? 'Count the hands in the room. The closest guess wins!' : q.note } : null, local.revealed);
   }
 
   async function tick() {
@@ -1111,7 +1159,7 @@ function mountRemote(root, opts = {}) {
     busy = false; sig = ''; await tick();
   }
 
-  const realAnswer = () => { const pq = pack && pack.questions[v.q]; return pq && pq.answer >= 0 ? pq.choices[pq.answer] : 'the real answer'; };
+  const realAnswer = () => { const pq = pack && pack.questions[v.q]; return pq ? pq.answerText || (pq.answer >= 0 && pq.choices[pq.answer]) || 'the real answer' : 'the real answer'; };
   function nowLine() {
     return v.custom ? `The big screen will say the answer was <b>${esc(v.custom)}</b>, with the real answer (${esc(realAnswer())}) in the corner.`
       : `The big screen will say <b>${esc(realAnswer())}</b> was the answer.`;
@@ -1154,7 +1202,9 @@ function mountRemote(root, opts = {}) {
         <button class="btn" type="submit">Use this answer</button><p class="or">OR</p><button class="btn kite" type="button" data-kite>It's ${esc(realAnswer())}!</button>
         <p class="now" role="status">${nowLine()}</p><p class="err" role="alert"></p></form>` : ''}
       ${dog ? '' : card}${btnsHtml}${dog ? card : ''}
-      ${v.phase === 'final' ? '<p style="text-align:center">Reset the game from the big screen menu when you are done.</p>' : ''}`);
+      ${v.phase === 'final' ? '<div class="rm-btns"><button class="btn ghost" data-reset>Reset game</button></div><p class="rs-note" style="text-align:center" hidden>This clears the players and scores so everyone scans again. Tap once more to reset.</p>' : ''}`);
+    const rs = main.querySelector('[data-reset]');
+    if (rs) rs.addEventListener('click', () => { const n = main.querySelector('.rs-note'); if (n.hidden) { n.hidden = false; rs.textContent = 'Yes, reset the game'; rs.classList.remove('ghost'); } else act('reset'); });
     main.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => act(b.dataset.a)));
     const f = main.querySelector('.dog');
     if (f) {

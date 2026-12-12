@@ -49,7 +49,7 @@ export default async (req: Request) => {
     let out: any
     switch (body.action) {
       case "join": out = await game.join(body.id, body.name); break
-      case "answer": out = await game.answer(body.id, body.q, body.choice, body.have); break
+      case "answer": out = await game.answer(body.id, body.q, body.choice, body.have, body.text); break
       default:
         if (!isHost(req)) return json({ error: "Wrong passcode" }, 401)
         out = await game.host(body.action, body.action === "custom" ? body.text : body.id)

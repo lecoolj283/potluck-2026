@@ -4,6 +4,7 @@
 // tiebreak: true is the surprise ending. After the last regular question a button pops up: "Tiebreaker?" if
 // first place is tied (no points, fastest right answer wins the tie) or "Bonus question?" if not (scores as usual).
 // The "tease" line shows for teaseMs before the real question (text) and its choices appear.
+// type "text": phones type an answer instead of picking one, and every answer sent in counts as right.
 // photos: files in public/trivia/ shown over the big screen (and on phones) when the answer is revealed.
 // shout: the host remote (/trivia?remote) can type in a dog name someone shouts; the big screen reveals it as
 // "the answer" with the real answer in the corner. Phones are still scored on the real answer.
@@ -48,11 +49,10 @@ export const QUESTIONS = [
     prompt: "First, have you run a marathon?",
     choices: ["4 or fewer", "5 to 7", "8 to 10", "11 to 15", "16 or more"],
     ranges: [[0, 4], [5, 7], [8, 10], [11, 15], [16, 9999]] },
-  { text: "How old is my dog Kite?", points: 2,
+  { text: "How old is my dog?", points: 2,
     choices: ["Less than 1", "2", "6", "12", "23"], answer: 2,
     note: "Kite is 6!" },
   { tiebreak: true, tease: "Out of everyone here, who has the cutest dog?", teaseMs: 5000,
-    text: "And what's my dog's name?", // DRAFT: the wrong choices are placeholders
-    choices: ["Comet", "Kite", "Blitzen", "Rudolph"], answer: 1,
-    photos: ["kite-1.jpg", "kite-2.jpg", "kite-3.jpg"], shout: true },
+    text: "And what's my dog's name?", type: "text", answerText: "Kite", // everyone types a name; every answer counts
+    photos: ["kite-1.jpg", "kite-2.jpg", "kite-4.jpg", "kite-3.jpg"], shout: true },
 ]
