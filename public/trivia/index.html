@@ -155,6 +155,44 @@ button{cursor:pointer;touch-action:manipulation}
 .kite-line{font-size:28px}.pts{font-size:26px}.big-score{font-size:88px}
 .field input{min-height:62px;font-size:21px}.btn{min-height:62px;font-size:22px}
 }
+/* ---------- party scenes on the big screen: fireplace and awards ---------- */
+.scene{position:absolute;inset:0;z-index:6;overflow:hidden;background:#0d0907}
+.scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0d0907}
+.scene-bar{position:absolute;right:2cqw;bottom:2.4cqh;z-index:3;display:flex;gap:10px;opacity:0;transition:opacity .4s;pointer-events:none}
+.scene.awake .scene-bar{opacity:1;pointer-events:auto}
+.scene-bar .btn{min-height:44px;padding:8px 18px;font-size:15px}
+.fire{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 100%,#3a2114 0%,#1c120c 45%,#0d0907 100%)}
+.fire .lights{opacity:.8;z-index:4}
+.fire-logo{position:absolute;left:50%;top:7.5cqh;transform:translateX(-50%);z-index:4;opacity:.92}
+.fire-logo .logo{height:11cqh;font-size:4.4cqh}.fire-logo .tw{display:none}
+.firebox{position:absolute;left:50%;bottom:9cqh;width:min(74cqw,118cqh);height:63cqh;transform:translateX(-50%);border-radius:50% 50% 0 0/62% 62% 0 0;overflow:hidden;
+  background:
+    radial-gradient(60% 55% at 50% 92%,rgba(255,140,40,.30) 0%,rgba(190,70,20,.12) 45%,transparent 75%),
+    repeating-linear-gradient(0deg,transparent 0 4.6cqh,rgba(0,0,0,.55) 4.6cqh 5cqh),
+    repeating-linear-gradient(90deg,#2a1810 0 9cqh,#22130c 9cqh 9.4cqh,#2e1b12 9.4cqh 18cqh,#1d100a 18cqh 18.4cqh);
+  box-shadow:inset 0 0 12cqh 4cqh #000,0 0 0 1.6cqh #4a3a30,0 0 0 2cqh #241a14,0 0 0 4.4cqh #5a483c,0 0 0 4.8cqh #2a1f18,0 -1cqh 14cqh 4cqh rgba(255,120,30,.10)}
+.fire-glow{position:absolute;left:50%;bottom:0;width:130cqw;height:90cqh;transform:translateX(-50%);pointer-events:none;z-index:3;mix-blend-mode:screen;
+  background:radial-gradient(50% 55% at 50% 88%,rgba(255,150,50,.34) 0%,rgba(255,110,30,.14) 40%,transparent 72%)}
+.firebox canvas{position:absolute;left:50%;bottom:4cqh;width:112%;aspect-ratio:16/9;transform:translateX(-50%);z-index:1}
+.firebox .logs{position:absolute;left:50%;bottom:1.5cqh;width:58%;transform:translateX(-50%);z-index:2;overflow:visible}
+.hearth{position:absolute;left:0;right:0;bottom:0;height:9cqh;z-index:2;background:linear-gradient(#57463a,#3a2d25 30%,#241b16);box-shadow:0 -1px 0 #6d5a4c,inset 0 2cqh 5cqh rgba(255,130,40,.22)}
+@media (prefers-reduced-motion:no-preference){
+  .fire-glow{animation:flick 2.9s ease-in-out infinite}.hearth{animation:flick 3.7s ease-in-out infinite}
+  .logs .coal{animation:flick 1.9s ease-in-out infinite}
+}
+@keyframes flick{0%,100%{opacity:1}18%{opacity:.86}33%{opacity:.97}47%{opacity:.8}62%{opacity:.94}81%{opacity:.84}}
+.awards-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqh;text-align:center;
+  background:radial-gradient(70% 60% at 50% 30%,#4a1a14 0%,#2a0f0c 50%,#120706 100%)}
+.awards-card .lbl{font:italic 700 3cqw/1.2 var(--serif);color:var(--gold2)}
+.awards-card h2{margin:0;font:700 9cqw/1 var(--serif);color:var(--gold);text-shadow:0 0 6cqw rgba(221,161,71,.4)}
+.awards-card ul{list-style:none;margin:2cqh 0 0;padding:0;display:flex;gap:2cqw;flex-wrap:wrap;justify-content:center}
+.awards-card li{padding:1.4cqh 2cqw;border-radius:999px;border:.15cqw solid var(--edge);font:700 2.1cqw/1.2 var(--serif);color:var(--cream);background:rgba(0,0,0,.25)}
+/* host remote: what's on the big screen */
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--edge2)}
+.scenes button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:66px;padding:9px 4px;border-radius:13px;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
+.scenes button svg{width:22px;height:22px}
+.scenes button.on{background:var(--gold);color:#1b2e16;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.scenes-k{margin:0 0 -8px 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
 /* ---------- big screen ---------- */
 .tv{position:relative;width:100%;height:100vh;height:100dvh;container-type:size;overflow:hidden;display:flex;flex-direction:column}
 .tv-in{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:2.2cqh calc(3.2cqw + env(safe-area-inset-right)) calc(2.6cqh + env(safe-area-inset-bottom)) calc(3.2cqw + env(safe-area-inset-left));gap:1.6cqh;min-height:0}
@@ -745,6 +783,86 @@ async function runCheck(key, ui) {
   return slowest;
 }
 
+// ================= PARTY SCENES (big screen) =================
+// The big screen can show the fireplace, the trivia game or the awards. The host picks from the phone remote.
+const SCENE_ICON = {
+  fire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-1.8.8-3 1.8-4 .3 1.4 1 2.2 1.9 2.600C10.5 9 10.8 6 12 3z"/></svg>',
+  trivia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.300a2.6 2.6 0 1 1 3.6 2.400c-.7.4-1.1.9-1.1 1.8"/><path d="M12 17h.01"/></svg>',
+  awards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8.5 20h7"/></svg>',
+};
+const SCENE_NAME = { fire: 'Fireplace', trivia: 'Trivia', awards: 'Awards' };
+const LOGS_SVG = `<svg class="logs" viewBox="0 0 460 130" aria-hidden="true">
+  <defs><linearGradient id="bark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a24"/><stop offset=".5" stop-color="#3a2416"/><stop offset="1" stop-color="#1c110a"/></linearGradient>
+  <radialGradient id="coal" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a"/><stop offset=".45" stop-color="#ff7a1e" stop-opacity=".85"/><stop offset="1" stop-color="#b02a08" stop-opacity="0"/></radialGradient>
+  <radialGradient id="grain" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c58a54"/><stop offset=".7" stop-color="#8a5a34"/><stop offset="1" stop-color="#4a2e1a"/></radialGradient></defs>
+  <ellipse class="coal" cx="230" cy="112" rx="200" ry="22" fill="url(#coal)"/>
+  <g transform="rotate(-4 230 70)"><rect x="70" y="38" width="320" height="40" rx="20" fill="url(#bark)"/><ellipse cx="388" cy="58" rx="11" ry="19" fill="url(#grain)"/></g>
+  <g transform="rotate(9 170 92)"><rect x="20" y="72" width="290" height="42" rx="21" fill="url(#bark)"/><ellipse cx="24" cy="93" rx="11" ry="20" fill="url(#grain)"/><path d="M70 80h180" stroke="#ff8a2a" stroke-width="3" stroke-linecap="round" opacity=".55" class="coal"/></g>
+  <g transform="rotate(-8 300 92)"><rect x="160" y="74" width="285" height="42" rx="21" fill="url(#bark)"/><ellipse cx="442" cy="95" rx="11" ry="20" fill="url(#grain)"/><path d="M200 82h170" stroke="#ffae4a" stroke-width="3" stroke-linecap="round" opacity=".6" class="coal"/></g>
+  <ellipse class="coal" cx="230" cy="100" rx="120" ry="12" fill="url(#coal)" opacity=".8"/></svg>`;
+
+function fireScene(el) {
+  el.innerHTML = `<div class="fire"><div class="lights"></div><div class="fire-logo">${logo()}</div><div class="firebox"><canvas></canvas>${LOGS_SVG}</div><div class="hearth"></div><div class="fire-glow"></div></div>`;
+  lights(el.querySelector('.lights'), [{ y0: 3, y1: 5, sag: 5, n: 19, size: '.55cqw' }]);
+  const cv = el.querySelector('canvas'), cx = cv.getContext('2d');
+  const W = 400, H = 225; cv.width = W; cv.height = H;
+  const sprite = (stops) => { const r = 32, c = document.createElement('canvas'); c.width = c.height = r * 2; const g = c.getContext('2d'), gr = g.createRadialGradient(r, r, 0, r, r, r);
+    stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c; };
+  const S = [sprite([[0, 'rgba(255,246,205,1)'], [.35, 'rgba(255,196,78,.8)'], [1, 'rgba(255,120,20,0)']]),
+    sprite([[0, 'rgba(255,172,52,.9)'], [.5, 'rgba(242,92,20,.55)'], [1, 'rgba(200,40,10,0)']]),
+    sprite([[0, 'rgba(214,62,16,.6)'], [.6, 'rgba(120,22,6,.3)'], [1, 'rgba(60,10,0,0)']])];
+  const ps = [], embers = [], baseY = H * 0.86, tongues = [0.37, 0.5, 0.63];
+  let raf = 0, t = 0, last = 0, dead = false;
+  function spawn() {
+    for (let k = 0; k < 7; k++) {
+      const c = tongues[(Math.random() * 3) | 0] + Math.sin(t * 0.021 + k * 2.1) * 0.03, x = (c + (Math.random() - .5) * 0.15) * W;
+      const mid = 1 - Math.min(1, Math.abs(x / W - .5) / .3);
+      ps.push({ x, y: baseY - Math.random() * 8, vx: (Math.random() - .5) * .3, vy: -(0.75 + Math.random() * 1.15) * (0.55 + mid * 0.95), life: 0, max: 36 + Math.random() * 46 * (0.45 + mid), r: (11 + Math.random() * 11) * (0.7 + mid * 0.45) });
+    }
+    if (Math.random() < 0.12) embers.push({ x: (.36 + Math.random() * .28) * W, y: baseY - 14, vx: (Math.random() - .5) * .6, vy: -(0.9 + Math.random() * 1.3), life: 0, max: 80 + Math.random() * 80 });
+  }
+  function draw() {
+    t++; spawn();
+    cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1; cx.clearRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'lighter';
+    for (let i = ps.length - 1; i >= 0; i--) {
+      const p = ps[i]; p.life++;
+      if (p.life > p.max) { ps[i] = ps[ps.length - 1]; ps.pop(); continue; }
+      const k = p.life / p.max;
+      p.vx += (W / 2 - p.x) * 0.0007; // lean in toward the middle, so the flames come to a point
+      p.x += p.vx + Math.sin(p.y * 0.07 + t * 0.12) * 0.4; p.y += p.vy;
+      const r = p.r * (1 - k * 0.78);
+      cx.globalAlpha = Math.min(1, (1 - k) * 1.25) * (k < 0.08 ? k / 0.08 : 1) * 0.3;
+      cx.drawImage(k < 0.3 ? S[0] : k < 0.62 ? S[1] : S[2], p.x - r, p.y - r, r * 2, r * 2);
+    }
+    for (let i = embers.length - 1; i >= 0; i--) {
+      const e = embers[i]; e.life++;
+      if (e.life > e.max || e.y < 0) { embers[i] = embers[embers.length - 1]; embers.pop(); continue; }
+      e.x += e.vx + Math.sin(e.life * 0.13 + i) * 0.5; e.y += e.vy; e.vy *= 0.995;
+      cx.globalAlpha = (1 - e.life / e.max) * 0.95; cx.fillStyle = '#ffc266'; cx.fillRect(e.x, e.y, 1.6, 1.6);
+    }
+  }
+  function frame(now) {
+    if (dead) return;
+    raf = requestAnimationFrame(frame);
+    if (now - last < 31) return; // about 30 frames a second is plenty
+    last = now; draw();
+  }
+  if (reduce()) { for (let i = 0; i < 45; i++) draw(); } else { for (let i = 0; i < 40; i++) draw(); raf = requestAnimationFrame(frame); }
+  return () => { dead = true; cancelAnimationFrame(raf); };
+}
+
+// The awards scene shows the voting page's own big-screen view when it is on the site, else a title card.
+function awardsScene(el) {
+  el.innerHTML = `<div class="awards-card"><div class="lbl">The 2026 Potluck</div><h2>Awards</h2><ul><li>Best Appetizer</li><li>Best Entree</li><li>Best Dessert</li></ul></div>`;
+  let dead = false;
+  if (!window.TRIVIA_API) fetch('/vote', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((txt) => {
+    if (dead || !/vote/i.test(txt)) return;
+    el.innerHTML = '<iframe src="/vote?host" title="Potluck awards"></iframe>';
+  }).catch(() => {});
+  return () => { dead = true; };
+}
+
 // ================= BIG SCREEN =================
 function mountHost(root, opts = {}) {
   const every = opts.every || 1500;
@@ -753,7 +871,7 @@ function mountHost(root, opts = {}) {
     <header class="tv-top">${logo()}<div class="tv-meta"></div></header>
     <div class="tv-body"><aside class="rail" hidden><div class="rh"><span>Standings</span><small></small></div><div class="rl"></div></aside><main class="tv-main"></main></div>
     <footer class="tv-foot"><div class="prog"></div><div class="ctrl"></div></footer>
-  </div><div class="tv-net" hidden role="status"></div><div class="menu" hidden></div><div class="check" hidden></div><div class="burst"></div></div>`;
+  </div><div class="scene" hidden></div><div class="tv-net" hidden role="status"></div><div class="menu" hidden></div><div class="check" hidden></div><div class="burst"></div></div>`;
   const tv = root.querySelector('.tv'), main = tv.querySelector('.tv-main'), meta = tv.querySelector('.tv-meta'),
     prog = tv.querySelector('.prog'), ctrl = tv.querySelector('.ctrl'), menu = tv.querySelector('.menu'),
     netEl = tv.querySelector('.tv-net'), checkEl = tv.querySelector('.check');
@@ -764,6 +882,28 @@ function mountHost(root, opts = {}) {
   const body = tv.querySelector('.tv-body'), rail = tv.querySelector('.rail'), railRows = new Map();
   let railHold = 0, railRound = 0;
   let teaseKey = '', teaseEnd = 0;
+  // Which scene is up: the fireplace and the awards sit on top of the game, which keeps its place underneath.
+  const sceneEl = tv.querySelector('.scene');
+  let scene = 'trivia', sceneStop = null, sceneWake;
+  function setScene(sc) {
+    if (sc !== 'fire' && sc !== 'awards') sc = 'trivia';
+    if (sc === scene) return;
+    scene = sc;
+    if (sceneStop) { sceneStop(); sceneStop = null; }
+    sceneEl.hidden = sc === 'trivia'; sceneEl.innerHTML = '';
+    if (sc === 'trivia') return;
+    toggleMenu(false);
+    const inner = document.createElement('div'); inner.style.cssText = 'position:absolute;inset:0'; sceneEl.appendChild(inner);
+    sceneStop = sc === 'fire' ? fireScene(inner) : awardsScene(inner);
+    const fs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+    const bar = document.createElement('div'); bar.className = 'scene-bar';
+    bar.innerHTML = `<button class="btn ghost" data-s="trivia">Back to trivia</button>${fs ? '<button class="btn ghost" data-s="fs">Full screen</button>' : ''}`;
+    bar.querySelector('[data-s=trivia]').addEventListener('click', () => { setScene('trivia'); api.send({ action: 'scene', scene: 'trivia' }, key).catch(() => {}); });
+    if (fs) bar.querySelector('[data-s=fs]').addEventListener('click', fullscreen);
+    sceneEl.appendChild(bar);
+  }
+  // Moving the mouse over a scene brings up its two small buttons for a few seconds.
+  sceneEl.addEventListener('pointermove', () => { sceneEl.classList.add('awake'); clearTimeout(sceneWake); sceneWake = setTimeout(() => sceneEl.classList.remove('awake'), 3500); });
   let local = null; // "run without phones" backup: { i, revealed, ask, teaseEnd }
   let pack = null; try { pack = JSON.parse(ls.get(PACK_STORE) || 'null'); } catch (e) {}
   const later = (ms, fn) => { const t = setTimeout(fn, reduce() ? 0 : ms); stage.push(t); return t; };
@@ -825,6 +965,7 @@ function mountHost(root, opts = {}) {
       ${fs ? `<button class="item" data-m="fs">${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}<small>Or press F.</small></button>` : ''}
       ${local ? `<button class="item" data-m="live">Back to the live game<small>Reconnect to the phones.</small></button>`
         : pack ? `<button class="item" data-m="local">Run without phones<small>Backup if the Wi-Fi fails: questions and answers only.</small></button>` : ''}
+      ${local ? '' : `<button class="item" data-m="fire">Show the fireplace<small>A cozy fire for the TV. The game keeps its place.</small></button>`}
       ${local ? '' : `<button class="item" data-m="reset">Reset game<small>Clears players and scores. Back to the join screen.</small></button>`}`;
     menu.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
       const m = b.dataset.m;
@@ -832,6 +973,7 @@ function mountHost(root, opts = {}) {
       if (m === 'fs') { toggleMenu(false); fullscreen(); }
       if (m === 'local') { toggleMenu(false); startLocal(); }
       if (m === 'live') { toggleMenu(false); local = null; sig = ''; tick(); }
+      if (m === 'fire') { toggleMenu(false); act('scene', { scene: 'fire' }); }
       if (m === 'reset') ask(RESET_ASK, 'Reset game', () => act('reset'));
     }));
   }
@@ -916,6 +1058,7 @@ function mountHost(root, opts = {}) {
   }
 
   function render() {
+    setScene(v.scene);
     const tz = teasing();
     const s = [v.phase, v.q, v.round, !!v.reveal, tz, v.phase === 'reveal' ? v.custom || '' : ''].join('|');
     const changed = s !== sig;
@@ -1117,7 +1260,7 @@ function mountHost(root, opts = {}) {
   }
 
   // ---- backup: run without phones ----
-  function startLocal() { local = { i: 0, revealed: false }; clearTimeout(timer); netEl.hidden = true; renderLocal(); }
+  function startLocal() { setScene('trivia'); local = { i: 0, revealed: false }; clearTimeout(timer); netEl.hidden = true; renderLocal(); }
   function localAct(action) {
     const nx = pack.questions[local.i + 1];
     const open = () => { local.ask = false; local.i++; local.revealed = false; local.teaseEnd = nx.tease ? Date.now() + (nx.teaseMs || 5000) : 0; };
@@ -1160,6 +1303,7 @@ function mountHost(root, opts = {}) {
     if (!root.isConnected || !checkEl.hidden || e.target.closest('input,button,form') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'f' || e.key === 'F') return fullscreen();
     if (e.key === 'Escape') return toggleMenu(false);
+    if (scene !== 'trivia') return; // the game waits while the fireplace or the awards are up
     if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter' || e.key === 'PageDown') {
       if (e.repeat) return e.preventDefault(); // holding the key down must not race through screens
       const b = main.querySelector('.tb-pop:not([hidden]) .tb-btn, .draw .tb-btn') || ctrl.querySelector('.btn:not(.ghost):not(:disabled)'); if (b) { e.preventDefault(); b.click(); }
@@ -1220,7 +1364,8 @@ function mountRemote(root, opts = {}) {
 
   function render() {
     const tz = teasing();
-    const s = [v.phase, v.q, v.round, !!v.reveal, tz].join('|');
+    const sc = v.scene === 'fire' || v.scene === 'awards' ? v.scene : 'trivia';
+    const s = [v.phase, v.q, v.round, !!v.reveal, tz, sc].join('|');
     const q = v.question;
     const statusLine = () => v.phase === 'lobby' ? `${v.players.length} ${v.players.length === 1 ? 'player has' : 'players have'} joined`
       : v.phase === 'question' ? (tz ? 'The question shows in a few seconds…' : `${v.answered || 0} of ${v.players.length} answered`)
@@ -1229,7 +1374,7 @@ function mountRemote(root, opts = {}) {
       : v.phase === 'tiebreak' ? (v.mode === 'tie' && v.tied ? `${v.tied.names.length > 4 ? v.tied.names.length + ' players' : v.tied.names.join(', ')} tied at ${v.tied.pts}` : v.winner ? `${v.winner} won! The bonus round is just for them.` : 'No tie at the top')
       : '';
     if (s === sig) {
-      const ln = main.querySelector('.rm-card .line'); if (ln) ln.textContent = statusLine();
+      const ln = sc === 'trivia' && main.querySelector('.rm-card .line'); if (ln) ln.textContent = statusLine();
       const nw = main.querySelector('.dog .now'); if (nw) nw.innerHTML = nowLine();
       return;
     }
@@ -1250,12 +1395,33 @@ function mountRemote(root, opts = {}) {
     // During the dog question the pop-up comes first and the big button sits right under it.
     const card = `<div class="rm-card pop"><span class="k">${k}</span><h2>${title}</h2><p class="line">${esc(statusLine())}</p></div>`;
     const btnsHtml = `<div class="rm-btns">${btns.map(([a, t, c]) => `<button class="btn ${c || ''}" data-a="${a}" ${a === 'reveal' && tz ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
-    show(`${dog ? `<form class="dog slide" novalidate><h2>Who has the cutest dog?</h2><p>Type the name someone shouts, or tap ${esc(realAnswer())}.</p>
+    const where = v.phase === 'lobby' ? 'Trivia is waiting to start.' : v.phase === 'final' ? 'Trivia is finished.' : v.phase === 'question' || v.phase === 'reveal' ? `Trivia is holding at ${q.tiebreak ? 'the ' + tbName(q).toLowerCase() : 'question ' + q.n + ' of ' + q.total}.` : 'Trivia is holding its place.';
+    const scenesHtml = `<p class="scenes-k">On the big screen</p><div class="scenes">${['fire', 'trivia', 'awards'].map((x) => `<button type="button" data-scene="${x}" class="${x === sc ? 'on' : ''}">${SCENE_ICON[x]}${SCENE_NAME[x]}</button>`).join('')}</div>`;
+    const wire = () => main.querySelectorAll('[data-scene]').forEach((b) => b.addEventListener('click', async () => {
+      if (busy || b.classList.contains('on')) return; busy = true;
+      main.querySelectorAll('[data-scene]').forEach((x) => x.classList.toggle('on', x === b));
+      await send({ action: 'scene', scene: b.dataset.scene });
+      busy = false; sig = ''; await tick();
+    }));
+    if (sc !== 'trivia') {
+      show(`${scenesHtml}<div class="rm-card pop"><span class="k">${SCENE_NAME[sc]}</span><h2>${sc === 'fire' ? 'The fireplace is on the big screen' : 'The awards are on the big screen'}</h2><p class="line">${esc(where)} Tap Trivia to bring it back.</p></div>
+        ${sc === 'awards' ? '<div class="rm-btns"><a class="btn" href="/vote?host" target="_blank" rel="noopener" data-vote hidden>Open the awards controls</a></div><p class="aw-note" style="text-align:center;color:var(--muted)"></p>' : ''}`);
+      wire();
+      const va = main.querySelector('[data-vote]');
+      if (va) {
+        const note = main.querySelector('.aw-note'), none = () => { note.textContent = "The voting page isn't on the site yet, so the big screen shows an Awards title card."; };
+        if (window.TRIVIA_API) none();
+        else fetch('/vote', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((txt) => { if (/vote/i.test(txt)) va.hidden = false; else none(); }).catch(none);
+      }
+      return;
+    }
+    show(`${scenesHtml}${dog ? `<form class="dog slide" novalidate><h2>Who has the cutest dog?</h2><p>Type the name someone shouts, or tap ${esc(realAnswer())}.</p>
         <div class="field"><label for="shout">What they said</label><input id="shout" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(v.custom || '')}"></div>
         <button class="btn" type="submit">Use this answer</button><p class="or">OR</p><button class="btn kite" type="button" data-kite>It's ${esc(realAnswer())}!</button>
         <p class="now" role="status">${nowLine()}</p><p class="err" role="alert"></p></form>` : ''}
       ${dog ? '' : card}${btnsHtml}${dog ? card : ''}
       ${v.phase === 'final' ? '<div class="rm-btns"><button class="btn ghost" data-reset>Reset game</button></div><p class="rs-note" style="text-align:center" hidden>This clears the players and scores so everyone scans again. Tap once more to reset.</p>' : ''}`);
+    wire();
     const rs = main.querySelector('[data-reset]');
     if (rs) rs.addEventListener('click', () => { const n = main.querySelector('.rs-note'); if (n.hidden) { n.hidden = false; rs.textContent = 'Yes, reset the game'; rs.classList.remove('ghost'); } else act('reset'); });
     main.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', () => act(b.dataset.a)));
