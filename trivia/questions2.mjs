@@ -52,4 +52,5 @@ export const QUESTIONS2 = [
   {"text": "What do ripe cranberries do when you drop them?", "choices": ["Bounce", "Change color", "Sink in water", "Split open"], "answer": 0}, // #61
   {"text": "Which president started the official tradition of pardoning a turkey every year, in 1989?", "choices": ["Bill Clinton", "Jimmy Carter", "Ronald Reagan", "George H. W. Bush"], "answer": 3}, // #62
   {"text": "How many nights does Hanukkah last?", "choices": ["5", "7", "8", "12"], "answer": 2}, // #63
+  {"text": "In How the Grinch Stole Christmas, which town does the Grinch steal Christmas from?", "choices": ["Halloween Town", "North Pole", "Bedford Falls", "Whoville"], "answer": 3}, // #66
 ]
