@@ -849,7 +849,47 @@ function fireScene(el) {
     last = now; draw();
   }
   if (reduce()) { for (let i = 0; i < 45; i++) draw(); } else { for (let i = 0; i < 40; i++) draw(); raf = requestAnimationFrame(frame); }
-  return () => { dead = true; cancelAnimationFrame(raf); };
+  // Real fireplace footage from YouTube plays over the drawn fire, always muted so the music keeps going.
+  // It only shows once YouTube says it is playing; with no internet or a blocked video, the drawn fire stays.
+  const stopVideo = fireVideo(el);
+  return () => { dead = true; cancelAnimationFrame(raf); stopVideo(); };
+}
+const FIRE_VIDEO = 'WvrO9ShJWA0';
+function fireVideo(el) {
+  if (window.TRIVIA_API || !FIRE_VIDEO || !navigator.onLine) return () => {};
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${FIRE_VIDEO}?autoplay=1&mute=1&loop=1&playlist=${FIRE_VIDEO}&controls=0&rel=0&playsinline=1&disablekb=1&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  f.allow = 'autoplay; encrypted-media'; f.title = 'Fireplace video'; f.tabIndex = -1;
+  f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2;opacity:0;pointer-events:none;transition:opacity 1.2s;background:transparent';
+  el.appendChild(f);
+  let lastPlay = 0, hello = 0, watch = 0;
+  const say = (o) => { try { f.contentWindow.postMessage(JSON.stringify(o), '*'); } catch {} };
+  const show = (on) => { f.style.opacity = on ? '1' : '0'; };
+  function onMsg(e) {
+    if (e.source !== f.contentWindow) return;
+    let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+    if (!d) return;
+    if (d.event === 'onError') { show(false); return; }
+    const st = d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info ? d.info.playerState : undefined;
+    if (d.event === 'onReady' || d.event === 'initialDelivery') { say({ event: 'command', func: 'mute', args: [] }); say({ event: 'command', func: 'playVideo', args: [] }); }
+    if (d.event === 'infoDelivery' && d.info && d.info.muted === false) say({ event: 'command', func: 'mute', args: [] });
+    if (st === 1) { lastPlay = Date.now(); show(true); }
+    else if (st === 0) { say({ event: 'command', func: 'seekTo', args: [0, true] }); say({ event: 'command', func: 'playVideo', args: [] }); }
+    else if (st === -1 || st === 5) show(false);
+  }
+  window.addEventListener('message', onMsg);
+  f.addEventListener('load', () => {
+    const ping = () => { say({ event: 'listening', id: 'fire', channel: 'widget' }); say({ event: 'command', func: 'addEventListener', args: ['onStateChange'], id: 'fire', channel: 'widget' }); say({ event: 'command', func: 'addEventListener', args: ['onError'], id: 'fire', channel: 'widget' }); };
+    ping(); hello = setInterval(ping, 1500); setTimeout(() => clearInterval(hello), 12000);
+  });
+  // If the video stalls for a while (Wi-Fi trouble), fade back to the drawn fire until it plays again.
+  let stalled = 0;
+  watch = setInterval(() => {
+    say({ event: 'command', func: 'getPlayerState', args: [] });
+    if (!navigator.onLine) { show(false); return; }
+    if (lastPlay && Date.now() - lastPlay > 20000 && ++stalled % 5 === 1) say({ event: 'command', func: 'playVideo', args: [] });
+  }, 4000);
+  return () => { window.removeEventListener('message', onMsg); clearInterval(hello); clearInterval(watch); f.remove(); };
 }
 
 // The awards scene shows the voting page's own big-screen view when it is on the site, else a title card.
