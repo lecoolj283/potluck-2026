@@ -23,7 +23,9 @@
 // The big screen then reveals that as "the answer" for laughs, with the real answer in the corner.
 // Scoring never changes: phones are always scored on the real answer.
 
-const SCENES = ["fire", "trivia", "awards"]
+const SCENES = ["fire", "trivia", "trivia2", "awards"]
+// Which trivia game the phones and the big screen are on: read from the shared scene record.
+export const activeTrivia = async (shared) => (((await shared.get("scene")) || {}).trivia === "trivia2" ? 2 : 1)
 const ID_RE = /^[a-z0-9-]{6,40}$/
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -32,6 +34,9 @@ export function createGame(kv, QUESTIONS, opts = {}) {
   const now = opts.now || (() => Date.now())
   const settleMs = opts.settleMs ?? 400
   const random = opts.random || Math.random
+  // Two games (Trivia and Trivia 2) share one "scene" record, kept in the first game's storage.
+  const shared = opts.shared || kv
+  const GAME = opts.game || 1
   const MAIN = QUESTIONS.filter((q) => !q.tiebreak).length // "Question 3 of 15" never counts the tiebreaker
   const teaseMs = (q) => (q && q.tease ? opts.teaseMs ?? q.teaseMs ?? 5000 : 0)
   const fresh = (round = 1) => ({ phase: "lobby", q: 0, openedAt: 0, round })
@@ -165,7 +170,7 @@ export function createGame(kv, QUESTIONS, opts = {}) {
 
     async playerView(id) {
       const st = await getState()
-      const out = { phase: st.phase, round: st.round, total: MAIN, joined: false }
+      const out = { phase: st.phase, round: st.round, total: MAIN, joined: false, game: GAME }
       if (!ID_RE.test(id || "")) return out
       const inQ = st.phase === "question" || st.phase === "reveal"
       const shoutReveal = st.phase === "reveal" && QUESTIONS[st.q] && QUESTIONS[st.q].shout
@@ -217,7 +222,8 @@ export function createGame(kv, QUESTIONS, opts = {}) {
       ])
       const out = { phase: st.phase, q: st.q, round: st.round, total: MAIN,
         players: ps.map((p) => ({ id: p.id, name: p.name })) }
-      out.scene = ((await kv.get("scene")) || {}).scene || "trivia"
+      out.scene = ((await shared.get("scene")) || {}).scene || "trivia"
+      out.game = GAME
       if (inQ) {
         out.question = publicQuestion(st.q, st)
         if (QUESTIONS[st.q].tiebreak) out.question.forNames = await namesOf(st, st.only)
@@ -348,7 +354,8 @@ export function createGame(kv, QUESTIONS, opts = {}) {
         // What the big screen shows: the fireplace, the trivia game or the awards. It never changes the game itself.
         case "scene":
           if (!SCENES.includes(arg)) return { error: "Unknown screen" }
-          await kv.set("scene", { scene: arg })
+          // Remember which trivia game was last up, so it stays the active one under the fireplace or the awards.
+          await shared.set("scene", { scene: arg, trivia: arg.startsWith("trivia") ? arg : ((await shared.get("scene")) || {}).trivia || "trivia" })
           break
         default: return { error: "Unknown action" }
       }
