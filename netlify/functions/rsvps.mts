@@ -153,12 +153,87 @@ ${lines.map(([k, v]) => `<tr><td style="padding:6px 14px 6px 0;color:#6b5d4b;ver
   }
 }
 
+// One-time privacy clean-up after the party (Leland, Dec 14 2026).
+// The site stays up as a portfolio piece, so the private details guests typed are erased for good:
+// emails, last names, apartment numbers and "Who invited you?" answers, plus the email index blobs.
+// Every sign-up itself (first name, dish, category, party size, dietary tags) stays, so the board looks the same.
+// Before anything is erased, a full copy of the list is emailed to the host's own inbox (NOTIFY_EMAIL)
+// as the backup; if that email fails, nothing is erased and the next visit tries again.
+// Runs only on the live site, never on deploy previews (they share this store).
+const LIVE_HOST = "potluck-2026.netlify.app"
+
+async function erasePrivateInfo(req: Request) {
+  if (new URL(req.url).hostname !== LIVE_HOST) return
+  const s = store()
+  if (await s.get("meta/private-erased")) return
+  const claim = await s.set("meta/private-erase-started", new Date().toISOString(), { onlyIfNew: true })
+  if (!claim.modified) return
+  try {
+    const rows: any[] = await allRsvps()
+    if (!(await emailBackup(rows))) { await s.delete("meta/private-erase-started"); return }
+    await Promise.all(rows.map((r) => s.setJSON("rsvp/" + r.id, {
+      ...r, name: publicView(r).name, email: "", unit: "", invitedBy: "",
+    })))
+    const { blobs } = await s.list({ prefix: "email/" })
+    await Promise.all(blobs.map((b) => s.delete(b.key)))
+    await s.set("meta/private-erased", new Date().toISOString())
+  } catch (err) {
+    console.error("privacy clean-up error", err)
+    await s.delete("meta/private-erase-started")
+  }
+}
+
+async function emailBackup(rows: any[]) {
+  const apiKey = Netlify.env.get("RESEND_API_KEY")
+  const to = Netlify.env.get("NOTIFY_EMAIL")
+  if (!apiKey || !to) return false
+  const real = rows.filter((r) => !r.sample).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+  const home = (r: any) => r.residency === "guest" ? "Guest" : r.unit ? `Apt ${r.unit}` : "Resident"
+  const cols: [string, (r: any) => string][] = [
+    ["Name", (r) => r.name], ["Email", (r) => r.email], ["Lives here?", home],
+    ["Invited by", (r) => r.invitedBy || ""], ["People", (r) => String(r.partySize)],
+    ["Dish", (r) => `${r.dish} (${CATEGORY_LABELS[r.category] || r.category})`],
+    ["Signed up", (r) => new Date(r.createdAt).toLocaleString("en-US", { timeZone: "America/New_York" })],
+  ]
+  const html = `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;color:#2e281f">
+<h2 style="font-family:Georgia,serif;color:#26401f">2026 Potluck guest list backup (${real.length} sign-ups)</h2>
+<p>Saved before the site erased guests' emails, last names and apartment numbers.</p>
+<table style="border-collapse:collapse;font-size:14px">
+<tr>${cols.map(([k]) => `<th style="text-align:left;padding:6px 10px;border-bottom:2px solid #26401f">${esc(k)}</th>`).join("")}</tr>
+${real.map((r) => `<tr>${cols.map(([, f]) => `<td style="padding:6px 10px;border-bottom:1px solid #e2cfb2">${esc(f(r))}</td>`).join("")}</tr>`).join("\n")}
+</table>
+<pre style="font-size:11px;white-space:pre-wrap;color:#6b5d4b;margin-top:24px">BACKUP-JSON-START
+${esc(JSON.stringify(real))}
+BACKUP-JSON-END</pre></div>`
+  const text = "2026 Potluck guest list backup\n\n" + real.map((r) => cols.map(([k, f]) => `${k}: ${f(r)}`).join("\n")).join("\n\n") +
+    "\n\nBACKUP-JSON-START\n" + JSON.stringify(real) + "\nBACKUP-JSON-END"
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        from: Netlify.env.get("NOTIFY_FROM") || "Potluck Sign-ups <onboarding@resend.dev>",
+        to: [to],
+        subject: "Potluck guest list backup (before private info was erased)",
+        html, text,
+      }),
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!res.ok) console.error("backup email failed", res.status, await res.text().catch(() => ""))
+    return res.ok
+  } catch (err) {
+    console.error("backup email error", err)
+    return false
+  }
+}
+
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "cache-control": "no-store" } })
 
 export default async (req: Request, context: Context) => {
   try {
     await ensureSamplesSeeded()
+    await erasePrivateInfo(req)
 
     if (req.method === "GET") {
       const rows = await allRsvps()
