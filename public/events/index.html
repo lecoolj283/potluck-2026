@@ -3,7 +3,7 @@
   SEASONAL LOOKS. The page wears the look named in data-look on the next line. To change seasons, change that one word
   (and the two og:image file names below). Every look stays in this file, so switching back is always possible.
     1. standard   slate, sand and white with balloons and flags (link image: og-events.jpg)
-    2. winter     Christmas: green, red and gold with garland, ornaments and holly (link image: og-events-winter.jpg)
+    2. winter     Christmas: green, red and gold with garland and holly (link image: og-events-winter.jpg)
   Preview any look without switching: /events/?look=standard or /events/?look=winter
 -->
 <html lang="en" data-look="winter">
@@ -159,7 +159,7 @@
     }
     [data-look="winter"] body { background: var(--page); }
     [data-look="winter"] .lede, [data-look="winter"] footer { color: #1d5638; }
-    [data-look="winter"] .badge { background: url(/events/xmas-badge.svg) center / 100% no-repeat; box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--gold), 0 18px 32px -14px var(--shadow); }
+    [data-look="winter"] .badge { background: var(--green); box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--gold), 0 18px 32px -14px var(--shadow); }
     [data-look="winter"] .date .m { opacity: 1; } [data-look="winter"] .date .d { font-family: var(--sans); font-size: 16px; }
     [data-look="winter"] .dots button:not([aria-current="true"]) i { background: #e3cd98; }
     [data-look="winter"] .pill.go-big { background: url(/events/xmas-pill-left.svg) 0 50% / auto 100% no-repeat, url(/events/xmas-pill-right.svg) 100% 50% / auto 100% no-repeat, var(--red); }
@@ -177,11 +177,8 @@
     .winter .glow { width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin: calc(-32 * var(--u)); background: radial-gradient(closest-side, rgba(255, 214, 110, .75), rgba(255, 214, 110, 0)); opacity: .35; }
     @media (min-width: 760px) { .winter { --u: min(.95px, .075vw); --v: .3px; --drop: 420px; } }
     @media (prefers-reduced-motion: no-preference) {
-      .winter .ball { transform-origin: var(--o) 0; animation: sway 4.6s ease-in-out infinite alternate; }
-      .winter .ball.b { animation-duration: 5.8s; animation-delay: -2.4s; }
       .winter .glow { animation: twinkle 2.6s ease-in-out infinite alternate; } .winter .glow.b { animation-delay: -1.7s; animation-duration: 3.4s; }
     }
-    @keyframes sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
     @keyframes twinkle { from { opacity: 0; } to { opacity: .9; } }
   </style>
 </head>
@@ -193,10 +190,6 @@
   <div class="winter" aria-hidden="true">
     <i class="hang l" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-left.webp)"></i>
     <i class="hang r" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-right.webp)"></i>
-    <i class="hang ball l" style="--x:2;--y:156;--w:132;--h:216;--o:50%;background-image:url(/events/xmas-ball-1.webp)"></i>
-    <i class="hang ball b l" style="--x:84;--y:156;--w:108;--h:118;--o:50%;background-image:url(/events/xmas-ball-2.webp)"></i>
-    <i class="hang ball b r" style="--x:81;--y:144;--w:108;--h:118;--o:50%;background-image:url(/events/xmas-ball-3.webp)"></i>
-    <i class="hang ball r" style="--x:3;--y:144;--w:126;--h:236;--o:50%;background-image:url(/events/xmas-ball-4.webp)"></i>
     <i class="hang glow l" style="--x:77;--y:71"></i>
     <i class="hang glow b l" style="--x:213;--y:63"></i>
     <i class="hang glow l" style="--x:154;--y:84"></i>
