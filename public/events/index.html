@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
   <style>
-    /* A clean, link-in-bio style page: The Edmund's logo and a title, one big button for the next event,
+    /* A clean, link-in-bio style page: The Edmund's logo in a slate circle, a title, one big button for the next event,
        a swipeable row of event cards, then the schedule as a stack of pills. One narrow column on every screen. */
     :root {
       --night: #273035; --slate: #52646f; --muted: #5c6870; --line: #e4e8ea; --mist: #f4f6f7;
@@ -45,9 +45,11 @@
       display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px rgba(39, 48, 53, .5); transition: transform .12s var(--ease-out); }
     .share:active { transform: scale(.94); }
     .share svg { width: 19px; height: 19px; }
-    .logo { width: 150px; height: auto; margin: 14px auto 0; }
-    .top h1 { margin-top: 26px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
-    .lede { margin: 10px auto 0; max-width: 28ch; font-size: 17px; line-height: 1.45; color: #46535a; }
+    .badge { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate);
+      box-shadow: 0 0 0 5px #fff, 0 0 0 6px #d5dce0, 0 18px 32px -18px rgba(39, 48, 53, .6); }
+    .badge img { width: 102px; height: auto; }
+    .top h1 { margin-top: 22px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
+    .lede { margin: 10px auto 0; max-width: 40ch; text-wrap: balance; font-size: 17px; line-height: 1.45; color: #46535a; }
 
     /* ---------- pills ---------- */
     .pill { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 16px 10px 12px;
@@ -84,13 +86,11 @@
     a.card:active { transform: scale(.98); }
     .card .art { position: relative; display: block; height: 0; padding-top: 66.6667%; border-radius: 20px; overflow: hidden; background: #fcf3ef; }
     .card .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
-    .card .chip { position: absolute; left: 10px; top: 10px; padding: 7px 11px; border-radius: 999px; background: var(--night); color: #fff; font: 700 12px/1 var(--sans); }
-    .card .chip.done { background: rgba(255, 255, 255, .92); color: var(--slate); display: inline-flex; gap: 4px; align-items: center; }
-    .card .chip svg { width: 12px; height: 12px; }
-    .card h3 { margin: 12px 8px 0; font: 700 19px/1.2 var(--serif); }
+    .card h3 { margin: 12px 8px 0; font: 700 19px/1.2 var(--serif); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card h3 .tag { margin-left: 0; }
     .card p { margin: 4px 8px 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
     .card.soon-card { display: grid; place-content: center; text-align: center; border: 1.5px dashed #c3ccd1; background: #fff; box-shadow: none; padding: 20px; }
-    .card.soon-card h3 { margin: 0; font-style: italic; font-weight: 400; color: #46535a; }
+    .card.soon-card h3 { display: block; margin: 0; font-style: italic; font-weight: 400; color: #46535a; }
     .dots { display: flex; justify-content: center; gap: 7px; margin-top: -6px; }
     .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
     .dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: #cfd6da; transition: width .2s var(--ease-out), background-color .2s; }
@@ -109,7 +109,7 @@
       .rail { scroll-behavior: smooth; }
     }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    @media (min-width: 640px) { .top { padding-top: 48px; } .logo { width: 170px; } .share { right: 16px; } .top h1 { font-size: 54px; } }
+    @media (min-width: 640px) { .top { padding-top: 48px; } .share { right: 16px; } .top h1 { font-size: 54px; } }
   </style>
 </head>
 <body>
@@ -118,9 +118,9 @@
       <button id="share" class="share" type="button" aria-label="Share this page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7.5 7.5 12 3 16.5 7.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
-      <img class="logo" src="/events/the-edmund-logo.png" width="720" height="210" alt="The Edmund" />
+      <div class="badge"><img src="/events/the-edmund-logo-white.png" width="400" height="117" alt="The Edmund" /></div>
       <h1>Events</h1>
-      <p class="lede">See what’s coming up at The Edmund. All are welcome!</p>
+      <p class="lede">See what’s coming up. All are welcome!</p>
 
       <a id="next" class="pill go-big" href="/valentines/" data-start="2027-02-13T17:00:00-05:00" style="text-align:left">
         <span class="date"><span class="m">FEB</span><span class="d">13</span></span>
@@ -134,13 +134,13 @@
       <h2 id="all-title" class="title col">All events</h2>
       <div id="rail" class="rail" tabindex="0" aria-label="Events, swipe sideways">
         <a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
-          <span class="art"><img src="/events/valentines-fondue.jpg" width="1536" height="1024" alt="" /><span class="chip">Next up</span></span>
-          <h3>Valentine’s Fondue</h3>
+          <span class="art"><img src="/events/valentines-fondue.jpg" width="1536" height="1024" alt="" /></span>
+          <h3>Valentine’s Fondue <span class="chip tag open">Next up</span></h3>
           <p>Sat, Feb 13 · 5:00 PM · 4th Floor</p>
         </a>
         <a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
-          <span class="art"><img src="/events/potluck-2026.jpg" width="1600" height="900" alt="" loading="lazy" /><span class="chip done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Done</span></span>
-          <h3>2026 Potluck</h3>
+          <span class="art"><img src="/events/potluck-2026.jpg" width="1600" height="900" alt="" loading="lazy" /></span>
+          <h3>2026 Potluck <span class="chip tag done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Done</span></h3>
           <p>Sat, Dec 12 · 32 neighbors signed up</p>
         </a>
         <div class="card soon-card"><h3>More on the way</h3><p>Spring plans are in the works</p></div>
@@ -205,7 +205,7 @@
       // Cards and schedule rows: anything that has happened is marked done.
       Array.prototype.forEach.call(document.querySelectorAll('.card[data-start]'), function (card) {
         var chip = card.querySelector('.chip');
-        if (isOver(card) && chip && !chip.classList.contains('done')) { chip.className = 'chip done'; chip.innerHTML = check + 'Done'; }
+        if (isOver(card) && chip && !chip.classList.contains('done')) { chip.className = 'chip tag done'; chip.innerHTML = check + 'Done'; }
       });
       Array.prototype.forEach.call(document.querySelectorAll('.row[data-start]'), function (row) {
         if (!isOver(row) || row.classList.contains('is-past')) return;
