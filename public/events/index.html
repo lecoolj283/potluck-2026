@@ -172,7 +172,11 @@
     .winter i { position: absolute; display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: center / 100% 100% no-repeat; top: calc(var(--y) * var(--v) + var(--drop)); }
     .winter .l { left: calc(var(--x) * var(--u)); } .winter .r { right: calc(var(--x) * var(--u)); }
     .winter .hang { top: calc(var(--y) * var(--u)); }
-    .winter .flake { background-image: url(/events/xmas-flake.webp); } .winter .sparkle { background-image: url(/events/xmas-sparkle.webp); }
+   
+    .winter .sparkle { background-image: url(/events/xmas-sparkle.webp); }
+    /* Falling snow: stays with the screen and sits behind the text and cards. The script at the end moves it. */
+    .snow { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; pointer-events: none; }
+    .snow i { position: absolute; left: 0; top: 0; background: url(/events/xmas-flake.webp) center / 100% no-repeat; will-change: transform; }
     .winter .dot { background: radial-gradient(closest-side, #e6c587 25%, rgba(230, 197, 135, 0)); }
     .winter .glow { width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin: calc(-32 * var(--u)); background: radial-gradient(closest-side, rgba(255, 214, 110, .75), rgba(255, 214, 110, 0)); opacity: .35; }
     @media (min-width: 760px) { .winter { --u: min(.95px, .075vw); --v: .3px; --drop: 420px; } }
@@ -203,18 +207,10 @@
     <i class="hang glow b r" style="--x:212;--y:64"></i>
     <i class="hang glow r" style="--x:161;--y:86"></i>
     <i class="hang glow b r" style="--x:25;--y:108"></i>
-    <i class="hang r" style="--x:-16;--y:394;--w:141;--h:122;background-image:url(/events/xmas-holly-1.webp)"></i>
     <i class="hang l" style="--x:-16;--y:564;--w:172;--h:174;background-image:url(/events/xmas-holly-2.webp)"></i>
     <i class="r" style="--x:-16;--y:1608;--w:155;--h:164;background-image:url(/events/xmas-holly-3.webp)"></i>
     <i class="l" style="--x:10;--y:1574;--w:78;--h:82;background-image:url(/events/xmas-star-1.webp)"></i>
     <i class="r" style="--x:77;--y:1708;--w:62;--h:64;background-image:url(/events/xmas-star-1.webp)"></i>
-    <i class="hang flake l" style="--x:57;--y:398;--w:90;--h:90"></i>
-    <i class="hang flake r" style="--x:116;--y:354;--w:62;--h:62"></i>
-    <i class="hang flake r" style="--x:17;--y:594;--w:102;--h:102"></i>
-    <i class="flake l" style="--x:-35;--y:881;--w:98;--h:98"></i>
-    <i class="flake l" style="--x:112;--y:1680;--w:60;--h:60"></i>
-    <i class="flake l" style="--x:29;--y:2349;--w:62;--h:62"></i>
-    <i class="flake r" style="--x:36;--y:2371;--w:98;--h:98"></i>
     <i class="hang sparkle l" style="--x:115;--y:349;--w:58;--h:58"></i>
     <i class="hang sparkle r" style="--x:175;--y:273;--w:24;--h:24"></i>
     <i class="hang sparkle r" style="--x:0;--y:186;--w:58;--h:58"></i>
@@ -311,6 +307,41 @@
       var tick = 0; rail.addEventListener('scroll', function () { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; paint(); }); }, { passive: true });
       window.addEventListener('resize', paint);
       paint();
+
+      // Winter look only: snowflakes fall down the screen, and drift away from a finger, the mouse or a quick scroll.
+      if (document.documentElement.getAttribute('data-look') === 'winter') (function () {
+        var box = document.createElement('div'), flakes = [], W, H, last = 0, px = -999, py = -999, moved = 0, wind = 0, lastScroll = window.pageYOffset;
+        box.className = 'snow'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box);
+        function size() { W = box.clientWidth; H = box.clientHeight; }
+        size(); window.addEventListener('resize', size);
+        function draw(f) { f.el.style.transform = 'translate3d(' + (f.x + Math.sin(f.t) * f.sway).toFixed(1) + 'px,' + f.y.toFixed(1) + 'px,0) rotate(' + f.a.toFixed(1) + 'deg)'; }
+        for (var i = 0, n = W < 760 ? 16 : 30; i < n; i++) {
+          var d = 20 + Math.random() * 28, near = (d - 20) / 28, el = document.createElement('i');   // bigger flakes are nearer: brighter and faster
+          el.style.width = el.style.height = d + 'px'; el.style.opacity = .55 + near * .45; box.appendChild(el);
+          flakes.push({ el: el, d: d, x: (i + Math.random()) / n * W - d / 2, y: ((i * .618) % 1) * H, fall: 20 + near * 26, t: Math.random() * 6, sway: 6 + Math.random() * 12, a: Math.random() * 60, spin: (Math.random() - .5) * 28, vx: 0, vy: 0 });
+          draw(flakes[i]);
+        }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // still snowflakes for people who ask for less motion
+        window.addEventListener('pointermove', move, { passive: true }); window.addEventListener('pointerdown', move, { passive: true });
+        window.addEventListener('touchmove', function (e) { move(e.touches[0]); }, { passive: true });
+        function move(e) { px = e.clientX; py = e.clientY; moved = performance.now(); }
+        window.addEventListener('scroll', function () { var y = window.pageYOffset; wind = Math.max(-260, Math.min(260, wind + (lastScroll - y) * 1.6)); lastScroll = y; }, { passive: true });
+        function step(now) {
+          var dt = Math.min(.05, (now - last) / 1000 || 0); last = now; wind *= Math.pow(.05, dt);
+          flakes.forEach(function (f) {
+            var dx = f.x + f.d / 2 - px, dy = f.y + f.d / 2 - py, r = Math.sqrt(dx * dx + dy * dy) || 1;
+            if (r < 95) { var k = (95 - r) * 9 * dt; f.vx += dx / r * k; f.vy += dy / r * k; }
+            var slow = Math.pow(.22, dt); f.vx *= slow; f.vy *= slow;
+            f.x += f.vx * dt; f.y += (f.fall + f.vy + wind) * dt; f.t += dt * .9; f.a += f.spin * dt;
+            if (f.y > H + 10) { f.y = -f.d - 10; f.x = Math.random() * W - f.d / 2; f.vx = f.vy = 0; } else if (f.y < -f.d - 60) f.y = H;
+            if (f.x > W + 20) f.x = -f.d; else if (f.x < -f.d - 20) f.x = W;
+            draw(f);
+          });
+          if (now - moved > 900) px = py = -999;   // forget the finger soon after it stops
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      })();
 
       // Share button: the phone's own share sheet, or copy the link.
       document.getElementById('share').addEventListener('click', function () {
