@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c2327" />
+  <title>Come On Up — Events at The Edmund</title>
+  <meta name="description" content="Potlucks, parties and get-togethers with your neighbors at The Edmund. See what's next and RSVP." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://potluck-2026.netlify.app/events/" />
+  <meta property="og:title" content="Come On Up: events at The Edmund" />
+  <meta property="og:description" content="Potlucks, parties and get-togethers with your neighbors. See what's next and RSVP." />
+  <meta property="og:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="1200" />
+  <meta property="og:image:alt" content="Come On Up: events at The Edmund, presented by Leland Jenkins." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
+  <style>
+    /* The events page shares the potluck site's shapes and type (Georgia headings, cream paper cards,
+       gold accents) and swaps the palette for The Edmund's slate, night and sand. */
+    :root {
+      --night: #273035;
+      --night-deep: #1c2327;
+      --slate: #52646f;
+      --slate-soft: #a9b8c0;
+      --sand: #f2e1c0;
+      --cream: #FDF1E4;
+      --paper: #fffaf3;
+      --ink: #222;
+      --muted: #5c6870;
+      --line: #e6d9c3;
+      --gold: #dda147;
+      --gold-soft: #f0d29b;
+      --rasp: #c8324f;
+      --rasp-deep: #a32440;
+      --pine: #26401f;
+      --serif: Georgia, 'Liberation Serif', 'Times New Roman', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --ease-out: cubic-bezier(.22, .8, .24, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    html, body { overflow-x: clip; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      font-family: var(--sans); color: var(--cream);
+      background: radial-gradient(120% 55% at 50% 0%, #3a4850 0%, var(--night) 48%, var(--night-deep) 100%);
+      background-color: var(--night); background-attachment: fixed;
+      -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, p, ol { margin: 0; }
+    ol { padding: 0; list-style: none; }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .wrap { position: relative; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 640px) { .wrap { padding: 0 24px; } }
+
+    /* ---------- header ---------- */
+    .site-header { position: sticky; top: 0; z-index: 30; background: rgba(28, 35, 39, .86);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(242, 225, 192, .16); }
+    .site-header .bar { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; font: 700 21px/1 var(--serif); color: var(--cream); letter-spacing: -.01em; }
+    .brand svg { width: 22px; height: 22px; flex: none; }
+    .where { font: 600 11px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--sand); padding: 9px 12px 9px 14px;
+      border: 1px solid rgba(242, 225, 192, .32); border-radius: 999px; white-space: nowrap; }
+
+    /* ---------- hero ---------- */
+    .hero { position: relative; padding: 58px 0 6px; text-align: center; }
+    .hero > .wrap { z-index: 1; }
+    .lights { position: absolute; left: 0; right: 0; top: 0; height: 64px; width: 100%; pointer-events: none; }
+    .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .confetti i { position: absolute; display: block; width: 9px; height: 9px; border-radius: 2px; opacity: .85; }
+    .confetti i.dot { border-radius: 50%; width: 7px; height: 7px; }
+    .confetti i.bar { width: 14px; height: 5px; border-radius: 3px; }
+    .eyebrow { font: 600 12px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--sand); padding-left: .3em; }
+    .hero h1 { position: relative; display: inline-block; margin-top: 14px; font: 700 50px/1 var(--serif); letter-spacing: -.02em; color: var(--cream); }
+    .hero h1 .rays { position: absolute; top: 50%; width: 26px; height: 35px; margin-top: -19px; }
+    .hero h1 .rays.l { right: 100%; margin-right: 7px; } .hero h1 .rays.r { left: 100%; margin-left: 7px; transform: scaleX(-1); }
+    .swash { display: block; width: 168px; height: 16px; margin: 6px auto 0; }
+    .hero .lede { max-width: 30ch; margin: 16px auto 0; font-size: 18px; line-height: 1.5; color: #e4e9ec; }
+    .presenter { margin-top: 14px; font: italic 400 17px/1.3 var(--serif); color: var(--gold-soft); }
+    .presenter strong { font-weight: 700; }
+    @media (min-width: 640px) { .hero { padding-top: 76px; } .hero h1 { font-size: 76px; } .hero h1 .rays { width: 34px; height: 46px; margin-top: -25px; } .hero .lede { font-size: 20px; max-width: 36ch; } .swash { width: 230px; } }
+    @media (max-width: 359px) { .hero h1 { font-size: 42px; } }
+
+    /* ---------- section labels ---------- */
+    .section { margin-top: 40px; }
+    .label { display: flex; align-items: center; gap: 12px; font: 700 12px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--sand); }
+    .label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(242, 225, 192, .45), rgba(242, 225, 192, 0)); }
+    .label .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(221, 161, 71, .22); }
+
+    /* ---------- buttons ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 24px; border-radius: 999px;
+      font: 700 18px/1 var(--serif); letter-spacing: .01em; text-decoration: none; user-select: none;
+      transition: background-color .18s, box-shadow .18s, transform .12s var(--ease-out); }
+    .btn:active { transform: translateY(2px) scale(.98); }
+    .btn svg { transition: transform .25s var(--ease-out); }
+    .btn:hover svg { transform: translateX(3px); }
+    .btn-go { width: 100%; background: var(--rasp); color: #fff; box-shadow: 0 2px 0 var(--rasp-deep), 0 12px 24px -12px rgba(200, 50, 79, .9); }
+    .btn-go:hover { background: #d6405d; }
+    .btn-go:active { background: var(--rasp-deep); box-shadow: 0 0 0 var(--rasp-deep); }
+    .btn-quiet { min-height: 48px; font-size: 16px; background: transparent; color: var(--night); border: 1.5px solid rgba(39, 48, 53, .35); }
+    .btn-quiet:hover { background: rgba(39, 48, 53, .06); }
+
+    /* ---------- next up (the one big thing on the page) ---------- */
+    .feature { margin-top: 16px; display: grid; overflow: hidden; border-radius: 24px; background: var(--cream); color: var(--ink);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 30px 60px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(221, 161, 71, .5); }
+    .feature .art { position: relative; display: block; height: 0; padding-top: 62.5%; background: #fcf0e6; }
+    .feature .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 44% 50%; }
+    .soon { position: absolute; top: 12px; right: 12px; padding: 8px 13px; border-radius: 999px; background: var(--night); color: var(--sand);
+      font: 700 13px/1 var(--sans); letter-spacing: .02em; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .6); }
+    .feature .body { position: relative; padding: 22px 20px 22px; }
+    .ticket { position: absolute; top: -38px; left: 20px; width: 74px; padding: 9px 0 8px; border-radius: 16px; text-align: center; background: #fff; color: var(--night);
+      box-shadow: 0 14px 26px -14px rgba(0, 0, 0, .55), 0 0 0 1px var(--line); }
+    .ticket .m { display: block; font: 800 12px/1 var(--sans); letter-spacing: .2em; padding-left: .2em; color: var(--rasp); }
+    .ticket .d { display: block; margin-top: 3px; font: 700 34px/1 var(--serif); font-variant-numeric: lining-nums; }
+    .ticket .w { display: block; margin-top: 3px; font: 600 11px/1 var(--sans); letter-spacing: .14em; padding-left: .14em; text-transform: uppercase; color: var(--muted); }
+    .feature h3 { margin-top: 44px; font: 700 32px/1.08 var(--serif); letter-spacing: -.015em; color: var(--night); }
+    .facts { margin-top: 12px; display: grid; gap: 8px; }
+    .fact { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.35; color: #333c41; }
+    .fact svg { flex: none; width: 20px; height: 20px; color: var(--rasp); }
+    .fact b { font-weight: 700; color: var(--night); }
+    .feature .blurb { margin-top: 14px; font-size: 16px; line-height: 1.55; color: #3d464b; }
+    .feature .btn { margin-top: 18px; }
+    .fine { margin-top: 10px; text-align: center; font-size: 13px; color: var(--muted); }
+    @media (min-width: 820px) {
+      .feature { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+      .feature .art { height: auto; padding-top: 0; min-height: 420px; } .feature .art img { object-position: 22% 50%; }
+      .feature .body { padding: 34px 34px 30px; display: flex; flex-direction: column; justify-content: center; }
+      .ticket { position: static; margin-bottom: 18px; } .feature h3 { margin-top: 0; font-size: 40px; }
+    }
+    .feature-empty { margin-top: 16px; padding: 26px 22px; border-radius: 22px; text-align: center; border: 1.5px dashed rgba(242, 225, 192, .4); color: #dbe2e6; }
+    .feature-empty b { display: block; font: 700 22px/1.2 var(--serif); color: var(--cream); margin-bottom: 6px; }
+    [hidden] { display: none !important; }
+
+    /* ---------- the schedule (everything in date order, readable in one look) ---------- */
+    .schedule { margin-top: 16px; border-radius: 22px; background: rgba(82, 100, 111, .34); border: 1px solid rgba(242, 225, 192, .16); padding: 6px 14px 10px; }
+    @media (min-width: 640px) { .schedule { padding: 8px 22px 12px; } }
+    .year { display: flex; align-items: center; gap: 10px; padding: 16px 2px 4px; font: 700 15px/1 var(--serif); color: var(--gold-soft); font-variant-numeric: lining-nums; }
+    .year::after { content: ''; flex: 1; height: 1px; background: rgba(242, 225, 192, .18); }
+    .row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 18px; align-items: center; gap: 14px; padding: 13px 2px; min-height: 76px;
+      text-decoration: none; border-top: 1px dashed rgba(242, 225, 192, .16); transition: transform .12s var(--ease-out), background-color .18s; border-radius: 12px; }
+    .year + li .row { border-top: 0; }
+    a.row:hover { background: rgba(242, 225, 192, .06); }
+    a.row:active { transform: scale(.985); }
+    .tile { width: 58px; padding: 8px 0 7px; border-radius: 13px; text-align: center; background: var(--cream); color: var(--night); }
+    .tile .m { display: block; font: 800 10.5px/1 var(--sans); letter-spacing: .18em; padding-left: .18em; color: var(--slate); }
+    .tile .d { display: block; margin-top: 3px; font: 700 24px/1 var(--serif); font-variant-numeric: lining-nums; }
+    .row .t { display: block; font: 700 19px/1.2 var(--serif); color: var(--cream); }
+    .row .s { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: var(--slate-soft); }
+    .row .chip { margin-top: 8px; }
+    .row .go { width: 18px; height: 18px; color: var(--sand); opacity: .7; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 999px; font: 700 12px/1 var(--sans); white-space: nowrap; }
+    .chip svg { width: 13px; height: 13px; }
+    .chip.open { background: var(--gold); color: var(--night-deep); }
+    .chip.done { background: rgba(242, 225, 192, .12); color: var(--sand); }
+    .row.is-next .tile { box-shadow: 0 0 0 3px var(--gold); }
+    .row.is-next .tile .m { color: var(--rasp); }
+    .row.is-past .tile { background: rgba(253, 241, 228, .82); }
+    .row.is-tba .tile { background: transparent; color: var(--sand); border: 1.5px dashed rgba(242, 225, 192, .45); padding: 17px 0 16px; }
+    .row.is-tba .tile .m { color: var(--sand); }
+    .row.is-tba .t { color: #dbe2e6; font-weight: 400; font-style: italic; }
+    @media (min-width: 640px) { .row .txt { display: flex; align-items: center; gap: 14px; } .row .txt > span:first-child { flex: 1; } .row .chip { margin-top: 0; } }
+
+    /* ---------- looking back ---------- */
+    .past { margin-top: 16px; display: grid; overflow: hidden; border-radius: 22px; background: var(--cream); color: var(--ink);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 24px 48px -28px rgba(0, 0, 0, .7); }
+    .past .art { position: relative; display: block; height: 0; padding-top: 56.25%; background: #fbf0e3; }
+    .past .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+    .past .body { padding: 20px 20px 22px; }
+    .past .when { font: 700 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--slate); }
+    .past h3 { margin-top: 8px; font: 700 26px/1.12 var(--serif); letter-spacing: -.01em; color: var(--night); }
+    .past .blurb { margin-top: 8px; font-size: 15.5px; line-height: 1.55; color: #3d464b; }
+    .stats { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .stats span { padding: 7px 11px; border-radius: 999px; background: #f1e4cf; color: #3a444a; font: 600 13px/1 var(--sans); }
+    .stats b { font-family: var(--serif); font-size: 15px; color: var(--pine); }
+    .past .btn { margin-top: 16px; }
+    @media (min-width: 820px) { .past { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .past .art { height: auto; padding-top: 0; min-height: 300px; } .past .body { padding: 30px 32px; align-self: center; } }
+
+    /* ---------- footer ---------- */
+    .site-footer { margin-top: 56px; border-top: 1px solid rgba(242, 225, 192, .16); background: rgba(17, 22, 25, .7); color: var(--slate-soft); }
+    .site-footer .inner { padding: 22px 0 calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; font-size: 14px; line-height: 1.5; }
+    .site-footer .who { font: 400 16px/1.3 var(--serif); color: var(--gold); }
+    main { flex: 1; padding-bottom: 8px; }
+
+    /* ---------- motion ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .lights .bulb { animation: twinkle 3.2s ease-in-out infinite; }
+      .lights .bulb:nth-of-type(3n) { animation-duration: 4.1s; animation-delay: -1.3s; }
+      .lights .bulb:nth-of-type(3n+1) { animation-duration: 2.7s; animation-delay: -.6s; }
+      .confetti i { animation: drift 7s ease-in-out infinite alternate; }
+      .confetti i:nth-child(2n) { animation-duration: 9s; animation-delay: -3s; }
+      .confetti i:nth-child(3n) { animation-duration: 11s; animation-delay: -5s; }
+      .js-reveal .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); }
+      .js-reveal .reveal.is-in { opacity: 1; transform: none; }
+      .hero > .wrap > * { animation: rise .7s var(--ease-out) both; }
+      .hero > .wrap > *:nth-child(2) { animation-delay: .06s; } .hero > .wrap > *:nth-child(3) { animation-delay: .12s; }
+      .hero > .wrap > *:nth-child(4) { animation-delay: .18s; } .hero > .wrap > *:nth-child(5) { animation-delay: .24s; }
+    }
+    @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .38; } }
+    @keyframes drift { from { transform: translateY(-5px) rotate(-10deg); } to { transform: translateY(7px) rotate(14deg); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a href="#top" class="brand" aria-label="Come On Up, back to top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#dda147" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="8"/><line x1="4.5" y1="6.5" x2="7.8" y2="10"/><line x1="19.5" y1="6.5" x2="16.2" y2="10"/><path d="M5 19 C8 13 16 13 19 19" stroke="#f2e1c0"/></svg>
+        Come On Up
+      </a>
+      <span class="where">The Edmund</span>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Hello -->
+    <section class="hero" aria-labelledby="page-title">
+      <svg class="lights" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-10 6 Q100 44 200 22 T410 10" fill="none" stroke="rgba(242,225,192,.28)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+        <g fill="none" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"><path class="bulb" vector-effect="non-scaling-stroke" d="M14.0 18.6h.01" stroke="#dda147"/><path class="bulb" vector-effect="non-scaling-stroke" d="M42.6 25.9h.01" stroke="#f2e1c0"/><path class="bulb" vector-effect="non-scaling-stroke" d="M71.2 31.1h.01" stroke="#ec6a84"/><path class="bulb" vector-effect="non-scaling-stroke" d="M99.8 34.2h.01" stroke="#9cc3d5"/><path class="bulb" vector-effect="non-scaling-stroke" d="M128.5 35.1h.01" stroke="#dda147"/><path class="bulb" vector-effect="non-scaling-stroke" d="M157.1 33.6h.01" stroke="#f2e1c0"/><path class="bulb" vector-effect="non-scaling-stroke" d="M185.7 29.8h.01" stroke="#ec6a84"/><path class="bulb" vector-effect="non-scaling-stroke" d="M214.3 24.0h.01" stroke="#9cc3d5"/><path class="bulb" vector-effect="non-scaling-stroke" d="M242.9 19.1h.01" stroke="#dda147"/><path class="bulb" vector-effect="non-scaling-stroke" d="M271.5 15.5h.01" stroke="#f2e1c0"/><path class="bulb" vector-effect="non-scaling-stroke" d="M300.2 13.1h.01" stroke="#ec6a84"/><path class="bulb" vector-effect="non-scaling-stroke" d="M328.8 12.0h.01" stroke="#9cc3d5"/><path class="bulb" vector-effect="non-scaling-stroke" d="M357.4 12.0h.01" stroke="#dda147"/><path class="bulb" vector-effect="non-scaling-stroke" d="M386.0 13.2h.01" stroke="#f2e1c0"/></g>
+      </svg>
+      <div class="confetti" aria-hidden="true">
+        <i style="left:5%;top:73%;background:#dda147"></i><i class="dot" style="left:2.5%;top:61%;background:#ec6a84"></i>
+        <i class="bar" style="left:3%;top:88%;background:#9cc3d5"></i><i class="dot" style="left:17%;top:95%;background:#f2e1c0"></i>
+        <i class="bar" style="right:4%;top:74%;background:#ec6a84"></i><i style="right:2.5%;top:62%;background:#9cc3d5"></i>
+        <i class="dot" style="right:4%;top:87%;background:#dda147"></i><i class="bar" style="right:17%;top:96%;background:#f2e1c0"></i>
+      </div>
+      <div class="wrap">
+        <p class="eyebrow">The Edmund · Reston</p>
+        <h1 id="page-title">
+          <svg class="rays l" viewBox="0 0 34 46" fill="none" stroke="#dda147" stroke-width="4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="4" x2="26" y2="15"/><line x1="3" y1="23" x2="22" y2="24"/><line x1="12" y1="42" x2="26" y2="33"/></svg>
+          Come On Up
+          <svg class="rays r" viewBox="0 0 34 46" fill="none" stroke="#dda147" stroke-width="4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="4" x2="26" y2="15"/><line x1="3" y1="23" x2="22" y2="24"/><line x1="12" y1="42" x2="26" y2="33"/></svg>
+        </h1>
+        <svg class="swash" viewBox="0 0 168 16" fill="none" aria-hidden="true"><path d="M5 11 C44 -1 104 17 163 5" stroke="#dda147" stroke-width="4.5" stroke-linecap="round"/></svg>
+        <p class="lede">Potlucks, parties and get-togethers with your neighbors. Free to come, and only an elevator ride away.</p>
+        <p class="presenter">Presented by <strong>Leland Jenkins</strong></p>
+      </div>
+    </section>
+
+    <div class="wrap">
+
+      <!-- Next up: the single most important thing on the page -->
+      <section class="section reveal" aria-labelledby="next-title">
+        <h2 id="next-title" class="label"><span class="dot" aria-hidden="true"></span>Next up</h2>
+
+        <article id="feature" class="feature" data-start="2027-02-13T17:00:00-05:00">
+          <a class="art" href="/valentines/" tabindex="-1" aria-hidden="true">
+            <img src="/events/valentines-fondue.jpg" width="1600" height="900" alt="" />
+            <span id="feature-soon" class="soon">February 13</span>
+          </a>
+          <div class="body">
+            <div class="ticket" aria-hidden="true"><span class="m">FEB</span><span class="d">13</span><span class="w">Sat</span></div>
+            <h3>Valentine’s Fondue</h3>
+            <div class="facts">
+              <p class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span><b>Saturday, February 13</b> at 5:00 PM</span></p>
+              <p class="fact"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span>4th Floor Kitchen Room</span></p>
+            </div>
+            <p class="blurb">A chocolate fountain and a table full of things to dip. Bring anything dippable, from strawberries to pretzels.</p>
+            <a class="btn btn-go" href="/valentines/">RSVP &amp; pick a dipper
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            </a>
+            <p class="fine">Free. Couples, singles and friends all welcome.</p>
+          </div>
+        </article>
+
+        <div id="feature-empty" class="feature-empty" hidden>
+          <b>The next one’s in the works</b>
+          Nothing is on the calendar right now. Check back soon!
+        </div>
+      </section>
+
+      <!-- The schedule: every event in date order -->
+      <section class="section reveal" aria-labelledby="schedule-title">
+        <h2 id="schedule-title" class="label"><span class="dot" aria-hidden="true"></span>The schedule</h2>
+        <ol class="schedule">
+          <li class="year" aria-label="2026">2026</li>
+          <li>
+            <a class="row is-past" href="/" data-start="2026-12-12T17:00:00-05:00">
+              <span class="tile"><span class="m">DEC</span><span class="d">12</span></span>
+              <span class="txt"><span><span class="t">2026 Potluck</span><span class="s">Saturday · 5:00 PM · 4th Floor</span></span>
+              <span class="chip done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Done</span></span>
+              <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            </a>
+          </li>
+          <li class="year" aria-label="2027">2027</li>
+          <li>
+            <a class="row is-next" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+              <span class="tile"><span class="m">FEB</span><span class="d">13</span></span>
+              <span class="txt"><span><span class="t">Valentine’s Fondue</span><span class="s">Saturday · 5:00 PM · 4th Floor</span></span>
+              <span class="chip open">RSVP open</span></span>
+              <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            </a>
+          </li>
+          <li>
+            <div class="row is-tba">
+              <span class="tile"><span class="m">TBA</span></span>
+              <span><span class="t">More on the way</span><span class="s">Spring plans are in the works</span></span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Looking back -->
+      <section class="section reveal" aria-labelledby="past-title">
+        <h2 id="past-title" class="label"><span class="dot" aria-hidden="true"></span>Looking back</h2>
+        <article class="past">
+          <a class="art" href="/" tabindex="-1" aria-hidden="true"><img src="/events/potluck-2026.jpg" width="1600" height="900" alt="" loading="lazy" /></a>
+          <div class="body">
+            <p class="when">December 12, 2026</p>
+            <h3>2026 Potluck</h3>
+            <p class="blurb">The first one! Neighbors filled the table with homemade dishes, played trivia, and voted for their favorites.</p>
+            <p class="stats"><span><b>32</b> neighbors signed up</span><span><b>3</b> award winners</span></p>
+            <a class="btn btn-quiet" href="/">See the potluck page
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            </a>
+          </div>
+        </article>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap inner">
+      <p class="who">Presented by Leland Jenkins</p>
+      <p>Get-togethers for residents of The Edmund and their guests. Reston, VA.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var HOUR = 3600000, DAY = 24 * HOUR, now = Date.now();
+      // An event counts as over 6 hours after it starts.
+      function isOver(el) { return now > new Date(el.getAttribute('data-start')).getTime() + 6 * HOUR; }
+
+      // "Next up" card: show how soon it is, or step aside once it has happened.
+      var feature = document.getElementById('feature');
+      if (feature) {
+        var start = new Date(feature.getAttribute('data-start')).getTime();
+        if (isOver(feature)) {
+          feature.hidden = true;
+          document.getElementById('feature-empty').hidden = false;
+        } else {
+          var startDay = new Date(start); startDay.setHours(0, 0, 0, 0);
+          var today = new Date(now); today.setHours(0, 0, 0, 0);
+          var days = Math.round((startDay - today) / DAY);
+          document.getElementById('feature-soon').textContent =
+            now >= start ? 'Happening now' : days <= 0 ? 'Today!' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
+        }
+      }
+
+      // Schedule rows: anything that has happened is marked done.
+      var check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>';
+      Array.prototype.forEach.call(document.querySelectorAll('.row[data-start]'), function (row) {
+        if (!isOver(row) || row.classList.contains('is-past')) return;
+        row.classList.remove('is-next'); row.classList.add('is-past');
+        var chip = row.querySelector('.chip');
+        if (chip) { chip.className = 'chip done'; chip.innerHTML = check + 'Done'; }
+      });
+
+      // Sections ease in as you scroll (skipped when the phone asks for reduced motion).
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var els = document.querySelectorAll('.reveal');
+      if (!reduced && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-reveal');
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+        Array.prototype.forEach.call(els, function (el) { io.observe(el); });
+        setTimeout(function () { Array.prototype.forEach.call(els, function (el) { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in'); }); }, 1200);
+      }
+    })();
+  </script>
+</body>
+</html>
