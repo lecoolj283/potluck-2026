@@ -146,7 +146,7 @@
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (min-width: 640px) { .share { right: 16px; } .top h1 { font-size: 54px; } }
 
-    /* ---------- look 2: winter (Christmas). Decorations are cut from Leland's picture. ---------- */
+    /* ---------- look 2: winter (Christmas). Decorations are cut from Leland's picture, with a soft blur baked in. ---------- */
     .winter { display: none; }
     [data-look="winter"] .party { display: none; }
     [data-look="winter"] .winter { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -172,8 +172,8 @@
     .winter i { position: absolute; display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: center / 100% 100% no-repeat; top: calc(var(--y) * var(--v) + var(--drop)); }
     .winter .l { left: calc(var(--x) * var(--u)); } .winter .r { right: calc(var(--x) * var(--u)); }
     .winter .hang { top: calc(var(--y) * var(--u)); }
-    .winter .flake { background-image: url(/events/xmas-flake.svg); } .winter .sparkle { background-image: url(/events/xmas-sparkle.svg); }
-    .winter .dot { border-radius: 50%; background: #ecd3a4; }
+    .winter .flake { background-image: url(/events/xmas-flake.webp); } .winter .sparkle { background-image: url(/events/xmas-sparkle.webp); }
+    .winter .dot { background: radial-gradient(closest-side, #e6c587 25%, rgba(230, 197, 135, 0)); }
     .winter .glow { width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin: calc(-32 * var(--u)); background: radial-gradient(closest-side, rgba(255, 214, 110, .75), rgba(255, 214, 110, 0)); opacity: .35; }
     @media (min-width: 760px) { .winter { --u: min(.95px, .075vw); --v: .3px; --drop: 420px; } }
     @media (prefers-reduced-motion: no-preference) {
@@ -191,12 +191,12 @@
   </div>
   <div class="party party-top" aria-hidden="true"><i class="bunting"></i><i class="b2"></i><i class="b3"></i></div>
   <div class="winter" aria-hidden="true">
-    <i class="hang l" style="--x:0;--y:0;--w:404;--h:172;background-image:url(/events/xmas-garland-left.webp)"></i>
-    <i class="hang r" style="--x:0;--y:0;--w:404;--h:172;background-image:url(/events/xmas-garland-right.webp)"></i>
-    <i class="hang ball l" style="--x:18;--y:172;--w:100;--h:184;--o:50%;background-image:url(/events/xmas-ball-1.webp)"></i>
-    <i class="hang ball b l" style="--x:100;--y:172;--w:76;--h:86;--o:50%;background-image:url(/events/xmas-ball-2.webp)"></i>
-    <i class="hang ball b r" style="--x:97;--y:160;--w:76;--h:86;--o:50%;background-image:url(/events/xmas-ball-3.webp)"></i>
-    <i class="hang ball r" style="--x:19;--y:160;--w:94;--h:204;--o:50%;background-image:url(/events/xmas-ball-4.webp)"></i>
+    <i class="hang l" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-left.webp)"></i>
+    <i class="hang r" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-right.webp)"></i>
+    <i class="hang ball l" style="--x:2;--y:156;--w:132;--h:216;--o:50%;background-image:url(/events/xmas-ball-1.webp)"></i>
+    <i class="hang ball b l" style="--x:84;--y:156;--w:108;--h:118;--o:50%;background-image:url(/events/xmas-ball-2.webp)"></i>
+    <i class="hang ball b r" style="--x:81;--y:144;--w:108;--h:118;--o:50%;background-image:url(/events/xmas-ball-3.webp)"></i>
+    <i class="hang ball r" style="--x:3;--y:144;--w:126;--h:236;--o:50%;background-image:url(/events/xmas-ball-4.webp)"></i>
     <i class="hang glow l" style="--x:77;--y:71"></i>
     <i class="hang glow b l" style="--x:213;--y:63"></i>
     <i class="hang glow l" style="--x:154;--y:84"></i>
@@ -210,24 +210,24 @@
     <i class="hang glow b r" style="--x:212;--y:64"></i>
     <i class="hang glow r" style="--x:161;--y:86"></i>
     <i class="hang glow b r" style="--x:25;--y:108"></i>
-    <i class="hang r" style="--x:0;--y:410;--w:109;--h:90;background-image:url(/events/xmas-holly-1.webp)"></i>
-    <i class="hang l" style="--x:0;--y:580;--w:140;--h:142;background-image:url(/events/xmas-holly-2.webp)"></i>
-    <i class="r" style="--x:0;--y:1624;--w:123;--h:132;background-image:url(/events/xmas-holly-3.webp)"></i>
-    <i class="l" style="--x:26;--y:1590;--w:46;--h:50;background-image:url(/events/xmas-star-1.webp)"></i>
-    <i class="r" style="--x:93;--y:1724;--w:30;--h:32;background-image:url(/events/xmas-star-1.webp)"></i>
-    <i class="hang flake l" style="--x:72;--y:413;--w:60;--h:60"></i>
-    <i class="hang flake r" style="--x:126;--y:364;--w:42;--h:42"></i>
-    <i class="hang flake r" style="--x:34;--y:611;--w:68;--h:68"></i>
-    <i class="flake l" style="--x:-19;--y:897;--w:66;--h:66"></i>
-    <i class="flake l" style="--x:122;--y:1690;--w:40;--h:40"></i>
-    <i class="flake l" style="--x:39;--y:2359;--w:42;--h:42"></i>
-    <i class="flake r" style="--x:52;--y:2387;--w:66;--h:66"></i>
-    <i class="hang sparkle l" style="--x:125;--y:359;--w:38;--h:38"></i>
-    <i class="hang sparkle r" style="--x:179;--y:277;--w:16;--h:16"></i>
-    <i class="hang sparkle r" style="--x:10;--y:196;--w:38;--h:38"></i>
-    <i class="hang dot l" style="--x:44;--y:499;--w:12;--h:12"></i>
-    <i class="hang dot r" style="--x:20;--y:711;--w:10;--h:10"></i>
-    <i class="dot l" style="--x:24;--y:1720;--w:10;--h:10"></i>
+    <i class="hang r" style="--x:-16;--y:394;--w:141;--h:122;background-image:url(/events/xmas-holly-1.webp)"></i>
+    <i class="hang l" style="--x:-16;--y:564;--w:172;--h:174;background-image:url(/events/xmas-holly-2.webp)"></i>
+    <i class="r" style="--x:-16;--y:1608;--w:155;--h:164;background-image:url(/events/xmas-holly-3.webp)"></i>
+    <i class="l" style="--x:10;--y:1574;--w:78;--h:82;background-image:url(/events/xmas-star-1.webp)"></i>
+    <i class="r" style="--x:77;--y:1708;--w:62;--h:64;background-image:url(/events/xmas-star-1.webp)"></i>
+    <i class="hang flake l" style="--x:57;--y:398;--w:90;--h:90"></i>
+    <i class="hang flake r" style="--x:116;--y:354;--w:62;--h:62"></i>
+    <i class="hang flake r" style="--x:17;--y:594;--w:102;--h:102"></i>
+    <i class="flake l" style="--x:-35;--y:881;--w:98;--h:98"></i>
+    <i class="flake l" style="--x:112;--y:1680;--w:60;--h:60"></i>
+    <i class="flake l" style="--x:29;--y:2349;--w:62;--h:62"></i>
+    <i class="flake r" style="--x:36;--y:2371;--w:98;--h:98"></i>
+    <i class="hang sparkle l" style="--x:115;--y:349;--w:58;--h:58"></i>
+    <i class="hang sparkle r" style="--x:175;--y:273;--w:24;--h:24"></i>
+    <i class="hang sparkle r" style="--x:0;--y:186;--w:58;--h:58"></i>
+    <i class="hang dot l" style="--x:40;--y:495;--w:20;--h:20"></i>
+    <i class="hang dot r" style="--x:16;--y:707;--w:18;--h:18"></i>
+    <i class="dot l" style="--x:20;--y:1716;--w:18;--h:18"></i>
   </div>
   <main>
     <header class="col top">
