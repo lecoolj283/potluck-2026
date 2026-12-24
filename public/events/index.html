@@ -5,40 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
   <title>Events at The Edmund</title>
-  <meta name="description" content="See what's coming up at The Edmund. All are welcome!" />
+  <meta name="description" content="All are welcome!" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://potluck-2026.netlify.app/events/" />
   <meta property="og:title" content="Events at The Edmund" />
-  <meta property="og:description" content="See what's coming up at The Edmund. All are welcome!" />
+  <meta property="og:description" content="All are welcome!" />
   <meta property="og:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="1200" />
   <meta property="og:image:alt" content="Events at The Edmund, presented by Leland Jenkins." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
-  <script>
-    // Two looks while Leland decides: light is the default, add ?look=dark for the disco one.
-    if (/[?&]look=dark\b/.test(location.search)) { document.documentElement.className = 'dark'; document.querySelector('meta[name="theme-color"]').content = '#273035'; }
-  </script>
   <style>
-    /* A clean, link-in-bio style page: The Edmund's logo in a slate circle, a title, one big button for the next event,
+    /* A clean, link-in-bio style page: The Edmund's logo in a slate circle, a title, one RSVP button,
        a swipeable row of event cards, then the schedule as a stack of pills. One narrow column on every screen. */
     :root {
-      /* Three colors: slate, sand and white (the dark look trades white for night). Text is the deepest slate. */
+      /* Three colors: slate, sand and white Text is the deepest slate. */
       --slate: #52646f; --sand: #f2e1c0; --night: #273035;
       --page: #fff; --text: #273035; --soft: #52606a; --surface: #fff; --card: #fff; --line: #dfe5e8;
       --go: var(--slate); --go-text: #fff; --go-soft: #e3e9ec; --go-deep: #41515b;
       --dot: #f0f3f4; --dot-text: #273035; --dash: #b9c5cb;
       --shadow: rgba(39, 48, 53, .45);
+      /* The glow: a warm halo in the sand color, then a soft slate shadow underneath to lift things off the page. */
+      --edge: #efdfc2;
+      --glow: 0 0 0 1px var(--edge), 0 0 26px rgba(232, 196, 130, .42), 0 14px 24px -16px rgba(82, 100, 111, .55);
       --serif: Georgia, 'Liberation Serif', 'Times New Roman', serif;
       --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       --ease-out: cubic-bezier(.22, .8, .24, 1);
-    }
-    .dark {
-      --page: #273035; --text: #fff; --soft: #c3cdd2; --surface: #35424a; --card: #35424a; --line: #4a5a64;
-      --go: var(--sand); --go-text: #273035; --go-soft: #52606a; --go-deep: #d3bf98;
-      --dot: #52646f; --dot-text: #fff; --dash: #6d808b;
-      --shadow: rgba(0, 0, 0, .7);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -51,6 +44,7 @@
     button { font: inherit; color: inherit; }
     :focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 12px; }
     [hidden] { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .col { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 16px; }
 
     /* ---------- party background: stays put while the page scrolls over it.
@@ -65,107 +59,93 @@
     .party .b2 { right: -6px; top: 104px; width: 78px; height: 184px; background-image: url(/events/bg-balloon.webp); }
     .party .b3 { left: 4px; top: 70px; width: 80px; height: 189px; background-image: url(/events/bg-balloon-2.webp); }
     .party .b4 { right: -30px; top: 70%; width: 150px; height: 248px; background-image: url(/events/bg-balloons.webp); transform: scaleX(-1); }
-    .party .lights { inset: 0; background: url(/events/bg-disco-lights.svg) -12px -6px / 900px 1100px no-repeat; }
-    .party .cord { left: 57px; top: 0; width: 2px; height: 64px; background: #6d808b; }
-    .party .ball { left: 14px; top: 60px; width: 88px; height: 88px; background-image: url(/events/bg-disco-ball.svg); }
-    .party .ball2 { right: -70px; bottom: -40px; width: 190px; height: 190px; opacity: .18; background-image: url(/events/bg-disco-ball.svg); }
-    html:not(.dark) .party .night, .dark .party .day { display: none; }
-    .top { padding-top: 62px !important; } .dark .top { padding-top: 48px !important; }
-    @media (max-width: 359px) { .party .ball { left: 4px; width: 74px; height: 74px; } .party .cord { left: 40px; } }
     @media (min-width: 760px) {
       .party .b1 { left: 6%; top: 48%; width: 230px; height: 380px; } .party .b4 { right: 7%; top: 52%; width: 210px; height: 346px; }
       .party .b2 { right: 13%; top: 14%; width: 124px; height: 293px; } .party .b3 { left: 14%; top: 12%; width: 116px; height: 274px; }
-      .party .ball { left: 12%; top: 90px; width: 180px; height: 180px; } .party .cord { left: calc(12% + 89px); height: 96px; }
-      .party .lights { inset: 0 0 0 calc(12% - 50px); background-position: 0 -40px; background-size: 1800px 2200px; }
       .party .confetti { -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 330px), transparent calc(50% - 250px), transparent calc(50% + 250px), #000 calc(50% + 330px)); mask-image: linear-gradient(90deg, #000 calc(50% - 330px), transparent calc(50% - 250px), transparent calc(50% + 250px), #000 calc(50% + 330px)); }
     }
     @media (prefers-reduced-motion: no-preference) {
       .party .b1, .party .b2, .party .b3 { animation: float 7s ease-in-out infinite alternate; } .party .b2 { animation-duration: 9s; animation-delay: -4s; } .party .b3 { animation-duration: 8s; animation-delay: -2s; }
-      .party .lights { animation: shimmer 5s ease-in-out infinite alternate; }
     }
     @keyframes float { from { transform: translateY(6px) rotate(-1.5deg); } to { transform: translateY(-8px) rotate(1.5deg); } }
-    @keyframes shimmer { from { opacity: .65; } to { opacity: 1; } }
 
     /* ---------- top ---------- */
-    .top { position: relative; padding-top: 30px; text-align: center; }
-    .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text);
-      display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
+    .top { position: relative; padding-top: 62px; text-align: center; }
+    .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text);
+      display: grid; place-items: center; cursor: pointer; box-shadow: var(--glow); transition: transform .12s var(--ease-out); }
     .share:active { transform: scale(.94); }
     .share svg { width: 19px; height: 19px; }
     .badge { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate);
-      box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--sand), 0 18px 32px -18px var(--shadow); }
+      box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--sand), 0 0 44px 8px rgba(232, 196, 130, .6), 0 22px 34px -16px rgba(82, 100, 111, .7); }
     .badge img { width: 102px; height: auto; }
     .top h1 { margin-top: 22px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
     .lede { margin: 10px auto 0; max-width: 40ch; text-wrap: balance; font-size: 17px; line-height: 1.45; color: var(--soft); }
 
     /* ---------- pills ---------- */
-    .pill { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 16px 10px 12px;
-      border-radius: 34px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 10px 22px -16px var(--shadow);
+    .pill { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 20px 10px 12px;
+      border-radius: 34px; background: var(--surface); box-shadow: var(--glow);
       transition: transform .12s var(--ease-out), box-shadow .18s; }
     a.pill:active { transform: scale(.98); }
-    @media (hover: hover) { a.pill:hover { box-shadow: 0 0 0 1px var(--dash), 0 14px 26px -16px var(--shadow); } }
-    .pill .go { width: 18px; height: 18px; color: var(--soft); opacity: .75; }
-    .pill .t { display: block; font: 700 17px/1.2 var(--serif); }
-    .pill .s { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.3; color: var(--soft); }
+    @media (hover: hover) { a.pill:hover, a.card:hover { transform: translateY(-2px); } }
+    .pill .t { font: 700 18px/1.2 var(--serif); }
+    .pill .when { font-size: 14.5px; color: var(--soft); white-space: nowrap; }
+    .pill .when svg { display: block; width: 18px; height: 18px; color: var(--slate); }
     .date { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--dot); color: var(--dot-text); }
     .date .m { display: block; font: 800 8.5px/1 var(--sans); letter-spacing: .12em; padding-left: .12em; opacity: .8; }
     .date .d { display: block; margin-top: 1px; font: 700 17px/1 var(--serif); font-variant-numeric: lining-nums; }
-    .pill.go-big { margin-top: 22px; background: var(--go); color: var(--go-text); box-shadow: 0 2px 0 var(--go-deep), 0 14px 26px -14px var(--shadow); }
-    .pill.go-big .date { background: var(--sand); color: var(--night); }
-    .dark .pill.go-big .date { background: var(--night); color: var(--sand); }
-    .pill.go-big .s { color: var(--go-soft); } .pill.go-big .go { color: inherit; opacity: 1; }
+    .rsvp { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; min-width: 230px; min-height: 60px; padding: 0 30px;
+      border-radius: 30px; background: linear-gradient(#5f737f, var(--go)); color: var(--go-text); font: 700 20px/1 var(--serif); letter-spacing: .01em;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 2px 0 var(--go-deep), 0 16px 28px -10px rgba(82, 100, 111, .75); transition: transform .12s var(--ease-out); }
+    .rsvp::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 5px rgba(242, 225, 192, .55), 0 0 40px 12px rgba(232, 196, 130, .75); }   /* the halo */
+    .rsvp:active { transform: translateY(2px) scale(.98); }
+    .rsvp svg { width: 18px; height: 18px; }
     .pill.is-next .date { background: var(--sand); color: var(--night); }
     .pill.is-tba { background: var(--page); box-shadow: none; border: 1.5px dashed var(--dash); }
     .pill.is-tba .date { background: transparent; border: 1.5px dashed var(--dash); }
     .pill.is-tba .t { font-weight: 400; font-style: italic; color: var(--soft); }
-    .tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 4px 8px; border-radius: 999px; font: 700 11px/1 var(--sans); vertical-align: 2px; white-space: nowrap; }
-    .tag svg { width: 11px; height: 11px; }
-    .tag.open { background: var(--sand); color: var(--night); } .tag.done { background: var(--dot); color: var(--dot-text); }
 
     /* ---------- section titles ---------- */
     .title { margin-top: 34px; text-align: center; font: 700 19px/1.2 var(--serif); }
 
     /* ---------- swipeable event cards ---------- */
-    .rail { margin-top: 14px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-      padding: 4px max(16px, calc((100vw - 520px) / 2 + 16px)) 22px; scroll-padding-left: max(16px, calc((100vw - 520px) / 2 + 16px)); scrollbar-width: none; }
+    .rail { margin-top: 0; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      padding: 40px max(16px, calc((100vw - 520px) / 2 + 16px)) 44px;   /* room for the glow, which a scrolling row would clip */
+       scroll-padding-left: max(16px, calc((100vw - 520px) / 2 + 16px)); scrollbar-width: none; }
     .rail::-webkit-scrollbar { display: none; }
     .card { flex: 0 0 auto; width: min(74vw, 330px); scroll-snap-align: start; border-radius: 26px; padding: 8px 8px 14px; background: var(--card);
-      box-shadow: 0 0 0 1px var(--line), 0 14px 26px -20px var(--shadow); transition: transform .12s var(--ease-out); }
+      box-shadow: var(--glow); transition: transform .12s var(--ease-out); }
     a.card:active { transform: scale(.98); }
     .card .art { position: relative; display: block; height: 0; padding-top: 66.6667%; border-radius: 20px; overflow: hidden; background: #fcf3ef; }
     .card .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
-    .card h3 { margin: 12px 8px 0; font: 700 19px/1.2 var(--serif); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .card h3 .tag { margin-left: 0; }
-    .card p { margin: 4px 8px 0; font-size: 14px; line-height: 1.35; color: var(--soft); }
-    .card.soon-card { display: grid; place-content: center; text-align: center; border: 1.5px dashed var(--dash); background: var(--page); box-shadow: none; padding: 20px; }
-    .card.soon-card h3 { display: block; margin: 0; font-style: italic; font-weight: 400; color: var(--soft); }
-    .dots { display: flex; justify-content: center; gap: 7px; margin-top: -6px; }
+    .card h3 { margin: 13px 8px 0; font: 700 20px/1.2 var(--serif); }
+    .card p { margin: 3px 8px 0; font-size: 15px; line-height: 1.35; color: var(--soft); }
+    @media (min-width: 760px) { .rail { padding-left: 24px; padding-right: 24px; scroll-padding-left: 24px; } .card:first-child { margin-left: auto; } .card:last-child { margin-right: auto; } }   /* centered when they all fit */
+    .dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: -28px; }
     .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
     .dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--dash); transition: width .2s var(--ease-out), background-color .2s; }
     .dots button[aria-current="true"] i { width: 18px; border-radius: 4px; background: var(--go); }
 
     /* ---------- schedule ---------- */
-    .list { margin-top: 14px; display: grid; gap: 10px; }
-    .year { margin: 8px 0 -2px; text-align: center; font: 700 12px/1 var(--sans); letter-spacing: .22em; padding-left: .22em; color: var(--soft); font-variant-numeric: lining-nums; }
+    .list { margin-top: 18px; display: grid; gap: 16px; }
 
-    footer { margin-top: 44px; padding: 22px 0 calc(26px + env(safe-area-inset-bottom)); text-align: center; font-size: 13.5px; line-height: 1.5; color: var(--soft); background: var(--page); border-top: 1px solid var(--line); }
-    footer b { display: block; font: 400 16px/1.3 var(--serif); color: var(--text); }
+    footer { margin-top: 44px; padding: 22px 0 calc(26px + env(safe-area-inset-bottom)); text-align: center; font: 400 15px/1.4 var(--serif); color: var(--soft); }
 
     @media (prefers-reduced-motion: no-preference) {
       .top > *, main > .col > * { animation: rise .6s var(--ease-out) both; }
       .top > *:nth-child(3) { animation-delay: .05s; } .top > *:nth-child(4) { animation-delay: .1s; } .top > *:nth-child(5) { animation-delay: .15s; }
       .rail { scroll-behavior: smooth; }
+      .rsvp::before { animation: glow 3.2s ease-in-out infinite alternate; }   /* fades only, so it stays light on phones */
     }
+    @keyframes glow { from { opacity: .45; } to { opacity: 1; } }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    @media (min-width: 640px) { .top { padding-top: 48px; } .share { right: 16px; } .top h1 { font-size: 54px; } }
+    @media (min-width: 640px) { .share { right: 16px; } .top h1 { font-size: 54px; } }
   </style>
 </head>
 <body>
   <div class="party" aria-hidden="true">
-    <i class="day confetti"></i><i class="day b1"></i><i class="day b4"></i>
-    <i class="night lights"></i><i class="night cord"></i><i class="night ball"></i><i class="night ball2"></i>
+    <i class="confetti"></i><i class="b1"></i><i class="b4"></i>
   </div>
-  <div class="party party-top" aria-hidden="true"><i class="day bunting"></i><i class="day b2"></i><i class="day b3"></i></div>
+  <div class="party party-top" aria-hidden="true"><i class="bunting"></i><i class="b2"></i><i class="b3"></i></div>
   <main>
     <header class="col top">
       <button id="share" class="share" type="button" aria-label="Share this page">
@@ -173,30 +153,27 @@
       </button>
       <div class="badge"><img src="/events/the-edmund-logo-white.png" width="400" height="117" alt="The Edmund" /></div>
       <h1>Events</h1>
-      <p class="lede">See what’s coming up. All are welcome!</p>
+      <p class="lede">All are welcome!</p>
 
-      <a id="next" class="pill go-big" href="/valentines/" data-start="2027-02-13T17:00:00-05:00" style="text-align:left">
-        <span class="date"><span class="m">FEB</span><span class="d">13</span></span>
-        <span><span class="t">RSVP for Valentine’s Fondue</span><span class="s"><span id="next-soon">Saturday, February 13</span> · 5:00 PM</span></span>
-        <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+      <a id="next" class="rsvp" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">RSVP for Feb 13
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
       </a>
     </header>
 
     <!-- Every event as a card you can swipe through -->
     <section aria-labelledby="all-title">
-      <h2 id="all-title" class="title col">All events</h2>
+      <h2 id="all-title" class="sr">All events</h2>
       <div id="rail" class="rail" tabindex="0" aria-label="Events, swipe sideways">
         <a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
           <span class="art"><img src="/events/photo-fondue-660.webp" srcset="/events/photo-fondue-660.webp 660w, /events/photo-fondue-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" /></span>
-          <h3>Valentine’s Fondue <span class="chip tag open">Next up</span></h3>
-          <p>Sat, Feb 13 · 5:00 PM · 4th Floor</p>
+          <h3>Valentine’s Fondue</h3>
+          <p>Feb 13</p>
         </a>
         <a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
           <span class="art"><img src="/events/photo-potluck-660.webp" srcset="/events/photo-potluck-660.webp 660w, /events/photo-potluck-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" loading="lazy" /></span>
-          <h3>2026 Potluck <span class="chip tag done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Done</span></h3>
-          <p>Sat, Dec 12 · 32 neighbors signed up</p>
+          <h3>2026 Potluck</h3>
+          <p>Dec 12</p>
         </a>
-        <div class="card soon-card"><h3>More on the way</h3><p>Spring plans are in the works</p></div>
       </div>
       <div id="dots" class="dots" aria-hidden="true"></div>
     </section>
@@ -205,65 +182,42 @@
     <section class="col" aria-labelledby="schedule-title">
       <h2 id="schedule-title" class="title">Schedule</h2>
       <ol class="list">
-        <li class="year">2026</li>
         <li>
-          <a class="pill row is-past" href="/" data-start="2026-12-12T17:00:00-05:00">
-            <span class="date"><span class="m">DEC</span><span class="d">12</span></span>
-            <span><span class="t">2026 Potluck <span class="tag done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Done</span></span><span class="s">Saturday · 5:00 PM · 4th Floor</span></span>
-            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+          <a class="pill row" href="/" data-start="2026-12-12T17:00:00-05:00">
+            <span class="date"><span class="m">DEC</span><span class="d">12</span></span><span class="t">2026 Potluck</span><span class="when">5 PM</span>
           </a>
         </li>
-        <li class="year">2027</li>
         <li>
           <a class="pill row is-next" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
-            <span class="date"><span class="m">FEB</span><span class="d">13</span></span>
-            <span><span class="t">Valentine’s Fondue <span class="tag open">RSVP open</span></span><span class="s">Saturday · 5:00 PM · 4th Floor</span></span>
-            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+            <span class="date"><span class="m">FEB</span><span class="d">13</span></span><span class="t">Valentine’s Fondue</span><span class="when">5 PM</span>
           </a>
         </li>
         <li>
-          <div class="pill is-tba">
-            <span class="date"><span class="m">TBA</span></span>
-            <span><span class="t">More on the way</span><span class="s">Spring plans are in the works</span></span>
-          </div>
+          <div class="pill is-tba"><span class="date"><span class="m">TBA</span></span><span class="t">More soon</span></div>
         </li>
       </ol>
     </section>
   </main>
 
   <footer>
-    <div class="col"><b>Presented by Leland Jenkins</b>For residents of The Edmund and their guests.</div>
+    <div class="col">Presented by Leland Jenkins</div>
   </footer>
 
   <script>
     (function () {
-      var HOUR = 3600000, DAY = 24 * HOUR, now = Date.now();
+      var HOUR = 3600000, now = Date.now();
       var check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>';
       // An event counts as over 6 hours after it starts.
       function isOver(el) { return now > new Date(el.getAttribute('data-start')).getTime() + 6 * HOUR; }
 
-      // The big button: say how soon the next event is, or step aside once it has happened.
+      // The RSVP button steps aside once its event has happened.
       var next = document.getElementById('next');
-      if (next) {
-        if (isOver(next)) next.hidden = true;
-        else {
-          var start = new Date(next.getAttribute('data-start')).getTime();
-          var startDay = new Date(start); startDay.setHours(0, 0, 0, 0);
-          var today = new Date(now); today.setHours(0, 0, 0, 0);
-          var days = Math.round((startDay - today) / DAY);
-          document.getElementById('next-soon').textContent =
-            now >= start ? 'Happening now' : days <= 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
-        }
-      }
-      // Cards and schedule rows: anything that has happened is marked done.
-      Array.prototype.forEach.call(document.querySelectorAll('.card[data-start]'), function (card) {
-        var chip = card.querySelector('.chip');
-        if (isOver(card) && chip && !chip.classList.contains('done')) { chip.className = 'chip tag done'; chip.innerHTML = check + 'Done'; }
-      });
+      if (next && isOver(next)) next.hidden = true;
+      // Schedule rows: a check mark takes the place of the time once an event is done.
       Array.prototype.forEach.call(document.querySelectorAll('.row[data-start]'), function (row) {
-        if (!isOver(row) || row.classList.contains('is-past')) return;
-        row.classList.remove('is-next'); row.classList.add('is-past');
-        var tag = row.querySelector('.tag'); if (tag) { tag.className = 'tag done'; tag.innerHTML = check + 'Done'; }
+        if (!isOver(row)) return;
+        row.classList.remove('is-next');
+        row.querySelector('.when').innerHTML = check + '<span class="sr">Done</span>';
       });
 
       // Dots under the cards: show which card is in view, tap one to jump to it.
@@ -273,11 +227,12 @@
         cards.forEach(function (c, i) { var d = Math.abs(c.getBoundingClientRect().left - x - parseFloat(getComputedStyle(rail).paddingLeft)); if (d < bd) { bd = d; best = i; } });
         if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) best = cards.length - 1;
         return best; }
-      function paint() { var k = current(); btns.forEach(function (b, i) { b.setAttribute('aria-current', i === k ? 'true' : 'false'); }); }
+      function paint() { dots.style.visibility = rail.scrollWidth > rail.clientWidth + 4 ? '' : 'hidden'; var k = current(); btns.forEach(function (b, i) { b.setAttribute('aria-current', i === k ? 'true' : 'false'); }); }
       cards.forEach(function (c, i) { var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.innerHTML = '<i></i>';
         b.addEventListener('click', function () { rail.scrollLeft = c.offsetLeft - parseFloat(getComputedStyle(rail).paddingLeft); });
         dots.appendChild(b); btns.push(b); });
       var tick = 0; rail.addEventListener('scroll', function () { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; paint(); }); }, { passive: true });
+      window.addEventListener('resize', paint);
       paint();
 
       // Share button: the phone's own share sheet, or copy the link.
