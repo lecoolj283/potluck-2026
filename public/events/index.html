@@ -17,12 +17,15 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
   <style>
-    /* A clean, link-in-bio style page: The Edmund's logo in a bright circle, a title, one RSVP button,
+    /* A clean, link-in-bio style page: The Edmund's logo in a slate circle, a title, one RSVP button,
        a swipeable row of event cards, then the schedule as a stack of pills. One narrow column on every screen. */
     :root {
-      /* Three party colors on white: blue for the page itself and its button, then one color per event (pink Valentine's, yellow potluck). Text is a deep navy. */
-      --blue: #2f45e5; --blue-deep: #1f31b0; --pink: #de1f78; --sun: #ffc933; --ink: #191d4d; --soft: #565b85;
-      --page: #fff; --text: var(--ink); --line: #e1e4fa; --dash: #b3bbf2; --shadow: rgba(25, 29, 77, .45);
+      /* Three colors: slate, sand and white Text is the deepest slate. */
+      --slate: #52646f; --sand: #f2e1c0; --night: #273035;
+      --page: #fff; --text: #273035; --soft: #52606a; --surface: #fff; --card: #fff; --line: #dfe5e8;
+      --go: var(--slate); --go-text: #fff; --go-soft: #e3e9ec; --go-deep: #41515b;
+      --dot: #f0f3f4; --dot-text: #273035; --dash: #b9c5cb;
+      --shadow: rgba(39, 48, 53, .45);
       --serif: Georgia, 'Liberation Serif', 'Times New Roman', serif;
       --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       --ease-out: cubic-bezier(.22, .8, .24, 1);
@@ -36,7 +39,7 @@
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; }
     button { font: inherit; color: inherit; }
-    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 12px; }
+    :focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 12px; }
     [hidden] { display: none !important; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .col { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 16px; }
@@ -65,42 +68,34 @@
 
     /* ---------- top ---------- */
     .top { position: relative; padding-top: 62px; text-align: center; }
-    .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--text);
+    .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text);
       display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
     .share:active { transform: scale(.94); }
     .share svg { width: 19px; height: 19px; }
-    .badge { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--blue);
-      box-shadow: 0 0 0 5px var(--page), 0 0 0 9px var(--sun), 0 18px 32px -18px var(--shadow); }
+    .badge { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate);
+      box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--sand), 0 18px 32px -18px var(--shadow); }
     .badge img { width: 102px; height: auto; }
     .top h1 { margin-top: 22px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
     .lede { margin: 10px auto 0; max-width: 40ch; text-wrap: balance; font-size: 17px; line-height: 1.45; color: var(--soft); }
 
-    /* ---------- one color per event ---------- */
-    .valentine { --c: var(--pink); --on: #fff; } .potluck { --c: var(--sun); --on: var(--ink); }
-
-    /* ---------- a single confetti pop from behind the logo when the page opens ---------- */
-    .hero { position: relative; width: 132px; margin: 0 auto; }
-    .hero .badge { position: relative; }
-    .pop i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4px; border-radius: 2px; opacity: 0; }
-    .pop i:nth-child(3n) { border-radius: 50%; } .pop i:nth-child(3n+1) { width: 14px; height: 6px; border-radius: 3px; }
-
     /* ---------- pills ---------- */
     .pill { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 20px 10px 12px;
-      border-radius: 34px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 10px 22px -16px var(--shadow);
+      border-radius: 34px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 10px 22px -16px var(--shadow);
       transition: transform .12s var(--ease-out), box-shadow .18s; }
     a.pill:active { transform: scale(.98); }
     @media (hover: hover) { a.pill:hover, a.card:hover { transform: translateY(-2px); } }
     .pill .t { font: 700 18px/1.2 var(--serif); }
     .pill .when { font-size: 14.5px; color: var(--soft); white-space: nowrap; }
-    .pill .when svg { display: block; width: 18px; height: 18px; color: var(--blue); }
-    .date { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--c, var(--blue)); color: var(--on, #fff); }
-    .date .m { display: block; font: 800 8.5px/1 var(--sans); letter-spacing: .12em; padding-left: .12em; }
+    .pill .when svg { display: block; width: 18px; height: 18px; color: var(--slate); }
+    .date { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--dot); color: var(--dot-text); }
+    .date .m { display: block; font: 800 8.5px/1 var(--sans); letter-spacing: .12em; padding-left: .12em; opacity: .8; }
     .date .d { display: block; margin-top: 1px; font: 700 17px/1 var(--serif); font-variant-numeric: lining-nums; }
-    .pill.go-big { margin-top: 22px; text-align: left; background: var(--blue); color: #fff; box-shadow: 0 3px 0 var(--blue-deep), 0 14px 26px -14px var(--shadow); }
-    .pill.go-big .date { background: var(--sun); color: var(--ink); }
+    .pill.go-big { margin-top: 22px; text-align: left; background: var(--go); color: var(--go-text); box-shadow: 0 2px 0 var(--go-deep), 0 14px 26px -14px var(--shadow); }
+    .pill.go-big .date { background: var(--sand); color: var(--night); }
     .pill.go-big > svg { width: 18px; height: 18px; }
+    .pill.is-next .date { background: var(--sand); color: var(--night); }
     .pill.is-tba { background: var(--page); box-shadow: none; border: 1.5px dashed var(--dash); }
-    .pill.is-tba .date { background: transparent; color: var(--blue); border: 1.5px dashed var(--dash); }
+    .pill.is-tba .date { background: transparent; border: 1.5px dashed var(--dash); }
     .pill.is-tba .t { font-weight: 400; font-style: italic; color: var(--soft); }
 
     /* ---------- section titles ---------- */
@@ -111,18 +106,18 @@
       padding: 28px max(16px, calc((100vw - 520px) / 2 + 16px)) 28px;   /* room for the shadow, which a scrolling row would clip */
        scroll-padding-left: max(16px, calc((100vw - 520px) / 2 + 16px)); scrollbar-width: none; }
     .rail::-webkit-scrollbar { display: none; }
-    .card { flex: 0 0 auto; width: min(74vw, 330px); scroll-snap-align: start; border-radius: 26px; padding: 8px 8px 14px; background: var(--c); color: var(--on);
-      box-shadow: 0 16px 26px -20px var(--shadow); transition: transform .12s var(--ease-out); }
+    .card { flex: 0 0 auto; width: min(74vw, 330px); scroll-snap-align: start; border-radius: 26px; padding: 8px 8px 14px; background: var(--card);
+      box-shadow: 0 0 0 1px var(--line), 0 14px 26px -20px var(--shadow); transition: transform .12s var(--ease-out); }
     a.card:active { transform: scale(.98); }
     .card .art { position: relative; display: block; height: 0; padding-top: 66.6667%; border-radius: 20px; overflow: hidden; background: #fcf3ef; }
     .card .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
     .card h3 { margin: 13px 8px 0; font: 700 20px/1.2 var(--serif); }
-    .card p { margin: 3px 8px 0; font-size: 15px; line-height: 1.35; }
+    .card p { margin: 3px 8px 0; font-size: 15px; line-height: 1.35; color: var(--soft); }
     @media (min-width: 760px) { .rail { padding-left: 24px; padding-right: 24px; scroll-padding-left: 24px; } .card:first-child { margin-left: auto; } .card:last-child { margin-right: auto; } }   /* centered when they all fit */
     .dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: -12px; }
     .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
     .dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--dash); transition: width .2s var(--ease-out), background-color .2s; }
-    .dots button[aria-current="true"] i { width: 18px; border-radius: 4px; background: var(--blue); }
+    .dots button[aria-current="true"] i { width: 18px; border-radius: 4px; background: var(--go); }
 
     /* ---------- schedule ---------- */
     .list { margin-top: 18px; display: grid; gap: 12px; }
@@ -148,7 +143,7 @@
       <button id="share" class="share" type="button" aria-label="Share this page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7.5 7.5 12 3 16.5 7.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
-      <div class="hero"><div id="pop" class="pop" aria-hidden="true"></div><div class="badge"><img src="/events/the-edmund-logo-white.png" width="400" height="117" alt="The Edmund" /></div></div>
+      <div class="badge"><img src="/events/the-edmund-logo-white.png" width="400" height="117" alt="The Edmund" /></div>
       <h1>Events</h1>
       <p class="lede">All are welcome!</p>
 
@@ -162,12 +157,12 @@
     <section aria-labelledby="all-title">
       <h2 id="all-title" class="sr">All events</h2>
       <div id="rail" class="rail" tabindex="0" aria-label="Events, swipe sideways">
-        <a class="card valentine" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+        <a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
           <span class="art"><img src="/events/photo-fondue-660.webp" srcset="/events/photo-fondue-660.webp 660w, /events/photo-fondue-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" /></span>
           <h3>Valentine’s Fondue</h3>
           <p>Feb 13</p>
         </a>
-        <a class="card potluck" href="/" data-start="2026-12-12T17:00:00-05:00">
+        <a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
           <span class="art"><img src="/events/photo-potluck-660.webp" srcset="/events/photo-potluck-660.webp 660w, /events/photo-potluck-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" loading="lazy" /></span>
           <h3>2026 Potluck</h3>
           <p>Dec 12</p>
@@ -181,12 +176,12 @@
       <h2 id="schedule-title" class="title">Schedule</h2>
       <ol class="list">
         <li>
-          <a class="pill row potluck" href="/" data-start="2026-12-12T17:00:00-05:00">
+          <a class="pill row" href="/" data-start="2026-12-12T17:00:00-05:00">
             <span class="date"><span class="m">DEC</span><span class="d">12</span></span><span class="t">2026 Potluck</span><span class="when">5 PM</span>
           </a>
         </li>
         <li>
-          <a class="pill row valentine" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+          <a class="pill row is-next" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
             <span class="date"><span class="m">FEB</span><span class="d">13</span></span><span class="t">Valentine’s Fondue</span><span class="when">5 PM</span>
           </a>
         </li>
@@ -214,23 +209,9 @@
       // Schedule rows: a check mark takes the place of the time once an event is done.
       Array.prototype.forEach.call(document.querySelectorAll('.row[data-start]'), function (row) {
         if (!isOver(row)) return;
+        row.classList.remove('is-next');
         row.querySelector('.when').innerHTML = check + '<span class="sr">Done</span>';
       });
-
-      // Confetti: 28 small pieces fly out and fall once, then are removed. Skipped when the phone asks for less motion.
-      var pop = document.getElementById('pop');
-      if (pop.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        var colors = ['#2f45e5', '#ff5c9a', '#ffc933'];
-        for (var i = 0; i < 28; i++) (function (i) {
-          var p = document.createElement('i'), a = i / 28 * 2 * Math.PI, d = 105 + (i * 37) % 70, x = Math.cos(a) * d, y = Math.sin(a) * d * .8 - 20, turn = 200 + (i * 71) % 400;
-          p.style.background = colors[i % 3]; pop.appendChild(p);
-          p.animate([
-            { transform: 'translate(0,0) scale(.4)', opacity: 1, easing: 'cubic-bezier(.12,.8,.3,1)' },
-            { transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + turn * .6 + 'deg)', opacity: 1, offset: .4, easing: 'ease-in' },
-            { transform: 'translate(' + x * 1.12 + 'px,' + (y + 130) + 'px) rotate(' + turn + 'deg)', opacity: 0 }
-          ], { duration: 1900 + (i * 53) % 500, delay: 350, fill: 'none' }).onfinish = function () { p.remove(); };
-        })(i);
-      }
 
       // Dots under the cards: show which card is in view, tap one to jump to it.
       var rail = document.getElementById('rail'), dots = document.getElementById('dots');
