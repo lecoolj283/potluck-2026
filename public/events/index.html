@@ -26,9 +26,6 @@
       --go: var(--slate); --go-text: #fff; --go-soft: #e3e9ec; --go-deep: #41515b;
       --dot: #f0f3f4; --dot-text: #273035; --dash: #b9c5cb;
       --shadow: rgba(39, 48, 53, .45);
-      /* The glow: a warm halo in the sand color, then a soft slate shadow underneath to lift things off the page. */
-      --edge: #efdfc2;
-      --glow: 0 0 0 1px var(--edge), 0 0 26px rgba(232, 196, 130, .42), 0 14px 24px -16px rgba(82, 100, 111, .55);
       --serif: Georgia, 'Liberation Serif', 'Times New Roman', serif;
       --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       --ease-out: cubic-bezier(.22, .8, .24, 1);
@@ -71,19 +68,19 @@
 
     /* ---------- top ---------- */
     .top { position: relative; padding-top: 62px; text-align: center; }
-    .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text);
-      display: grid; place-items: center; cursor: pointer; box-shadow: var(--glow); transition: transform .12s var(--ease-out); }
+    .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
     .share:active { transform: scale(.94); }
     .share svg { width: 19px; height: 19px; }
     .badge { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate);
-      box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--sand), 0 0 44px 8px rgba(232, 196, 130, .6), 0 22px 34px -16px rgba(82, 100, 111, .7); }
+      box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--sand), 0 18px 32px -18px var(--shadow); }
     .badge img { width: 102px; height: auto; }
     .top h1 { margin-top: 22px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
     .lede { margin: 10px auto 0; max-width: 40ch; text-wrap: balance; font-size: 17px; line-height: 1.45; color: var(--soft); }
 
     /* ---------- pills ---------- */
     .pill { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 20px 10px 12px;
-      border-radius: 34px; background: var(--surface); box-shadow: var(--glow);
+      border-radius: 34px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 10px 22px -16px var(--shadow);
       transition: transform .12s var(--ease-out), box-shadow .18s; }
     a.pill:active { transform: scale(.98); }
     @media (hover: hover) { a.pill:hover, a.card:hover { transform: translateY(-2px); } }
@@ -93,12 +90,9 @@
     .date { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--dot); color: var(--dot-text); }
     .date .m { display: block; font: 800 8.5px/1 var(--sans); letter-spacing: .12em; padding-left: .12em; opacity: .8; }
     .date .d { display: block; margin-top: 1px; font: 700 17px/1 var(--serif); font-variant-numeric: lining-nums; }
-    .rsvp { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; min-width: 230px; min-height: 60px; padding: 0 30px;
-      border-radius: 30px; background: linear-gradient(#5f737f, var(--go)); color: var(--go-text); font: 700 20px/1 var(--serif); letter-spacing: .01em;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 2px 0 var(--go-deep), 0 16px 28px -10px rgba(82, 100, 111, .75); transition: transform .12s var(--ease-out); }
-    .rsvp::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 0 0 5px rgba(242, 225, 192, .55), 0 0 40px 12px rgba(232, 196, 130, .75); }   /* the halo */
-    .rsvp:active { transform: translateY(2px) scale(.98); }
-    .rsvp svg { width: 18px; height: 18px; }
+    .pill.go-big { margin-top: 22px; text-align: left; background: var(--go); color: var(--go-text); box-shadow: 0 2px 0 var(--go-deep), 0 14px 26px -14px var(--shadow); }
+    .pill.go-big .date { background: var(--sand); color: var(--night); }
+    .pill.go-big > svg { width: 18px; height: 18px; }
     .pill.is-next .date { background: var(--sand); color: var(--night); }
     .pill.is-tba { background: var(--page); box-shadow: none; border: 1.5px dashed var(--dash); }
     .pill.is-tba .date { background: transparent; border: 1.5px dashed var(--dash); }
@@ -109,24 +103,24 @@
 
     /* ---------- swipeable event cards ---------- */
     .rail { margin-top: 0; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-      padding: 40px max(16px, calc((100vw - 520px) / 2 + 16px)) 44px;   /* room for the glow, which a scrolling row would clip */
+      padding: 28px max(16px, calc((100vw - 520px) / 2 + 16px)) 28px;   /* room for the shadow, which a scrolling row would clip */
        scroll-padding-left: max(16px, calc((100vw - 520px) / 2 + 16px)); scrollbar-width: none; }
     .rail::-webkit-scrollbar { display: none; }
     .card { flex: 0 0 auto; width: min(74vw, 330px); scroll-snap-align: start; border-radius: 26px; padding: 8px 8px 14px; background: var(--card);
-      box-shadow: var(--glow); transition: transform .12s var(--ease-out); }
+      box-shadow: 0 0 0 1px var(--line), 0 14px 26px -20px var(--shadow); transition: transform .12s var(--ease-out); }
     a.card:active { transform: scale(.98); }
     .card .art { position: relative; display: block; height: 0; padding-top: 66.6667%; border-radius: 20px; overflow: hidden; background: #fcf3ef; }
     .card .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
     .card h3 { margin: 13px 8px 0; font: 700 20px/1.2 var(--serif); }
     .card p { margin: 3px 8px 0; font-size: 15px; line-height: 1.35; color: var(--soft); }
     @media (min-width: 760px) { .rail { padding-left: 24px; padding-right: 24px; scroll-padding-left: 24px; } .card:first-child { margin-left: auto; } .card:last-child { margin-right: auto; } }   /* centered when they all fit */
-    .dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: -28px; }
+    .dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: -12px; }
     .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
     .dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--dash); transition: width .2s var(--ease-out), background-color .2s; }
     .dots button[aria-current="true"] i { width: 18px; border-radius: 4px; background: var(--go); }
 
     /* ---------- schedule ---------- */
-    .list { margin-top: 18px; display: grid; gap: 16px; }
+    .list { margin-top: 18px; display: grid; gap: 12px; }
 
     footer { margin-top: 44px; padding: 22px 0 calc(26px + env(safe-area-inset-bottom)); text-align: center; font: 400 15px/1.4 var(--serif); color: var(--soft); }
 
@@ -134,9 +128,7 @@
       .top > *, main > .col > * { animation: rise .6s var(--ease-out) both; }
       .top > *:nth-child(3) { animation-delay: .05s; } .top > *:nth-child(4) { animation-delay: .1s; } .top > *:nth-child(5) { animation-delay: .15s; }
       .rail { scroll-behavior: smooth; }
-      .rsvp::before { animation: glow 3.2s ease-in-out infinite alternate; }   /* fades only, so it stays light on phones */
     }
-    @keyframes glow { from { opacity: .45; } to { opacity: 1; } }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (min-width: 640px) { .share { right: 16px; } .top h1 { font-size: 54px; } }
   </style>
@@ -155,7 +147,8 @@
       <h1>Events</h1>
       <p class="lede">All are welcome!</p>
 
-      <a id="next" class="rsvp" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">RSVP for Feb 13
+      <a id="next" class="pill go-big" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+        <span class="date"><span class="m">FEB</span><span class="d">13</span></span><span class="t">RSVP for Valentine’s Day</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
       </a>
     </header>
