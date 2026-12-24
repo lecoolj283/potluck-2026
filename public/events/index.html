@@ -53,17 +53,18 @@
     [hidden] { display: none !important; }
     .col { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 16px; }
 
-    /* ---------- party background: stays put while the page scrolls over it ---------- */
+    /* ---------- party background: stays put while the page scrolls over it.
+       The light pieces have a slight blur baked into the images; do not use a live CSS blur (heavy on iPhones). ---------- */
     .party { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--page); }
     .party-top { position: absolute; bottom: auto; height: 560px; background: none; }   /* this part scrolls away with the heading */
     .party i { position: absolute; display: block; background: center / contain no-repeat; }
-    .party .confetti { inset: 0; background: url(/events/bg-confetti.svg) 50% 40px / 420px;
+    .party .confetti { inset: 0; background: url(/events/bg-confetti.webp) 50% 40px / 420px;
       -webkit-mask-image: linear-gradient(90deg, #000 6%, transparent 24%, transparent 76%, #000 94%); mask-image: linear-gradient(90deg, #000 6%, transparent 24%, transparent 76%, #000 94%); }
-    .party .bunting { left: 0; right: 0; top: -6px; height: 80px; background: url(/events/bg-bunting.svg) 50% 0 / 260px repeat-x; }
-    .party .b1 { left: -34px; top: 60%; width: 170px; height: 280px; background-image: url(/events/bg-balloons.svg); }
-    .party .b2 { right: -6px; top: 104px; width: 78px; height: 184px; background-image: url(/events/bg-balloon.svg); }
-    .party .b3 { left: 4px; top: 70px; width: 80px; height: 189px; background-image: url(/events/bg-balloon-2.svg); }
-    .party .b4 { right: -30px; top: 70%; width: 150px; height: 248px; background-image: url(/events/bg-balloons.svg); transform: scaleX(-1); }
+    .party .bunting { left: 0; right: 0; top: -6px; height: 80px; background: url(/events/bg-bunting.webp) 50% 0 / 260px repeat-x; }
+    .party .b1 { left: -34px; top: 60%; width: 170px; height: 280px; background-image: url(/events/bg-balloons.webp); }
+    .party .b2 { right: -6px; top: 104px; width: 78px; height: 184px; background-image: url(/events/bg-balloon.webp); }
+    .party .b3 { left: 4px; top: 70px; width: 80px; height: 189px; background-image: url(/events/bg-balloon-2.webp); }
+    .party .b4 { right: -30px; top: 70%; width: 150px; height: 248px; background-image: url(/events/bg-balloons.webp); transform: scaleX(-1); }
     .party .lights { left: -12px; top: -6px; width: 900px; height: 1100px; background-image: url(/events/bg-disco-lights.svg); }
     .party .cord { left: 57px; top: 0; width: 2px; height: 64px; background: #6d808b; }
     .party .ball { left: 14px; top: 60px; width: 88px; height: 88px; background-image: url(/events/bg-disco-ball.svg); }
