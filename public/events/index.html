@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
   <style>
-    /* A clean, link-in-bio style page: host badge and title, one big button for the next event,
+    /* A clean, link-in-bio style page: The Edmund's logo and a title, one big button for the next event,
        a swipeable row of event cards, then the schedule as a stack of pills. One narrow column on every screen. */
     :root {
       --night: #273035; --slate: #52646f; --muted: #5c6870; --line: #e4e8ea; --mist: #f4f6f7;
@@ -45,11 +45,8 @@
       display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px rgba(39, 48, 53, .5); transition: transform .12s var(--ease-out); }
     .share:active { transform: scale(.94); }
     .share svg { width: 19px; height: 19px; }
-    .badge { width: 104px; height: 104px; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #fbf0e3;
-      box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--line), 0 16px 30px -18px rgba(39, 48, 53, .55); }
-    .badge img { width: 100%; height: 100%; object-fit: cover; }
-    .where { margin-top: 18px; font: 600 12px/1 var(--sans); letter-spacing: .28em; padding-left: .28em; text-transform: uppercase; color: var(--slate); }
-    .top h1 { margin-top: 8px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
+    .logo { width: 150px; height: auto; margin: 14px auto 0; }
+    .top h1 { margin-top: 26px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
     .lede { margin: 10px auto 0; max-width: 28ch; font-size: 17px; line-height: 1.45; color: #46535a; }
 
     /* ---------- pills ---------- */
@@ -112,7 +109,7 @@
       .rail { scroll-behavior: smooth; }
     }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    @media (min-width: 640px) { .top { padding-top: 48px; } .share { right: 16px; } .top h1 { font-size: 54px; } }
+    @media (min-width: 640px) { .top { padding-top: 48px; } .logo { width: 170px; } .share { right: 16px; } .top h1 { font-size: 54px; } }
   </style>
 </head>
 <body>
@@ -121,8 +118,7 @@
       <button id="share" class="share" type="button" aria-label="Share this page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7.5 7.5 12 3 16.5 7.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
-      <div class="badge"><img src="/events/host.jpg" width="360" height="360" alt="Leland and their dog Kite" /></div>
-      <p class="where">The Edmund</p>
+      <img class="logo" src="/events/the-edmund-logo.png" width="720" height="210" alt="The Edmund" />
       <h1>Events</h1>
       <p class="lede">See what’s coming up at The Edmund. All are welcome!</p>
 
