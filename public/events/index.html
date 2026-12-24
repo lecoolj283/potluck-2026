@@ -65,7 +65,7 @@
     .party .b2 { right: -6px; top: 104px; width: 78px; height: 184px; background-image: url(/events/bg-balloon.webp); }
     .party .b3 { left: 4px; top: 70px; width: 80px; height: 189px; background-image: url(/events/bg-balloon-2.webp); }
     .party .b4 { right: -30px; top: 70%; width: 150px; height: 248px; background-image: url(/events/bg-balloons.webp); transform: scaleX(-1); }
-    .party .lights { left: -12px; top: -6px; width: 900px; height: 1100px; background-image: url(/events/bg-disco-lights.svg); }
+    .party .lights { inset: 0; background: url(/events/bg-disco-lights.svg) -12px -6px / 900px 1100px no-repeat; }
     .party .cord { left: 57px; top: 0; width: 2px; height: 64px; background: #6d808b; }
     .party .ball { left: 14px; top: 60px; width: 88px; height: 88px; background-image: url(/events/bg-disco-ball.svg); }
     .party .ball2 { right: -70px; bottom: -40px; width: 190px; height: 190px; opacity: .18; background-image: url(/events/bg-disco-ball.svg); }
@@ -76,7 +76,7 @@
       .party .b1 { left: 6%; top: 48%; width: 230px; height: 380px; } .party .b4 { right: 7%; top: 52%; width: 210px; height: 346px; }
       .party .b2 { right: 13%; top: 14%; width: 124px; height: 293px; } .party .b3 { left: 14%; top: 12%; width: 116px; height: 274px; }
       .party .ball { left: 12%; top: 90px; width: 180px; height: 180px; } .party .cord { left: calc(12% + 89px); height: 96px; }
-      .party .lights { left: calc(12% - 50px); top: -40px; width: 1800px; height: 2200px; }
+      .party .lights { inset: 0 0 0 calc(12% - 50px); background-position: 0 -40px; background-size: 1800px 2200px; }
       .party .confetti { -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 330px), transparent calc(50% - 250px), transparent calc(50% + 250px), #000 calc(50% + 330px)); mask-image: linear-gradient(90deg, #000 calc(50% - 330px), transparent calc(50% - 250px), transparent calc(50% + 250px), #000 calc(50% + 330px)); }
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -187,12 +187,12 @@
       <h2 id="all-title" class="title col">All events</h2>
       <div id="rail" class="rail" tabindex="0" aria-label="Events, swipe sideways">
         <a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
-          <span class="art"><img src="/events/valentines-fondue.jpg" width="1536" height="1024" alt="" /></span>
+          <span class="art"><img src="/events/valentines-fondue-660.webp" srcset="/events/valentines-fondue-660.webp 660w, /events/valentines-fondue-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1536" height="1024" alt="" decoding="async" /></span>
           <h3>Valentine’s Fondue <span class="chip tag open">Next up</span></h3>
           <p>Sat, Feb 13 · 5:00 PM · 4th Floor</p>
         </a>
         <a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
-          <span class="art"><img src="/events/potluck-2026.jpg" width="1600" height="900" alt="" loading="lazy" /></span>
+          <span class="art"><img src="/events/potluck-2026-660.webp" srcset="/events/potluck-2026-660.webp 660w, /events/potluck-2026-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1600" height="900" alt="" decoding="async" loading="lazy" /></span>
           <h3>2026 Potluck <span class="chip tag done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>Done</span></h3>
           <p>Sat, Dec 12 · 32 neighbors signed up</p>
         </a>

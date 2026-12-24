@@ -1,0 +1,8 @@
+/events/*.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/events/*.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/events/*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/valentines/confetti.min.js
+  Cache-Control: public, max-age=604800
