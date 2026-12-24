@@ -1,5 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<!--
+  SEASONAL LOOKS. The page wears the look named in data-look on the next line. To change seasons, change that one word
+  (and the two og:image file names below). Every look stays in this file, so switching back is always possible.
+    1. standard   slate, sand and white with balloons and flags (link image: og-events.jpg)
+    2. winter     Christmas: green, red and gold with garland, ornaments and holly (link image: og-events-winter.jpg)
+  Preview any look without switching: /events/?look=standard or /events/?look=winter
+-->
+<html lang="en" data-look="winter">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,17 +17,24 @@
   <meta property="og:url" content="https://potluck-2026.netlify.app/events/" />
   <meta property="og:title" content="Events at The Edmund" />
   <meta property="og:description" content="All are welcome!" />
-  <meta property="og:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
+  <meta property="og:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="1200" />
   <meta property="og:image:alt" content="Events at The Edmund, presented by Leland Jenkins." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events.jpg" />
+  <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg" />
+  <script>
+    (function (root) {
+      var ask = /[?&]look=(standard|winter)\b/.exec(location.search);
+      if (ask) root.setAttribute('data-look', ask[1]);
+      if (root.getAttribute('data-look') === 'winter') document.querySelector('meta[name="theme-color"]').content = '#fafbf6';
+    })(document.documentElement);
+  </script>
   <style>
     /* A clean, link-in-bio style page: The Edmund's logo in a slate circle, a title, one RSVP button,
        a swipeable row of event cards, then the schedule as a stack of pills. One narrow column on every screen. */
     :root {
-      /* Three colors: slate, sand and white Text is the deepest slate. */
+      /* Three colors: slate, sand and white. Text is the deepest slate. */
       --slate: #52646f; --sand: #f2e1c0; --night: #273035;
       --page: #fff; --text: #273035; --soft: #52606a; --surface: #fff; --card: #fff; --line: #dfe5e8;
       --go: var(--slate); --go-text: #fff; --go-soft: #e3e9ec; --go-deep: #41515b;
@@ -131,6 +145,44 @@
     }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     @media (min-width: 640px) { .share { right: 16px; } .top h1 { font-size: 54px; } }
+
+    /* ---------- look 2: winter (Christmas). Decorations are cut from Leland's picture. ---------- */
+    .winter { display: none; }
+    [data-look="winter"] .party { display: none; }
+    [data-look="winter"] .winter { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    [data-look="winter"] body { position: relative; }
+    [data-look="winter"] {
+      --green: #124b2e; --red: #b91f1f; --gold: #c99f35; --gold-text: #8c6a14;
+      --page: #fafbf6; --text: #0f4028; --soft: var(--gold-text); --line: #f0e2c4; --dash: #cfa94d;
+      --go: var(--red); --go-deep: #951616; --dot: var(--green); --dot-text: #fff; --sand: var(--gold); --slate: var(--green);
+      --shadow: rgba(40, 45, 30, .4);
+    }
+    [data-look="winter"] body { background: var(--page); }
+    [data-look="winter"] .lede, [data-look="winter"] footer { color: #1d5638; }
+    [data-look="winter"] .badge { background: url(/events/xmas-badge.svg) center / 100% no-repeat; box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--gold), 0 18px 32px -14px var(--shadow); }
+    [data-look="winter"] .date .m { opacity: 1; } [data-look="winter"] .date .d { font-family: var(--sans); font-size: 16px; }
+    [data-look="winter"] .dots button:not([aria-current="true"]) i { background: #e3cd98; }
+    [data-look="winter"] .pill.go-big { background: url(/events/xmas-pill-left.svg) 0 50% / auto 100% no-repeat, url(/events/xmas-pill-right.svg) 100% 50% / auto 100% no-repeat, var(--red); }
+    [data-look="winter"] .pill.go-big .date { background: #c0932a; color: #fff; }
+    [data-look="winter"] .pill.is-next .date { background: var(--red); color: #fff; }
+    [data-look="winter"] .pill.is-tba .t, [data-look="winter"] .pill.is-tba .date { color: var(--gold-text); }
+    /* --u is one pixel of the original 885px wide picture; x and y in the markup are its coordinates.
+       Left pieces hang from the left edge and right pieces from the right, so wide screens get a frame. */
+    .winter { --u: calc(min(100vw, 440px) / 885); --v: .441px; --drop: 0px; }
+    .winter i { position: absolute; display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: center / 100% 100% no-repeat; top: calc(var(--y) * var(--v) + var(--drop)); }
+    .winter .l { left: calc(var(--x) * var(--u)); } .winter .r { right: calc(var(--x) * var(--u)); }
+    .winter .hang { top: calc(var(--y) * var(--u)); }
+    .winter .flake { background-image: url(/events/xmas-flake.svg); } .winter .sparkle { background-image: url(/events/xmas-sparkle.svg); }
+    .winter .dot { border-radius: 50%; background: #ecd3a4; }
+    .winter .glow { width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin: calc(-32 * var(--u)); background: radial-gradient(closest-side, rgba(255, 214, 110, .75), rgba(255, 214, 110, 0)); opacity: .35; }
+    @media (min-width: 760px) { .winter { --u: min(.95px, .075vw); --v: .3px; --drop: 420px; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .winter .ball { transform-origin: var(--o) 0; animation: sway 4.6s ease-in-out infinite alternate; }
+      .winter .ball.b { animation-duration: 5.8s; animation-delay: -2.4s; }
+      .winter .glow { animation: twinkle 2.6s ease-in-out infinite alternate; } .winter .glow.b { animation-delay: -1.7s; animation-duration: 3.4s; }
+    }
+    @keyframes sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+    @keyframes twinkle { from { opacity: 0; } to { opacity: .9; } }
   </style>
 </head>
 <body>
@@ -138,6 +190,45 @@
     <i class="confetti"></i><i class="b1"></i><i class="b4"></i>
   </div>
   <div class="party party-top" aria-hidden="true"><i class="bunting"></i><i class="b2"></i><i class="b3"></i></div>
+  <div class="winter" aria-hidden="true">
+    <i class="hang l" style="--x:0;--y:0;--w:404;--h:172;background-image:url(/events/xmas-garland-left.webp)"></i>
+    <i class="hang r" style="--x:0;--y:0;--w:404;--h:172;background-image:url(/events/xmas-garland-right.webp)"></i>
+    <i class="hang ball l" style="--x:18;--y:172;--w:100;--h:184;--o:50%;background-image:url(/events/xmas-ball-1.webp)"></i>
+    <i class="hang ball b l" style="--x:100;--y:172;--w:76;--h:86;--o:50%;background-image:url(/events/xmas-ball-2.webp)"></i>
+    <i class="hang ball b r" style="--x:97;--y:160;--w:76;--h:86;--o:50%;background-image:url(/events/xmas-ball-3.webp)"></i>
+    <i class="hang ball r" style="--x:19;--y:160;--w:94;--h:204;--o:50%;background-image:url(/events/xmas-ball-4.webp)"></i>
+    <i class="hang glow l" style="--x:77;--y:71"></i>
+    <i class="hang glow b l" style="--x:213;--y:63"></i>
+    <i class="hang glow l" style="--x:154;--y:84"></i>
+    <i class="hang glow b l" style="--x:249;--y:42"></i>
+    <i class="hang glow l" style="--x:286;--y:78"></i>
+    <i class="hang glow b l" style="--x:380;--y:40"></i>
+    <i class="hang glow l" style="--x:17;--y:113"></i>
+    <i class="hang glow r" style="--x:376;--y:42"></i>
+    <i class="hang glow b r" style="--x:284;--y:77"></i>
+    <i class="hang glow r" style="--x:247;--y:43"></i>
+    <i class="hang glow b r" style="--x:212;--y:64"></i>
+    <i class="hang glow r" style="--x:161;--y:86"></i>
+    <i class="hang glow b r" style="--x:25;--y:108"></i>
+    <i class="hang r" style="--x:0;--y:410;--w:109;--h:90;background-image:url(/events/xmas-holly-1.webp)"></i>
+    <i class="hang l" style="--x:0;--y:580;--w:140;--h:142;background-image:url(/events/xmas-holly-2.webp)"></i>
+    <i class="r" style="--x:0;--y:1624;--w:123;--h:132;background-image:url(/events/xmas-holly-3.webp)"></i>
+    <i class="l" style="--x:26;--y:1590;--w:46;--h:50;background-image:url(/events/xmas-star-1.webp)"></i>
+    <i class="r" style="--x:93;--y:1724;--w:30;--h:32;background-image:url(/events/xmas-star-1.webp)"></i>
+    <i class="hang flake l" style="--x:72;--y:413;--w:60;--h:60"></i>
+    <i class="hang flake r" style="--x:126;--y:364;--w:42;--h:42"></i>
+    <i class="hang flake r" style="--x:34;--y:611;--w:68;--h:68"></i>
+    <i class="flake l" style="--x:-19;--y:897;--w:66;--h:66"></i>
+    <i class="flake l" style="--x:122;--y:1690;--w:40;--h:40"></i>
+    <i class="flake l" style="--x:39;--y:2359;--w:42;--h:42"></i>
+    <i class="flake r" style="--x:52;--y:2387;--w:66;--h:66"></i>
+    <i class="hang sparkle l" style="--x:125;--y:359;--w:38;--h:38"></i>
+    <i class="hang sparkle r" style="--x:179;--y:277;--w:16;--h:16"></i>
+    <i class="hang sparkle r" style="--x:10;--y:196;--w:38;--h:38"></i>
+    <i class="hang dot l" style="--x:44;--y:499;--w:12;--h:12"></i>
+    <i class="hang dot r" style="--x:20;--y:711;--w:10;--h:10"></i>
+    <i class="dot l" style="--x:24;--y:1720;--w:10;--h:10"></i>
+  </div>
   <main>
     <header class="col top">
       <button id="share" class="share" type="button" aria-label="Share this page">
