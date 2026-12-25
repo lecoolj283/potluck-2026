@@ -20,12 +20,12 @@
   <meta property="og:url" content="https://potluck-2026.netlify.app/events/" />
   <meta property="og:title" content="Events at The Edmund" />
   <meta property="og:description" content="All are welcome!" />
-  <meta property="og:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg" />
+  <meta property="og:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg?v=6efe63b7" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="1200" />
   <meta property="og:image:alt" content="Events at The Edmund, presented by Leland Jenkins." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg" />
+  <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg?v=6efe63b7" />
   <script>
     (function (root) {
       var ask = /[?&]look=(standard|winter)\b/.exec(location.search);
@@ -81,13 +81,13 @@
     .party { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--page); }
     .party-top { position: absolute; bottom: auto; height: 560px; background: none; }   /* this part scrolls away with the heading */
     .party i { position: absolute; display: block; background: center / contain no-repeat; }
-    .party .confetti { inset: 0; background: url(/events/bg-confetti.webp) 50% 40px / 420px;
+    .party .confetti { inset: 0; background: url(/events/bg-confetti.webp?v=c114b042) 50% 40px / 420px;
       -webkit-mask-image: linear-gradient(90deg, #000 6%, transparent 24%, transparent 76%, #000 94%); mask-image: linear-gradient(90deg, #000 6%, transparent 24%, transparent 76%, #000 94%); }
-    .party .bunting { left: 0; right: 0; top: -6px; height: 80px; background: url(/events/bg-bunting.webp) 50% 0 / 260px repeat-x; }
-    .party .b1 { left: -34px; top: 60%; width: 170px; height: 280px; background-image: url(/events/bg-balloons.webp); }
-    .party .b2 { right: -6px; top: 104px; width: 78px; height: 184px; background-image: url(/events/bg-balloon.webp); }
-    .party .b3 { left: 4px; top: 70px; width: 80px; height: 189px; background-image: url(/events/bg-balloon-2.webp); }
-    .party .b4 { right: -30px; top: 70%; width: 150px; height: 248px; background-image: url(/events/bg-balloons.webp); transform: scaleX(-1); }
+    .party .bunting { left: 0; right: 0; top: -6px; height: 80px; background: url(/events/bg-bunting.webp?v=f80df3d3) 50% 0 / 260px repeat-x; }
+    .party .b1 { left: -34px; top: 60%; width: 170px; height: 280px; background-image: url(/events/bg-balloons.webp?v=89a39a4a); }
+    .party .b2 { right: -6px; top: 104px; width: 78px; height: 184px; background-image: url(/events/bg-balloon.webp?v=0bdd5b76); }
+    .party .b3 { left: 4px; top: 70px; width: 80px; height: 189px; background-image: url(/events/bg-balloon-2.webp?v=32fe42ad); }
+    .party .b4 { right: -30px; top: 70%; width: 150px; height: 248px; background-image: url(/events/bg-balloons.webp?v=89a39a4a); transform: scaleX(-1); }
     @media (min-width: 760px) {
       .party .b1 { left: 6%; top: 48%; width: 230px; height: 380px; } .party .b4 { right: 7%; top: 52%; width: 210px; height: 346px; }
       .party .b2 { right: 13%; top: 14%; width: 124px; height: 293px; } .party .b3 { left: 14%; top: 12%; width: 116px; height: 274px; }
@@ -190,7 +190,7 @@
     [data-look="winter"] .badge { background: var(--green); box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--gold), 0 18px 32px -14px var(--shadow); }
     [data-look="winter"] .date .m { opacity: 1; } [data-look="winter"] .date .d { font-family: var(--sans); font-size: 16px; }
     [data-look="winter"] .dots button:not([aria-current="true"]) i { background: #e3cd98; }
-    [data-look="winter"] .pill.go-big { background: url(/events/xmas-pill-left.svg) 0 50% / auto 100% no-repeat, url(/events/xmas-pill-right.svg) 100% 50% / auto 100% no-repeat, var(--red); }
+    [data-look="winter"] .pill.go-big { background: url(/events/xmas-pill-left.svg?v=287c8858) 0 50% / auto 100% no-repeat, url(/events/xmas-pill-right.svg?v=46d44f77) 100% 50% / auto 100% no-repeat, var(--red); }
     [data-look="winter"] .pill.go-big .date { background: #c0932a; color: #fff; }
     [data-look="winter"] .pill.is-next .date { background: var(--red); color: #fff; }
     [data-look="winter"] .pill.is-tba .t, [data-look="winter"] .pill.is-tba .date { color: var(--gold-text); }
@@ -201,10 +201,10 @@
     .winter .l { left: calc(var(--x) * var(--u)); } .winter .r { right: calc(var(--x) * var(--u)); }
     .winter .hang { top: calc(var(--y) * var(--u)); }
    
-    .winter .sparkle { background-image: url(/events/xmas-sparkle.webp); }
+    .winter .sparkle { background-image: url(/events/xmas-sparkle.webp?v=afd3b581); }
     /* Falling snow: stays with the screen and sits behind the text and cards. The script at the end moves it. */
     .snow { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; pointer-events: none; }
-    .snow i { position: absolute; left: 0; top: 0; background: url(/events/xmas-flake.webp) center / 100% no-repeat; will-change: transform; }
+    .snow i { position: absolute; left: 0; top: 0; background: url(/events/xmas-flake.webp?v=75531a3f) center / 100% no-repeat; will-change: transform; }
     .winter .dot { background: radial-gradient(closest-side, #e6c587 25%, rgba(230, 197, 135, 0)); }
     .winter .glow { width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin: calc(-32 * var(--u)); background: radial-gradient(closest-side, rgba(255, 214, 110, .75), rgba(255, 214, 110, 0)); opacity: .35; }
     @media (min-width: 760px) { .winter { --u: min(.95px, .075vw); --v: .3px; --drop: 420px; } }
@@ -220,8 +220,8 @@
   </div>
   <div class="party party-top" aria-hidden="true"><i class="bunting"></i><i class="b2"></i><i class="b3"></i></div>
   <div class="winter" aria-hidden="true">
-    <i class="hang l" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-left.webp)"></i>
-    <i class="hang r" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-right.webp)"></i>
+    <i class="hang l" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-left.webp?v=60ddd445)"></i>
+    <i class="hang r" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-right.webp?v=91dca5f5)"></i>
     <i class="hang glow l" style="--x:77;--y:71"></i>
     <i class="hang glow b l" style="--x:213;--y:63"></i>
     <i class="hang glow l" style="--x:154;--y:84"></i>
@@ -235,10 +235,10 @@
     <i class="hang glow b r" style="--x:212;--y:64"></i>
     <i class="hang glow r" style="--x:161;--y:86"></i>
     <i class="hang glow b r" style="--x:25;--y:108"></i>
-    <i class="hang l" style="--x:-16;--y:564;--w:172;--h:174;background-image:url(/events/xmas-holly-2.webp)"></i>
-    <i class="r" style="--x:-16;--y:1608;--w:155;--h:164;background-image:url(/events/xmas-holly-3.webp)"></i>
-    <i class="l" style="--x:10;--y:1574;--w:78;--h:82;background-image:url(/events/xmas-star-1.webp)"></i>
-    <i class="r" style="--x:77;--y:1708;--w:62;--h:64;background-image:url(/events/xmas-star-1.webp)"></i>
+    <i class="hang l" style="--x:-16;--y:564;--w:172;--h:174;background-image:url(/events/xmas-holly-2.webp?v=850a8d0c)"></i>
+    <i class="r" style="--x:-16;--y:1608;--w:155;--h:164;background-image:url(/events/xmas-holly-3.webp?v=bb6f6601)"></i>
+    <i class="l" style="--x:10;--y:1574;--w:78;--h:82;background-image:url(/events/xmas-star-1.webp?v=416b7ccf)"></i>
+    <i class="r" style="--x:77;--y:1708;--w:62;--h:64;background-image:url(/events/xmas-star-1.webp?v=416b7ccf)"></i>
     <i class="hang sparkle l" style="--x:115;--y:349;--w:58;--h:58"></i>
     <i class="hang sparkle r" style="--x:175;--y:273;--w:24;--h:24"></i>
     <i class="hang sparkle r" style="--x:0;--y:186;--w:58;--h:58"></i>
@@ -255,7 +255,7 @@
         <span class="coin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.9l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg></span>
         <span><span id="points-n">0</span> <small>pts</small></span>
       </a>
-      <div class="badge"><img src="/events/the-edmund-logo-white.png" width="400" height="117" alt="The Edmund" /></div>
+      <div class="badge"><img src="/events/the-edmund-logo-white.png?v=3aa20ba2" width="400" height="117" alt="The Edmund" /></div>
       <h1>Events</h1>
       <p class="lede">All are welcome!</p>
 
@@ -270,12 +270,12 @@
       <h2 id="all-title" class="sr">All events</h2>
       <div id="rail" class="rail" tabindex="0" aria-label="Events, swipe sideways">
         <a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
-          <span class="art"><img src="/events/photo-fondue-660.webp" srcset="/events/photo-fondue-660.webp 660w, /events/photo-fondue-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" /></span>
+          <span class="art"><img src="/events/photo-fondue-660.webp?v=02b69ebb" srcset="/events/photo-fondue-660.webp?v=02b69ebb 660w, /events/photo-fondue-1000.webp?v=03af678f 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" /></span>
           <h3>Valentine’s Fondue</h3>
           <p>Feb 13</p>
         </a>
         <a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
-          <span class="art"><img src="/events/photo-potluck-660.webp" srcset="/events/photo-potluck-660.webp 660w, /events/photo-potluck-1000.webp 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" loading="lazy" /></span>
+          <span class="art"><img src="/events/photo-potluck-660.webp?v=c7c3a3d9" srcset="/events/photo-potluck-660.webp?v=c7c3a3d9 660w, /events/photo-potluck-1000.webp?v=a8b6ba99 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" loading="lazy" /></span>
           <h3>2026 Potluck</h3>
           <p>Dec 12</p>
         </a>
