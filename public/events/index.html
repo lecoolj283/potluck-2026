@@ -8,8 +8,11 @@
 
   POINTS BADGE. data-points="preview" shows it on preview links only, never on the public site. Change it to "on" once the
   Loading Dock is open to residents.
+
+  NOTIFICATION BELLS. data-bells="preview" shows them on preview links only, as a working mock-up: no address is saved and
+  no email is sent. Do not change it to "on" until sign-ups are really stored and emails can really go out.
 -->
-<html lang="en" data-look="winter" data-points="preview">
+<html lang="en" data-look="winter" data-points="preview" data-bells="preview">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -36,6 +39,7 @@
     // a balance. Save it, clean the address, and hop on to the awards page if that is where the person was headed.
     var DOCK = 'https://edmund-loading-dock.netlify.app', LIVE = location.hostname === 'potluck-2026.netlify.app';
     var POINTS = document.documentElement.getAttribute('data-points') === 'on' || !LIVE;
+    if (LIVE && document.documentElement.getAttribute('data-bells') !== 'on') document.documentElement.setAttribute('data-bells', 'off');
     if (!POINTS) document.documentElement.setAttribute('data-points', 'off');
     (function () {
       var hash = new URLSearchParams(location.hash.slice(1)), key = hash.get('points');
@@ -103,6 +107,10 @@
     .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text);
       display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
     .share:active { transform: scale(.94); }
+    .share.bell { right: 66px; }
+    [data-bells="off"] .bell { display: none; }
+    .bell[aria-pressed="true"] { background: var(--go); border-color: var(--go); color: var(--go-text); }
+    .bell[aria-pressed="true"] svg { fill: currentColor; }
     .share svg { width: 19px; height: 19px; }
     /* Points: the same white button as Share, on the other side. Shows 0 until someone signs in; opens the awards page. */
     .points { position: absolute; top: 14px; left: 14px; height: 44px; padding: 0 14px 0 7px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
@@ -149,18 +157,35 @@
       padding: 28px max(16px, calc((100vw - 520px) / 2 + 16px)) 28px;   /* room for the shadow, which a scrolling row would clip */
        scroll-padding-left: max(16px, calc((100vw - 520px) / 2 + 16px)); scrollbar-width: none; }
     .rail::-webkit-scrollbar { display: none; }
-    .card { flex: 0 0 auto; width: min(74vw, 330px); scroll-snap-align: start; border-radius: 26px; padding: 8px 8px 14px; background: var(--card);
+    .slot { position: relative; flex: 0 0 auto; scroll-snap-align: start; }
+    .slot .share { top: 18px; right: 18px; }   /* the bell on an upcoming event's picture */
+    .card { display: block; width: min(74vw, 330px); border-radius: 26px; padding: 8px 8px 14px; background: var(--card);
       box-shadow: 0 0 0 1px var(--line), 0 14px 26px -20px var(--shadow); transition: transform .12s var(--ease-out); }
     a.card:active { transform: scale(.98); }
     .card .art { position: relative; display: block; height: 0; padding-top: 66.6667%; border-radius: 20px; overflow: hidden; background: #fcf3ef; }
     .card .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
     .card h3 { margin: 13px 8px 0; font: 700 20px/1.2 var(--serif); }
     .card p { margin: 3px 8px 0; font-size: 15px; line-height: 1.35; color: var(--soft); }
-    @media (min-width: 760px) { .rail { padding-left: 24px; padding-right: 24px; scroll-padding-left: 24px; } .card:first-child { margin-left: auto; } .card:last-child { margin-right: auto; } }   /* centered when they all fit */
+    @media (min-width: 760px) { .rail { padding-left: 24px; padding-right: 24px; scroll-padding-left: 24px; } .slot:first-child { margin-left: auto; } .slot:last-child { margin-right: auto; } }   /* centered when they all fit */
     .dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: -12px; }
     .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
     .dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--dash); transition: width .2s var(--ease-out), background-color .2s; }
     .dots button[aria-current="true"] i { width: 18px; border-radius: 4px; background: var(--go); }
+
+    /* ---------- notifications pop-up: sits high on the screen so the phone's keyboard does not cover it ---------- */
+    html:has(dialog[open]) { overflow: hidden; }
+    .notify { width: min(calc(100vw - 32px), 400px); margin: max(24px, 13vh) auto auto; padding: 28px 24px 18px; border: 0; border-radius: 30px; background: var(--surface); color: var(--text);
+      text-align: center; box-shadow: 0 30px 60px -20px rgba(20, 28, 32, .5); }
+    .notify::backdrop { background: rgba(24, 32, 36, .5); }
+    .notify .ring { width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate); color: #fff; }
+    .notify .ring svg { width: 27px; height: 27px; }
+    .notify h2 { margin-top: 16px; font: 700 25px/1.15 var(--serif); letter-spacing: -.01em; text-wrap: balance; outline: 0; }
+    .notify p { margin: 8px auto 0; max-width: 32ch; font-size: 16px; line-height: 1.45; text-wrap: balance; }
+    .notify input { display: block; width: 100%; height: 52px; margin-top: 18px; padding: 0 20px; border: 1.5px solid var(--dash); border-radius: 26px; background: var(--page); color: var(--text); font: 400 17px/1 var(--sans); }
+    .notify button { display: block; width: 100%; min-height: 52px; border: 0; border-radius: 26px; cursor: pointer; font: 700 17px/1.2 var(--sans); background: none; }
+    .notify .yes { margin-top: 10px; background: var(--go); color: var(--go-text); box-shadow: 0 2px 0 var(--go-deep); }
+    .notify .no { margin-top: 4px; font-weight: 600; font-size: 16px; }
+    .notify .mock { font-size: 13.5px; opacity: .85; }
 
     /* ---------- schedule ---------- */
     .list { margin-top: 18px; display: grid; gap: 12px; }
@@ -169,11 +194,12 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .top > *, main > .col > * { animation: rise .6s var(--ease-out) both; }
+      .notify[open] { animation: rise .28s var(--ease-out) both; }
       .top > *:nth-child(4) { animation-delay: .05s; } .top > *:nth-child(5) { animation-delay: .1s; } .top > *:nth-child(6) { animation-delay: .15s; }
       .rail { scroll-behavior: smooth; }
     }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    @media (min-width: 640px) { .share { right: 16px; } .top h1 { font-size: 54px; } }
+    @media (min-width: 640px) { .share { right: 16px; } .share.bell { right: 68px; } .top h1 { font-size: 54px; } }
 
     /* ---------- look 2: winter (Christmas). Decorations are cut from Leland's picture, with a soft blur baked in. ---------- */
     .winter { display: none; }
@@ -252,6 +278,7 @@
       <button id="share" class="share" type="button" aria-label="Share this page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7.5 7.5 12 3 16.5 7.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
+      <button class="share bell" type="button" aria-pressed="false" aria-label="Get notified about new events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0" fill="none"/></svg></button>
       <a id="points" class="points" href="https://edmund-loading-dock.netlify.app/#/prizes/events/new" aria-label="0 points. See prizes and how to earn more">
         <span class="coin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.9l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg></span>
         <span><span id="points-n">0</span> <small>pts</small></span>
@@ -270,16 +297,18 @@
     <section aria-labelledby="all-title">
       <h2 id="all-title" class="sr">All events</h2>
       <div id="rail" class="rail" tabindex="0" aria-label="Events, swipe sideways">
-        <a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+        <div class="slot"><a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
           <span class="art"><img src="/events/photo-fondue-660.webp?v=02b69ebb" srcset="/events/photo-fondue-660.webp?v=02b69ebb 660w, /events/photo-fondue-1000.webp?v=03af678f 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" /></span>
           <h3>Valentine’s Fondue</h3>
           <p>Feb 13</p>
         </a>
-        <a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
+          <button class="share bell" type="button" data-event="Valentine’s Fondue" aria-pressed="false" aria-label="Get reminders for Valentine’s Fondue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0" fill="none"/></svg></button>
+        </div>
+        <div class="slot"><a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
           <span class="art"><img src="/events/photo-potluck-660.webp?v=c7c3a3d9" srcset="/events/photo-potluck-660.webp?v=c7c3a3d9 660w, /events/photo-potluck-1000.webp?v=a8b6ba99 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" loading="lazy" /></span>
           <h3>2026 Potluck</h3>
           <p>Dec 12</p>
-        </a>
+        </a></div>
       </div>
       <div id="dots" class="dots" aria-hidden="true"></div>
     </section>
@@ -337,6 +366,19 @@
     <div class="col">Presented by Leland Jenkins</div>
   </footer>
 
+  <!-- One pop-up for every bell. The script fills in the words. -->
+  <dialog id="notify" class="notify" aria-labelledby="notify-title">
+    <form>
+      <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0" fill="none"/></svg></div>
+      <h2 id="notify-title" tabindex="-1" autofocus></h2>
+      <p id="notify-text"></p>
+      <input id="notify-email" type="email" required autocomplete="email" inputmode="email" placeholder="Your email" aria-label="Your email" />
+      <button class="yes" type="submit">Notify me</button>
+      <button class="no" type="button">Not now</button>
+      <p class="mock">Preview: nothing is saved or sent.</p>
+    </form>
+  </dialog>
+
   <script>
     (function () {
       var HOUR = 3600000, now = Date.now();
@@ -353,6 +395,12 @@
         if (row.closest('#popups')) { row.parentNode.hidden = true; return; }
         row.classList.remove('is-next');
         row.querySelector('.when').innerHTML = check + '<span class="sr">Done</span>';
+      });
+
+      // A bell only makes sense while its event is still ahead.
+      Array.prototype.forEach.call(document.querySelectorAll('.slot'), function (slot) {
+        var bell = slot.querySelector('.bell');
+        if (bell && isOver(slot.querySelector('.card'))) bell.hidden = true;
       });
 
       // Dots under the cards: show which card is in view, tap one to jump to it.
@@ -434,6 +482,30 @@
         refresh();
         window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
         document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+      })();
+
+      // Notification bells. MOCK-UP: a "yes" only fills in the bell until the page is closed. Nothing is stored or emailed.
+      (function () {
+        var box = document.getElementById('notify'), form = box.querySelector('form'), title = document.getElementById('notify-title'), text = document.getElementById('notify-text');
+        var email = document.getElementById('notify-email'), yes = form.querySelector('.yes'), no = form.querySelector('.no'), bell = null, state = '';
+        if (document.documentElement.getAttribute('data-bells') === 'off') return;
+        if (!box.showModal) { document.documentElement.setAttribute('data-bells', 'off'); return; }
+        function say(next) {
+          var event = bell.getAttribute('data-event'); state = next;
+          title.textContent = next === 'done' ? 'You’re all set' : next === 'on' ? 'Notifications are on' : event || 'Stay up to date';
+          text.textContent = next === 'ask' ? (event ? 'Get the details by email now, plus a reminder the day before.' : 'Get an email when a new event is announced. Unsubscribe anytime.')
+            : event ? 'We’ll remind you the day before ' + event + '.' : 'We’ll email you when a new event is announced.';
+          email.hidden = next !== 'ask'; email.disabled = next !== 'ask';
+          yes.textContent = next === 'ask' ? 'Notify me' : 'Done';
+          no.textContent = next === 'on' ? 'Turn off' : 'Not now'; no.hidden = next === 'done';
+        }
+        function set(on) { bell.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+        Array.prototype.forEach.call(document.querySelectorAll('.bell'), function (b) {
+          b.addEventListener('click', function () { bell = b; say(b.getAttribute('aria-pressed') === 'true' ? 'on' : 'ask'); box.showModal(); });
+        });
+        form.addEventListener('submit', function (e) { e.preventDefault(); if (state !== 'ask') { box.close(); return; } set(true); say('done'); title.focus(); });
+        no.addEventListener('click', function () { if (state === 'on') set(false); box.close(); });
+        box.addEventListener('click', function (e) { if (e.target === box) box.close(); });   // a tap outside closes it
       })();
 
       // Share button: the phone's own share sheet, or copy the link.
