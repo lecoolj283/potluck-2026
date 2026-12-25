@@ -132,6 +132,7 @@
     .date { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--dot); color: var(--dot-text); }
     .date .m { display: block; font: 800 8.5px/1 var(--sans); letter-spacing: .12em; padding-left: .12em; opacity: .8; }
     .date .d { display: block; margin-top: 1px; font: 700 17px/1 var(--serif); font-variant-numeric: lining-nums; }
+    .date.is-day .m { font-size: 11.5px; letter-spacing: .06em; padding-left: .06em; opacity: 1; }
     .pill.go-big { margin-top: 22px; text-align: left; background: var(--go); color: var(--go-text); box-shadow: 0 2px 0 var(--go-deep), 0 14px 26px -14px var(--shadow); }
     .pill.go-big .date { background: var(--sand); color: var(--night); }
     .pill.go-big > svg { width: 18px; height: 18px; }
@@ -302,6 +303,34 @@
         </li>
       </ol>
     </section>
+
+    <!-- Pop-ups: a business or neighbor visiting The Edmund for a day. A row disappears by itself once it is over.
+         To add one, copy this above the "Next one soon" row:
+        <li>
+          <div class="pill row" data-start="2027-01-16T11:00:00-05:00">
+            <span class="date"><span class="m">JAN</span><span class="d">16</span></span><span class="t">Name</span><span class="when">11 AM</span>
+          </div>
+        </li> -->
+    <section class="col" aria-labelledby="popups-title">
+      <h2 id="popups-title" class="title">Pop-Ups</h2>
+      <ol id="popups" class="list">
+        <li>
+          <div class="pill is-tba"><span class="date"><span class="m">TBA</span></span><span class="t">Next one soon</span></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Right Outside: only things at Halley Rise, a short walk from the door. Hours are from the market's own page. -->
+    <section class="col" aria-labelledby="outside-title">
+      <h2 id="outside-title" class="title">Right Outside</h2>
+      <ol class="list">
+        <li>
+          <a class="pill" href="https://eatloco.org/reston/" target="_blank" rel="noopener">
+            <span class="date is-day"><span class="m">SUN</span></span><span class="t">Farmers Market</span><span class="when">9 AM–1 PM<span class="sr"> every Sunday, opens the market’s site</span></span>
+          </a>
+        </li>
+      </ol>
+    </section>
   </main>
 
   <footer>
@@ -321,6 +350,7 @@
       // Schedule rows: a check mark takes the place of the time once an event is done.
       Array.prototype.forEach.call(document.querySelectorAll('.row[data-start]'), function (row) {
         if (!isOver(row)) return;
+        if (row.closest('#popups')) { row.parentNode.hidden = true; return; }
         row.classList.remove('is-next');
         row.querySelector('.when').innerHTML = check + '<span class="sr">Done</span>';
       });
