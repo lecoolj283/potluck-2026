@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<!--
+  SEASONAL LOOKS. The page wears the look named in data-look on the next line. To change seasons, change that one word
+  (and the two og:image file names below). Every look stays in this file, so switching back is always possible.
+    1. standard   slate, sand and white with balloons and flags (link image: og-events.jpg)
+    2. winter     Christmas: green, red and gold with garland and holly (link image: og-events-winter.jpg)
+  Preview any look without switching: /events/?look=standard or /events/?look=winter
+
+  POINTS BADGE. data-points="preview" shows it on preview links only, never on the public site. Change it to "on" once the
+  Loading Dock is open to residents.
+
+  NOTIFICATION BELLS. data-bells="preview" shows them on preview links only, as a working mock-up: no address is saved and
+  no email is sent. Do not change it to "on" until sign-ups are really stored and emails can really go out.
+-->
+<html lang="en" data-look="winter" data-points="preview" data-bells="preview">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Events at The Edmund</title>
+  <meta name="description" content="All are welcome!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://potluck-2026.netlify.app/events/" />
+  <meta property="og:title" content="Events at The Edmund" />
+  <meta property="og:description" content="All are welcome!" />
+  <meta property="og:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg?v=6efe63b7" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="1200" />
+  <meta property="og:image:alt" content="Events at The Edmund, presented by Leland Jenkins." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://potluck-2026.netlify.app/events/og-events-winter.jpg?v=6efe63b7" />
+  <script>
+    (function (root) {
+      var ask = /[?&]look=(standard|winter)\b/.exec(location.search);
+      if (ask) root.setAttribute('data-look', ask[1]);
+      if (root.getAttribute('data-look') === 'winter') document.querySelector('meta[name="theme-color"]').content = '#fafbf6';
+    })(document.documentElement);
+    // Coming back from the Loading Dock sign-in: the address ends in #points=<key>. The key can only read a first name and
+    // a balance. Save it, clean the address, and hop on to the awards page if that is where the person was headed.
+    var DOCK = 'https://edmund-loading-dock.netlify.app', LIVE = location.hostname === 'potluck-2026.netlify.app';
+    var POINTS = document.documentElement.getAttribute('data-points') === 'on' || !LIVE;
+    if (LIVE && document.documentElement.getAttribute('data-bells') !== 'on') document.documentElement.setAttribute('data-bells', 'off');
+    if (!POINTS) document.documentElement.setAttribute('data-points', 'off');
+    (function () {
+      var hash = new URLSearchParams(location.hash.slice(1)), key = hash.get('points');
+      if (key === null) return;
+      if (/^[a-z0-9-]+\.[a-z0-9]+$/.test(key)) try {
+        var old = JSON.parse(localStorage.getItem('dock-points') || 'null');
+        localStorage.setItem('dock-points', JSON.stringify({ key: key, points: old && old.key === key ? old.points : 0, at: 0 }));
+      } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search);
+      if (hash.get('next') === 'prizes') location.replace(DOCK + '/#/prizes/events');
+    })();
+  </script>
+  <style>
+    /* A clean, link-in-bio style page: The Edmund's logo in a slate circle, a title, one RSVP button,
+       a swipeable row of event cards, then the schedule as a stack of pills. One narrow column on every screen. */
+    :root {
+      /* Three colors: slate, sand and white. Text is the deepest slate. */
+      --slate: #52646f; --sand: #f2e1c0; --night: #273035;
+      --page: #fff; --text: #273035; --soft: #52606a; --surface: #fff; --card: #fff; --line: #dfe5e8;
+      --go: var(--slate); --go-text: #fff; --go-soft: #e3e9ec; --go-deep: #41515b;
+      --dot: #f0f3f4; --dot-text: #273035; --dash: #b9c5cb;
+      --shadow: rgba(39, 48, 53, .45);
+      --serif: Georgia, 'Liberation Serif', 'Times New Roman', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --ease-out: cubic-bezier(.22, .8, .24, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    html, body { overflow-x: clip; }
+    body { margin: 0; min-height: 100vh; font-family: var(--sans); color: var(--text); background: var(--page);
+      -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, p, ol { margin: 0; } ol { padding: 0; list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 12px; }
+    [hidden] { display: none !important; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .col { width: 100%; max-width: 520px; margin: 0 auto; padding: 0 16px; }
+
+    /* ---------- party background: stays put while the page scrolls over it.
+       The light pieces have a slight blur baked into the images; do not use a live CSS blur (heavy on iPhones). ---------- */
+    .party { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--page); }
+    .party-top { position: absolute; bottom: auto; height: 560px; background: none; }   /* this part scrolls away with the heading */
+    .party i { position: absolute; display: block; background: center / contain no-repeat; }
+    .party .confetti { inset: 0; background: url(/events/bg-confetti.webp?v=c114b042) 50% 40px / 420px;
+      -webkit-mask-image: linear-gradient(90deg, #000 6%, transparent 24%, transparent 76%, #000 94%); mask-image: linear-gradient(90deg, #000 6%, transparent 24%, transparent 76%, #000 94%); }
+    .party .bunting { left: 0; right: 0; top: -6px; height: 80px; background: url(/events/bg-bunting.webp?v=f80df3d3) 50% 0 / 260px repeat-x; }
+    .party .b1 { left: -34px; top: 60%; width: 170px; height: 280px; background-image: url(/events/bg-balloons.webp?v=89a39a4a); }
+    .party .b2 { right: -6px; top: 104px; width: 78px; height: 184px; background-image: url(/events/bg-balloon.webp?v=0bdd5b76); }
+    .party .b3 { left: 4px; top: 70px; width: 80px; height: 189px; background-image: url(/events/bg-balloon-2.webp?v=32fe42ad); }
+    .party .b4 { right: -30px; top: 70%; width: 150px; height: 248px; background-image: url(/events/bg-balloons.webp?v=89a39a4a); transform: scaleX(-1); }
+    @media (min-width: 760px) {
+      .party .b1 { left: 6%; top: 48%; width: 230px; height: 380px; } .party .b4 { right: 7%; top: 52%; width: 210px; height: 346px; }
+      .party .b2 { right: 13%; top: 14%; width: 124px; height: 293px; } .party .b3 { left: 14%; top: 12%; width: 116px; height: 274px; }
+      .party .confetti { -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 330px), transparent calc(50% - 250px), transparent calc(50% + 250px), #000 calc(50% + 330px)); mask-image: linear-gradient(90deg, #000 calc(50% - 330px), transparent calc(50% - 250px), transparent calc(50% + 250px), #000 calc(50% + 330px)); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .party .b1, .party .b2, .party .b3 { animation: float 7s ease-in-out infinite alternate; } .party .b2 { animation-duration: 9s; animation-delay: -4s; } .party .b3 { animation-duration: 8s; animation-delay: -2s; }
+    }
+    @keyframes float { from { transform: translateY(6px) rotate(-1.5deg); } to { transform: translateY(-8px) rotate(1.5deg); } }
+
+    /* ---------- top ---------- */
+    .top { position: relative; padding-top: 62px; text-align: center; }
+    .share { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
+    .share:active { transform: scale(.94); }
+    .share.bell { right: 66px; }
+    [data-bells="off"] .bell { display: none; }
+    .bell[aria-pressed="true"] { background: var(--go); border-color: var(--go); color: var(--go-text); }
+    .bell[aria-pressed="true"] svg { fill: currentColor; }
+    .share svg { width: 19px; height: 19px; }
+    /* Points: the same white button as Share, on the other side. Shows 0 until someone signs in; opens the awards page. */
+    .points { position: absolute; top: 14px; left: 14px; height: 44px; padding: 0 14px 0 7px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      display: flex; align-items: center; gap: 7px; font: 700 16px/1 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
+    [data-points="off"] .points { display: none; }
+    .points:active { transform: scale(.95); }
+    .points .coin { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--slate); color: #fff; }
+    .points small { font-size: 12.5px; font-weight: 600; color: var(--soft); }
+    @media (max-width: 359px) { .points small { display: none; } }
+    .points .coin svg { width: 17px; height: 17px; }
+    @media (min-width: 640px) { .points { left: 16px; } }
+    .badge { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate);
+      box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--sand), 0 18px 32px -18px var(--shadow); }
+    .badge img { width: 102px; height: auto; }
+    .top h1 { margin-top: 22px; font: 700 46px/1.05 var(--serif); letter-spacing: -.02em; }
+    .lede { margin: 10px auto 0; max-width: 40ch; text-wrap: balance; font-size: 17px; line-height: 1.45; color: var(--soft); }
+
+    /* ---------- pills ---------- */
+    .pill { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 10px 20px 10px 12px;
+      border-radius: 34px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 10px 22px -16px var(--shadow);
+      transition: transform .12s var(--ease-out), box-shadow .18s; }
+    a.pill:active { transform: scale(.98); }
+    @media (hover: hover) { a.pill:hover, a.card:hover { transform: translateY(-2px); } }
+    .pill .t { font: 700 18px/1.2 var(--serif); }
+    .pill .when { font-size: 14.5px; color: var(--soft); white-space: nowrap; }
+    .pill .when svg { display: block; width: 18px; height: 18px; color: var(--slate); }
+    .date { width: 44px; height: 44px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: var(--dot); color: var(--dot-text); }
+    .date .m { display: block; font: 800 8.5px/1 var(--sans); letter-spacing: .12em; padding-left: .12em; opacity: .8; }
+    .date .d { display: block; margin-top: 1px; font: 700 17px/1 var(--serif); font-variant-numeric: lining-nums; }
+    .date.is-day .m { font-size: 11.5px; letter-spacing: .06em; padding-left: .06em; opacity: 1; }
+    .pill.go-big { margin-top: 22px; text-align: left; background: var(--go); color: var(--go-text); box-shadow: 0 2px 0 var(--go-deep), 0 14px 26px -14px var(--shadow); }
+    .pill.go-big .date { background: var(--sand); color: var(--night); }
+    .pill.go-big > svg { width: 18px; height: 18px; }
+    .pill.is-next .date { background: var(--sand); color: var(--night); }
+    .pill.is-tba { background: var(--page); box-shadow: none; border: 1.5px dashed var(--dash); }
+    .pill.is-tba .date { background: transparent; border: 1.5px dashed var(--dash); }
+    .pill.is-tba .t { font-weight: 400; font-style: italic; color: var(--soft); }
+
+    /* ---------- section titles ---------- */
+    .title { margin-top: 34px; text-align: center; font: 700 19px/1.2 var(--serif); }
+
+    /* ---------- swipeable event cards ---------- */
+    .rail { margin-top: 0; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      padding: 28px max(16px, calc((100vw - 520px) / 2 + 16px)) 28px;   /* room for the shadow, which a scrolling row would clip */
+       scroll-padding-left: max(16px, calc((100vw - 520px) / 2 + 16px)); scrollbar-width: none; }
+    .rail::-webkit-scrollbar { display: none; }
+    .slot { position: relative; flex: 0 0 auto; scroll-snap-align: start; }
+    .slot .share { top: 18px; right: 18px; }   /* the bell on an upcoming event's picture */
+    .card { display: block; width: min(74vw, 330px); border-radius: 26px; padding: 8px 8px 14px; background: var(--card);
+      box-shadow: 0 0 0 1px var(--line), 0 14px 26px -20px var(--shadow); transition: transform .12s var(--ease-out); }
+    a.card:active { transform: scale(.98); }
+    .card .art { position: relative; display: block; height: 0; padding-top: 66.6667%; border-radius: 20px; overflow: hidden; background: #fcf3ef; }
+    .card .art img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+    .card h3 { margin: 13px 8px 0; font: 700 20px/1.2 var(--serif); }
+    .card p { margin: 3px 8px 0; font-size: 15px; line-height: 1.35; color: var(--soft); }
+    @media (min-width: 760px) { .rail { padding-left: 24px; padding-right: 24px; scroll-padding-left: 24px; } .slot:first-child { margin-left: auto; } .slot:last-child { margin-right: auto; } }   /* centered when they all fit */
+    .dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: -12px; }
+    .dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+    .dots i { display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--dash); transition: width .2s var(--ease-out), background-color .2s; }
+    .dots button[aria-current="true"] i { width: 18px; border-radius: 4px; background: var(--go); }
+
+    /* ---------- notifications pop-up: sits high on the screen so the phone's keyboard does not cover it ---------- */
+    html:has(dialog[open]) { overflow: hidden; }
+    .notify { width: min(calc(100vw - 32px), 400px); margin: max(24px, 13vh) auto auto; padding: 28px 24px 18px; border: 0; border-radius: 30px; background: var(--surface); color: var(--text);
+      text-align: center; box-shadow: 0 30px 60px -20px rgba(20, 28, 32, .5); }
+    .notify::backdrop { background: rgba(24, 32, 36, .5); }
+    .notify .ring { width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate); color: #fff; }
+    .notify .ring svg { width: 27px; height: 27px; }
+    .notify h2 { margin-top: 16px; font: 700 25px/1.15 var(--serif); letter-spacing: -.01em; text-wrap: balance; outline: 0; }
+    .notify p { margin: 8px auto 0; max-width: 32ch; font-size: 16px; line-height: 1.45; text-wrap: balance; }
+    .notify input { display: block; width: 100%; height: 52px; margin-top: 18px; padding: 0 20px; border: 1.5px solid var(--dash); border-radius: 26px; background: var(--page); color: var(--text); font: 400 17px/1 var(--sans); }
+    .notify button { display: block; width: 100%; min-height: 52px; border: 0; border-radius: 26px; cursor: pointer; font: 700 17px/1.2 var(--sans); background: none; }
+    .notify .yes { margin-top: 10px; background: var(--go); color: var(--go-text); box-shadow: 0 2px 0 var(--go-deep); }
+    .notify .no { margin-top: 4px; font-weight: 600; font-size: 16px; }
+    .notify .mock { font-size: 13.5px; opacity: .85; }
+
+    /* ---------- schedule ---------- */
+    .list { margin-top: 18px; display: grid; gap: 12px; }
+
+    footer { margin-top: 44px; padding: 22px 0 calc(26px + env(safe-area-inset-bottom)); text-align: center; font: 400 15px/1.4 var(--serif); color: var(--soft); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .top > *, main > .col > * { animation: rise .6s var(--ease-out) both; }
+      .notify[open] { animation: rise .28s var(--ease-out) both; }
+      .top > *:nth-child(4) { animation-delay: .05s; } .top > *:nth-child(5) { animation-delay: .1s; } .top > *:nth-child(6) { animation-delay: .15s; }
+      .rail { scroll-behavior: smooth; }
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @media (min-width: 640px) { .share { right: 16px; } .share.bell { right: 68px; } .top h1 { font-size: 54px; } }
+
+    /* ---------- look 2: winter (Christmas). Decorations are cut from Leland's picture, with a soft blur baked in. ---------- */
+    .winter { display: none; }
+    [data-look="winter"] .party { display: none; }
+    [data-look="winter"] .winter { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    [data-look="winter"] body { position: relative; }
+    [data-look="winter"] {
+      --green: #124b2e; --red: #b91f1f; --gold: #c99f35; --gold-text: #8c6a14;
+      --page: #fafbf6; --text: #0f4028; --soft: var(--gold-text); --line: #f0e2c4; --dash: #cfa94d;
+      --go: var(--red); --go-deep: #951616; --dot: var(--green); --dot-text: #fff; --sand: var(--gold); --slate: var(--green);
+      --shadow: rgba(40, 45, 30, .4);
+    }
+    [data-look="winter"] body { background: var(--page); }
+    [data-look="winter"] .lede, [data-look="winter"] footer { color: #1d5638; }
+    [data-look="winter"] .badge { background: var(--green); box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--gold), 0 18px 32px -14px var(--shadow); }
+    [data-look="winter"] .date .m { opacity: 1; } [data-look="winter"] .date .d { font-family: var(--sans); font-size: 16px; }
+    [data-look="winter"] .dots button:not([aria-current="true"]) i { background: #e3cd98; }
+    [data-look="winter"] .pill.go-big { background: url(/events/xmas-pill-left.svg?v=287c8858) 0 50% / auto 100% no-repeat, url(/events/xmas-pill-right.svg?v=46d44f77) 100% 50% / auto 100% no-repeat, var(--red); }
+    [data-look="winter"] .pill.go-big .date { background: #c0932a; color: #fff; }
+    [data-look="winter"] .pill.is-next .date { background: var(--red); color: #fff; }
+    [data-look="winter"] .pill.is-tba .t, [data-look="winter"] .pill.is-tba .date { color: var(--gold-text); }
+    /* --u is one pixel of the original 885px wide picture; x and y in the markup are its coordinates.
+       Left pieces hang from the left edge and right pieces from the right, so wide screens get a frame. */
+    .winter { --u: calc(min(100vw, 392px) / 885); --v: .441px; --drop: 0px; }
+    .winter i { position: absolute; display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: center / 100% 100% no-repeat; top: calc(var(--y) * var(--v) + var(--drop)); }
+    .winter .l { left: calc(var(--x) * var(--u)); } .winter .r { right: calc(var(--x) * var(--u)); }
+    .winter .hang { top: calc(var(--y) * var(--u)); }
+   
+    .winter .sparkle { background-image: url(/events/xmas-sparkle.webp?v=afd3b581); }
+    /* Falling snow: stays with the screen and sits behind the text and cards. The script at the end moves it. */
+    .snow { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; overflow: hidden; pointer-events: none; }
+    .snow i { position: absolute; left: 0; top: 0; background: url(/events/xmas-flake.webp?v=75531a3f) center / 100% no-repeat; will-change: transform; }
+    .winter .dot { background: radial-gradient(closest-side, #e6c587 25%, rgba(230, 197, 135, 0)); }
+    .winter .glow { width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin: calc(-32 * var(--u)); background: radial-gradient(closest-side, rgba(255, 214, 110, .75), rgba(255, 214, 110, 0)); opacity: .35; }
+    @media (min-width: 760px) { .winter { --u: min(.95px, .075vw); --v: .3px; --drop: 420px; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .winter .glow { animation: twinkle 2.6s ease-in-out infinite alternate; } .winter .glow.b { animation-delay: -1.7s; animation-duration: 3.4s; }
+    }
+    @keyframes twinkle { from { opacity: 0; } to { opacity: .9; } }
+  </style>
+</head>
+<body>
+  <div class="party" aria-hidden="true">
+    <i class="confetti"></i><i class="b1"></i><i class="b4"></i>
+  </div>
+  <div class="party party-top" aria-hidden="true"><i class="bunting"></i><i class="b2"></i><i class="b3"></i></div>
+  <div class="winter" aria-hidden="true">
+    <i class="hang l" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-left.webp?v=60ddd445)"></i>
+    <i class="hang r" style="--x:-16;--y:-16;--w:436;--h:204;background-image:url(/events/xmas-garland-right.webp?v=91dca5f5)"></i>
+    <i class="hang glow l" style="--x:77;--y:71"></i>
+    <i class="hang glow b l" style="--x:213;--y:63"></i>
+    <i class="hang glow l" style="--x:154;--y:84"></i>
+    <i class="hang glow b l" style="--x:249;--y:42"></i>
+    <i class="hang glow l" style="--x:286;--y:78"></i>
+    <i class="hang glow b l" style="--x:380;--y:40"></i>
+    <i class="hang glow l" style="--x:17;--y:113"></i>
+    <i class="hang glow r" style="--x:376;--y:42"></i>
+    <i class="hang glow b r" style="--x:284;--y:77"></i>
+    <i class="hang glow r" style="--x:247;--y:43"></i>
+    <i class="hang glow b r" style="--x:212;--y:64"></i>
+    <i class="hang glow r" style="--x:161;--y:86"></i>
+    <i class="hang glow b r" style="--x:25;--y:108"></i>
+    <i class="hang l" style="--x:-16;--y:564;--w:172;--h:174;background-image:url(/events/xmas-holly-2.webp?v=850a8d0c)"></i>
+    <i class="r" style="--x:-16;--y:1608;--w:155;--h:164;background-image:url(/events/xmas-holly-3.webp?v=bb6f6601)"></i>
+    <i class="l" style="--x:10;--y:1574;--w:78;--h:82;background-image:url(/events/xmas-star-1.webp?v=416b7ccf)"></i>
+    <i class="r" style="--x:77;--y:1708;--w:62;--h:64;background-image:url(/events/xmas-star-1.webp?v=416b7ccf)"></i>
+    <i class="hang sparkle l" style="--x:115;--y:349;--w:58;--h:58"></i>
+    <i class="hang sparkle r" style="--x:175;--y:273;--w:24;--h:24"></i>
+    <i class="hang sparkle r" style="--x:0;--y:186;--w:58;--h:58"></i>
+    <i class="hang dot l" style="--x:40;--y:495;--w:20;--h:20"></i>
+    <i class="hang dot r" style="--x:16;--y:707;--w:18;--h:18"></i>
+    <i class="dot l" style="--x:20;--y:1716;--w:18;--h:18"></i>
+  </div>
+  <main>
+    <header class="col top">
+      <button id="share" class="share" type="button" aria-label="Share this page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7.5 7.5 12 3 16.5 7.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+      </button>
+      <button class="share bell" type="button" aria-pressed="false" aria-label="Get notified about new events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0" fill="none"/></svg></button>
+      <a id="points" class="points" href="https://edmund-loading-dock.netlify.app/#/prizes/events/new" aria-label="0 points. See prizes and how to earn more">
+        <span class="coin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.9l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg></span>
+        <span><span id="points-n">0</span> <small>pts</small></span>
+      </a>
+      <div class="badge"><img src="/events/the-edmund-logo-white.png?v=3aa20ba2" width="400" height="117" alt="The Edmund" /></div>
+      <h1>Events</h1>
+      <p class="lede">All are welcome!</p>
+
+      <a id="next" class="pill go-big" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+        <span class="date"><span class="m">FEB</span><span class="d">13</span></span><span class="t">RSVP for Valentine’s Day</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+      </a>
+    </header>
+
+    <!-- Every event as a card you can swipe through -->
+    <section aria-labelledby="all-title">
+      <h2 id="all-title" class="sr">All events</h2>
+      <div id="rail" class="rail" tabindex="0" aria-label="Events, swipe sideways">
+        <div class="slot"><a class="card" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+          <span class="art"><img src="/events/photo-fondue-660.webp?v=02b69ebb" srcset="/events/photo-fondue-660.webp?v=02b69ebb 660w, /events/photo-fondue-1000.webp?v=03af678f 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" /></span>
+          <h3>Valentine’s Fondue</h3>
+          <p>Feb 13</p>
+        </a>
+          <button class="share bell" type="button" data-event="Valentine’s Fondue" aria-pressed="false" aria-label="Get reminders for Valentine’s Fondue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0" fill="none"/></svg></button>
+        </div>
+        <div class="slot"><a class="card" href="/" data-start="2026-12-12T17:00:00-05:00">
+          <span class="art"><img src="/events/photo-potluck-660.webp?v=c7c3a3d9" srcset="/events/photo-potluck-660.webp?v=c7c3a3d9 660w, /events/photo-potluck-1000.webp?v=a8b6ba99 1000w" sizes="(max-width: 445px) 74vw, 330px" width="1200" height="800" alt="" decoding="async" loading="lazy" /></span>
+          <h3>2026 Potluck</h3>
+          <p>Dec 12</p>
+        </a></div>
+      </div>
+      <div id="dots" class="dots" aria-hidden="true"></div>
+    </section>
+
+    <!-- The schedule, in date order -->
+    <section class="col" aria-labelledby="schedule-title">
+      <h2 id="schedule-title" class="title">Schedule</h2>
+      <ol class="list">
+        <li>
+          <a class="pill row" href="/" data-start="2026-12-12T17:00:00-05:00">
+            <span class="date"><span class="m">DEC</span><span class="d">12</span></span><span class="t">2026 Potluck</span><span class="when">5 PM</span>
+          </a>
+        </li>
+        <li>
+          <a class="pill row is-next" href="/valentines/" data-start="2027-02-13T17:00:00-05:00">
+            <span class="date"><span class="m">FEB</span><span class="d">13</span></span><span class="t">Valentine’s Fondue</span><span class="when">5 PM</span>
+          </a>
+        </li>
+        <li>
+          <div class="pill is-tba"><span class="date"><span class="m">TBA</span></span><span class="t">More soon</span></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Pop-ups: a business or neighbor visiting The Edmund for a day. A row disappears by itself once it is over.
+         To add one, copy this above the "Next one soon" row:
+        <li>
+          <div class="pill row" data-start="2027-01-16T11:00:00-05:00">
+            <span class="date"><span class="m">JAN</span><span class="d">16</span></span><span class="t">Name</span><span class="when">11 AM</span>
+          </div>
+        </li> -->
+    <section class="col" aria-labelledby="popups-title">
+      <h2 id="popups-title" class="title">Pop-Ups</h2>
+      <ol id="popups" class="list">
+        <li>
+          <div class="pill is-tba"><span class="date"><span class="m">TBA</span></span><span class="t">Next one soon</span></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Right Outside: only things at Halley Rise, a short walk from the door. Hours are from the market's own page. -->
+    <section class="col" aria-labelledby="outside-title">
+      <h2 id="outside-title" class="title">Right Outside</h2>
+      <ol class="list">
+        <li>
+          <a class="pill" href="https://eatloco.org/reston/" target="_blank" rel="noopener">
+            <span class="date is-day"><span class="m">SUN</span></span><span class="t">Farmers Market</span><span class="when">9 AM–1 PM<span class="sr"> every Sunday, opens the market’s site</span></span>
+          </a>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <div class="col">Presented by Leland Jenkins</div>
+  </footer>
+
+  <!-- One pop-up for every bell. The script fills in the words. -->
+  <dialog id="notify" class="notify" aria-labelledby="notify-title">
+    <form>
+      <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9"/><path d="M10 20.2a2.3 2.3 0 0 0 4 0" fill="none"/></svg></div>
+      <h2 id="notify-title" tabindex="-1" autofocus></h2>
+      <p id="notify-text"></p>
+      <input id="notify-email" type="email" required autocomplete="email" inputmode="email" placeholder="Your email" aria-label="Your email" />
+      <button class="yes" type="submit">Notify me</button>
+      <button class="no" type="button">Not now</button>
+      <p class="mock">Preview: nothing is saved or sent.</p>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      var HOUR = 3600000, now = Date.now();
+      var check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>';
+      // An event counts as over 6 hours after it starts.
+      function isOver(el) { return now > new Date(el.getAttribute('data-start')).getTime() + 6 * HOUR; }
+
+      // The RSVP button steps aside once its event has happened.
+      var next = document.getElementById('next');
+      if (next && isOver(next)) next.hidden = true;
+      // Schedule rows: a check mark takes the place of the time once an event is done.
+      Array.prototype.forEach.call(document.querySelectorAll('.row[data-start]'), function (row) {
+        if (!isOver(row)) return;
+        if (row.closest('#popups')) { row.parentNode.hidden = true; return; }
+        row.classList.remove('is-next');
+        row.querySelector('.when').innerHTML = check + '<span class="sr">Done</span>';
+      });
+
+      // A bell only makes sense while its event is still ahead.
+      Array.prototype.forEach.call(document.querySelectorAll('.slot'), function (slot) {
+        var bell = slot.querySelector('.bell');
+        if (bell && isOver(slot.querySelector('.card'))) bell.hidden = true;
+      });
+
+      // Dots under the cards: show which card is in view, tap one to jump to it.
+      var rail = document.getElementById('rail'), dots = document.getElementById('dots');
+      var cards = Array.prototype.slice.call(rail.children), btns = [];
+      function current() { var best = 0, bd = 1e9, x = rail.getBoundingClientRect().left;
+        cards.forEach(function (c, i) { var d = Math.abs(c.getBoundingClientRect().left - x - parseFloat(getComputedStyle(rail).paddingLeft)); if (d < bd) { bd = d; best = i; } });
+        if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) best = cards.length - 1;
+        return best; }
+      function paint() { dots.style.visibility = rail.scrollWidth > rail.clientWidth + 4 ? '' : 'hidden'; var k = current(); btns.forEach(function (b, i) { b.setAttribute('aria-current', i === k ? 'true' : 'false'); }); }
+      cards.forEach(function (c, i) { var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.innerHTML = '<i></i>';
+        b.addEventListener('click', function () { rail.scrollLeft = c.offsetLeft - parseFloat(getComputedStyle(rail).paddingLeft); });
+        dots.appendChild(b); btns.push(b); });
+      var tick = 0; rail.addEventListener('scroll', function () { if (tick) return; tick = requestAnimationFrame(function () { tick = 0; paint(); }); }, { passive: true });
+      window.addEventListener('resize', paint);
+      paint();
+
+      // Winter look only: snowflakes fall down the screen, and drift away from a finger, the mouse or a quick scroll.
+      if (document.documentElement.getAttribute('data-look') === 'winter') (function () {
+        var box = document.createElement('div'), flakes = [], W, H, last = 0, px = -999, py = -999, moved = 0, wind = 0, lastScroll = window.pageYOffset;
+        box.className = 'snow'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box);
+        function size() { W = box.clientWidth; H = box.clientHeight; }
+        size(); window.addEventListener('resize', size);
+        function draw(f) { f.el.style.transform = 'translate3d(' + (f.x + Math.sin(f.t) * f.sway).toFixed(1) + 'px,' + f.y.toFixed(1) + 'px,0) rotate(' + f.a.toFixed(1) + 'deg)'; }
+        for (var i = 0, n = W < 760 ? 16 : 30; i < n; i++) {
+          var d = 20 + Math.random() * 28, near = (d - 20) / 28, el = document.createElement('i');   // bigger flakes are nearer: brighter and faster
+          el.style.width = el.style.height = d + 'px'; el.style.opacity = .55 + near * .45; box.appendChild(el);
+          flakes.push({ el: el, d: d, x: (i + Math.random()) / n * W - d / 2, y: ((i * .618) % 1) * H, fall: 20 + near * 26, t: Math.random() * 6, sway: 6 + Math.random() * 12, a: Math.random() * 60, spin: (Math.random() - .5) * 28, vx: 0, vy: 0 });
+          draw(flakes[i]);
+        }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // still snowflakes for people who ask for less motion
+        window.addEventListener('pointermove', move, { passive: true }); window.addEventListener('pointerdown', move, { passive: true });
+        window.addEventListener('touchmove', function (e) { move(e.touches[0]); }, { passive: true });
+        function move(e) { px = e.clientX; py = e.clientY; moved = performance.now(); }
+        window.addEventListener('scroll', function () { var y = window.pageYOffset; wind = Math.max(-260, Math.min(260, wind + (lastScroll - y) * 1.6)); lastScroll = y; }, { passive: true });
+        function step(now) {
+          var dt = Math.min(.05, (now - last) / 1000 || 0); last = now; wind *= Math.pow(.05, dt);
+          flakes.forEach(function (f) {
+            var dx = f.x + f.d / 2 - px, dy = f.y + f.d / 2 - py, r = Math.sqrt(dx * dx + dy * dy) || 1;
+            if (r < 95) { var k = (95 - r) * 9 * dt; f.vx += dx / r * k; f.vy += dy / r * k; }
+            var slow = Math.pow(.22, dt); f.vx *= slow; f.vy *= slow;
+            f.x += f.vx * dt; f.y += (f.fall + f.vy + wind) * dt; f.t += dt * .9; f.a += f.spin * dt;
+            if (f.y > H + 10) { f.y = -f.d - 10; f.x = Math.random() * W - f.d / 2; f.vx = f.vy = 0; } else if (f.y < -f.d - 60) f.y = H;
+            if (f.x > W + 20) f.x = -f.d; else if (f.x < -f.d - 20) f.x = W;
+            draw(f);
+          });
+          if (now - moved > 900) px = py = -999;   // forget the finger soon after it stops
+          requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      })();
+
+      // Points badge: the balance lives on the Loading Dock site. Show the last known number at once, then refresh it.
+      (function () {
+        var badge = document.getElementById('points'), saved = read();
+        function read() { try { var v = JSON.parse(localStorage.getItem('dock-points') || 'null'); return v && v.key ? v : null; } catch (e) { return null; } }
+        function show() {
+          var n = saved && Number(saved.points) || 0;
+          document.getElementById('points-n').textContent = n.toLocaleString('en-US');
+          badge.setAttribute('aria-label', n + (n === 1 ? ' point' : ' points') + '. See prizes and how to earn more');
+          // From a preview link, open the awards page directly: its sign-in hop only knows the way back to the public site.
+          badge.href = DOCK + (!LIVE ? '/#/prizes' : saved ? '/#/prizes/events' : '/#/prizes/events/new');
+        }
+        function refresh() {
+          saved = read(); show();
+          if (!saved || !LIVE || !window.fetch || Date.now() - saved.at < 60000) return;
+          var key = saved.key;
+          fetch(DOCK + '/api/points', { headers: { 'x-points-key': key }, credentials: 'omit' }).then(function (res) {
+            if (res.status === 401) { localStorage.removeItem('dock-points'); saved = null; show(); return; }   // signed out
+            if (!res.ok) return;
+            return res.json().then(function (d) {
+              if (typeof d.points !== 'number') return;
+              saved = { key: key, points: d.points, at: Date.now() }; show();
+              localStorage.setItem('dock-points', JSON.stringify(saved));
+            });
+          }).catch(function () {});   // offline or not reachable: keep the last number
+        }
+        if (!POINTS) return;
+        refresh();
+        window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+      })();
+
+      // Notification bells. MOCK-UP: a "yes" only fills in the bell until the page is closed. Nothing is stored or emailed.
+      (function () {
+        var box = document.getElementById('notify'), form = box.querySelector('form'), title = document.getElementById('notify-title'), text = document.getElementById('notify-text');
+        var email = document.getElementById('notify-email'), yes = form.querySelector('.yes'), no = form.querySelector('.no'), bell = null, state = '';
+        if (document.documentElement.getAttribute('data-bells') === 'off') return;
+        if (!box.showModal) { document.documentElement.setAttribute('data-bells', 'off'); return; }
+        function say(next) {
+          var event = bell.getAttribute('data-event'); state = next;
+          title.textContent = next === 'done' ? 'You’re all set' : next === 'on' ? 'Notifications are on' : event || 'Stay up to date';
+          text.textContent = next === 'ask' ? (event ? 'Get the details by email now, plus a reminder the day before.' : 'Get an email when a new event is announced. Unsubscribe anytime.')
+            : event ? 'We’ll remind you the day before ' + event + '.' : 'We’ll email you when a new event is announced.';
+          email.hidden = next !== 'ask'; email.disabled = next !== 'ask';
+          yes.textContent = next === 'ask' ? 'Notify me' : 'Done';
+          no.textContent = next === 'on' ? 'Turn off' : 'Not now'; no.hidden = next === 'done';
+        }
+        function set(on) { bell.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+        Array.prototype.forEach.call(document.querySelectorAll('.bell'), function (b) {
+          b.addEventListener('click', function () { bell = b; say(b.getAttribute('aria-pressed') === 'true' ? 'on' : 'ask'); box.showModal(); });
+        });
+        form.addEventListener('submit', function (e) { e.preventDefault(); if (state !== 'ask') { box.close(); return; } set(true); say('done'); title.focus(); });
+        no.addEventListener('click', function () { if (state === 'on') set(false); box.close(); });
+        box.addEventListener('click', function (e) { if (e.target === box) box.close(); });   // a tap outside closes it
+      })();
+
+      // Share button: the phone's own share sheet, or copy the link.
+      document.getElementById('share').addEventListener('click', function () {
+        var url = 'https://potluck-2026.netlify.app/events/', btn = this;
+        if (navigator.share) { navigator.share({ title: 'Events at The Edmund', url: url }).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { btn.setAttribute('aria-label', 'Link copied'); });
+      });
+    })();
+  </script>
+</body>
+</html>
