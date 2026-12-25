@@ -5,8 +5,11 @@
     1. standard   slate, sand and white with balloons and flags (link image: og-events.jpg)
     2. winter     Christmas: green, red and gold with garland and holly (link image: og-events-winter.jpg)
   Preview any look without switching: /events/?look=standard or /events/?look=winter
+
+  POINTS BADGE. data-points="preview" shows it on preview links only, never on the public site. Change it to "on" once the
+  Loading Dock is open to residents.
 -->
-<html lang="en" data-look="winter">
+<html lang="en" data-look="winter" data-points="preview">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -29,6 +32,21 @@
       if (ask) root.setAttribute('data-look', ask[1]);
       if (root.getAttribute('data-look') === 'winter') document.querySelector('meta[name="theme-color"]').content = '#fafbf6';
     })(document.documentElement);
+    // Coming back from the Loading Dock sign-in: the address ends in #points=<key>. The key can only read a first name and
+    // a balance. Save it, clean the address, and hop on to the awards page if that is where the person was headed.
+    var DOCK = 'https://edmund-loading-dock.netlify.app', LIVE = location.hostname === 'potluck-2026.netlify.app';
+    var POINTS = document.documentElement.getAttribute('data-points') === 'on' || !LIVE;
+    if (!POINTS) document.documentElement.setAttribute('data-points', 'off');
+    (function () {
+      var hash = new URLSearchParams(location.hash.slice(1)), key = hash.get('points');
+      if (key === null) return;
+      if (/^[a-z0-9-]+\.[a-z0-9]+$/.test(key)) try {
+        var old = JSON.parse(localStorage.getItem('dock-points') || 'null');
+        localStorage.setItem('dock-points', JSON.stringify({ key: key, points: old && old.key === key ? old.points : 0, at: 0 }));
+      } catch (e) {}
+      history.replaceState(null, '', location.pathname + location.search);
+      if (hash.get('next') === 'prizes') location.replace(DOCK + '/#/prizes/events');
+    })();
   </script>
   <style>
     /* A clean, link-in-bio style page: The Edmund's logo in a slate circle, a title, one RSVP button,
@@ -86,6 +104,16 @@
       display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
     .share:active { transform: scale(.94); }
     .share svg { width: 19px; height: 19px; }
+    /* Points: the same white button as Share, on the other side. Shows 0 until someone signs in; opens the awards page. */
+    .points { position: absolute; top: 14px; left: 14px; height: 44px; padding: 0 14px 0 7px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      display: flex; align-items: center; gap: 7px; font: 700 16px/1 var(--sans); font-variant-numeric: tabular-nums; box-shadow: 0 6px 16px -10px var(--shadow); transition: transform .12s var(--ease-out); }
+    [data-points="off"] .points { display: none; }
+    .points:active { transform: scale(.95); }
+    .points .coin { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--slate); color: #fff; }
+    .points small { font-size: 12.5px; font-weight: 600; color: var(--soft); }
+    @media (max-width: 359px) { .points small { display: none; } }
+    .points .coin svg { width: 17px; height: 17px; }
+    @media (min-width: 640px) { .points { left: 16px; } }
     .badge { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: var(--slate);
       box-shadow: 0 0 0 5px var(--page), 0 0 0 7px var(--sand), 0 18px 32px -18px var(--shadow); }
     .badge img { width: 102px; height: auto; }
@@ -140,7 +168,7 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .top > *, main > .col > * { animation: rise .6s var(--ease-out) both; }
-      .top > *:nth-child(3) { animation-delay: .05s; } .top > *:nth-child(4) { animation-delay: .1s; } .top > *:nth-child(5) { animation-delay: .15s; }
+      .top > *:nth-child(4) { animation-delay: .05s; } .top > *:nth-child(5) { animation-delay: .1s; } .top > *:nth-child(6) { animation-delay: .15s; }
       .rail { scroll-behavior: smooth; }
     }
     @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -223,6 +251,10 @@
       <button id="share" class="share" type="button" aria-label="Share this page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><polyline points="7.5 7.5 12 3 16.5 7.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
       </button>
+      <a id="points" class="points" href="https://edmund-loading-dock.netlify.app/#/prizes/events/new" aria-label="0 points. See prizes and how to earn more">
+        <span class="coin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.9l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg></span>
+        <span><span id="points-n">0</span> <small>pts</small></span>
+      </a>
       <div class="badge"><img src="/events/the-edmund-logo-white.png" width="400" height="117" alt="The Edmund" /></div>
       <h1>Events</h1>
       <p class="lede">All are welcome!</p>
@@ -341,6 +373,37 @@
           requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
+      })();
+
+      // Points badge: the balance lives on the Loading Dock site. Show the last known number at once, then refresh it.
+      (function () {
+        var badge = document.getElementById('points'), saved = read();
+        function read() { try { var v = JSON.parse(localStorage.getItem('dock-points') || 'null'); return v && v.key ? v : null; } catch (e) { return null; } }
+        function show() {
+          var n = saved && Number(saved.points) || 0;
+          document.getElementById('points-n').textContent = n.toLocaleString('en-US');
+          badge.setAttribute('aria-label', n + (n === 1 ? ' point' : ' points') + '. See prizes and how to earn more');
+          // From a preview link, open the awards page directly: its sign-in hop only knows the way back to the public site.
+          badge.href = DOCK + (!LIVE ? '/#/prizes' : saved ? '/#/prizes/events' : '/#/prizes/events/new');
+        }
+        function refresh() {
+          saved = read(); show();
+          if (!saved || !LIVE || !window.fetch || Date.now() - saved.at < 60000) return;
+          var key = saved.key;
+          fetch(DOCK + '/api/points', { headers: { 'x-points-key': key }, credentials: 'omit' }).then(function (res) {
+            if (res.status === 401) { localStorage.removeItem('dock-points'); saved = null; show(); return; }   // signed out
+            if (!res.ok) return;
+            return res.json().then(function (d) {
+              if (typeof d.points !== 'number') return;
+              saved = { key: key, points: d.points, at: Date.now() }; show();
+              localStorage.setItem('dock-points', JSON.stringify(saved));
+            });
+          }).catch(function () {});   // offline or not reachable: keep the last number
+        }
+        if (!POINTS) return;
+        refresh();
+        window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
       })();
 
       // Share button: the phone's own share sheet, or copy the link.
